@@ -46,6 +46,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   const [revision, setRevision] = useState<StateRevision | null>(null);
   const [calculationWarning, setCalculationWarning] = useState("");
   const calculationWarningRef = useRef<HTMLDivElement>(null);
+  const requiredFieldsNoticeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const config = getStateConfig(data.stateCode);
@@ -179,6 +180,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
 
   const handleCreate = () => {
     if (missingBarcodeFields.length > 0) {
+      requiredFieldsNoticeRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       setCalculationWarning(`Complete these required fields before creating: ${missingBarcodeFields.join(", ")}.`);
       return;
     }
@@ -728,7 +730,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         )}
 
         {/* Create button - centered like pdf417.pro */}
-        <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950" role="status">
+        <div ref={requiredFieldsNoticeRef} className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950" role="status">
           <p className="font-semibold">Before creating, fill in the required name and birth date details.</p>
           <p className="mt-1">
             {missingBarcodeFields.length > 0

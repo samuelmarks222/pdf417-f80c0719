@@ -153,6 +153,13 @@ describe("barcode creation requirements", () => {
       dateOfBirth: "20200229",
     }, "YYYYMMDD")).toEqual([]);
   });
+
+  it("accepts a valid U.S. birth date in MMDDYYYY format", () => {
+    expect(getMissingBarcodeFields({
+      ...DEFAULT_AAMVA_DATA,
+      dateOfBirth: "01151970",
+    })).toEqual([]);
+  });
 });
 
 describe("calculator prerequisite errors", () => {

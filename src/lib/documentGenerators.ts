@@ -221,9 +221,10 @@ export function generateDD(
     case "MS":
       return randomDigits(9);
 
-    // Missouri: 10 digits
+    // Missouri: issue year + 14 + four digits + 00 + two digits
     case "MO":
-      return randomDigits(10);
+      if (!isValidIssueDate(issueDate)) return "";
+      return `${shortYear}14${randomDigits(4)}00${randomDigits(2)}`;
 
     // Montana: 13 digits
     case "MT":
@@ -346,12 +347,14 @@ export function generateDD(
 
 export function generateICN(stateCode: string, dlNumber?: string, issueDate?: string, lastName?: string, revisionId?: string): string {
   if (["AL", "CA", "HI"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
+  if (stateCode === "MO" && !isValidIssueDate(issueDate)) return "";
 
   const { month, day, year, shortYear, dayOfYear } = parseDateParts(issueDate);
 
   // Strip non-alphanumeric from DL number for embedding
   const cleanDL = (dlNumber || "").replace(/[^A-Z0-9]/gi, "");
   if (["AL", "CA", "CT", "NE"].includes(stateCode) && !cleanDL) return "";
+  if (stateCode === "MO" && !/^[A-Z]\d{9}$/i.test(dlNumber || "")) return "";
 
   switch (stateCode) {
     // Alabama: document number + random digits + issue year + day of year + fixed 01 suffix
@@ -477,9 +480,9 @@ export function generateICN(stateCode: string, dlNumber?: string, issueDate?: st
     case "MS":
       return randomDigits(18);
 
-    // Missouri: 18 digits
+    // Missouri: issue year + following day-of-year + DL number + fixed 0101 suffix
     case "MO":
-      return randomDigits(18);
+      return `${shortYear}${padZero(Number(dayOfYear) + 1, 3)}${cleanDL.toUpperCase()}0101`;
 
     // Montana: 18 digits
     case "MT":

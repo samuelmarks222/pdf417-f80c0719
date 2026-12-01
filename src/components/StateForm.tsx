@@ -69,6 +69,13 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       onChange(nextData);
       return;
     }
+    if (data.stateCode === "MO" && ["issueDate", "licenseNumber"].includes(field)) {
+      const nextData = { ...data, [field]: value };
+      if (field === "issueDate") nextData.documentDiscriminator = "";
+      nextData.inventoryControlNumber = "";
+      onChange(nextData);
+      return;
+    }
     if (field === "licenseNumber" && data.stateCode === "YT") {
       onChange({ ...data, licenseNumber: value, documentDiscriminator: `${value.replace(/\D/g, "") || value}R0` });
       return;
@@ -184,6 +191,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       issueDate,
       expirationDate: calculateExpiryDate(issueDate, data.stateCode, data.dateOfBirth),
       ...(hasWashingtonAuditFormat ? { auditInfo: "", documentDiscriminator: "" } : {}),
+      ...(data.stateCode === "MO" ? { documentDiscriminator: "", inventoryControlNumber: "" } : {}),
     });
   };
 
@@ -216,6 +224,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     : "Random letter + date of issue (MMDDYY) + 6 random digits";
   const icnDescription = data.stateCode === "NJ"
     ? "First letter of last name + 13 letters/digits + 8M01"
+    : data.stateCode === "MO"
+      ? "Issue year (YY) + day of year plus 1 (3 digits) + DL number + '0101'"
     : data.stateCode === "CT"
       ? "DL Number + 'CT' + special code"
     : data.stateCode === "DE"
@@ -243,6 +253,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
               : "Inventory Control Number";
   const dlNumberDescription = data.stateCode === "NJ"
     ? "First letter of last name + 14 digits"
+    : data.stateCode === "MO"
+      ? "1 letter + 9 digits"
     : hasWashingtonAuditFormat
       ? "WDL + 8 random digits and letters + B"
     : data.stateCode === "CT"
@@ -258,6 +270,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     : "State-specific format";
   const ddDescription = data.stateCode === "NJ"
     ? "Option 1 + issue year (YYYY) + day of year + 0000 + 4 digits"
+    : data.stateCode === "MO"
+      ? "Issue year (YY) + '14' + 4 digits + '00' + 2 digits"
     : hasWashingtonAuditFormat
       ? "Document number + audit information"
     : data.stateCode === "CT"

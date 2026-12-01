@@ -1,6 +1,6 @@
 import { AAMVAData } from "./aamvaData";
 import { isWashingtonAuditRevision, StateFieldConfig } from "./stateConfigs";
-import { isValidWashingtonAuditInfo } from "./documentGenerators";
+import { generateICN, isValidWashingtonAuditInfo } from "./documentGenerators";
 
 type DateFormat = StateFieldConfig["dateFormat"];
 
@@ -36,6 +36,9 @@ export function getCalculatorPrerequisiteError(
     if (["AK", "CA", "CT", "DE", "HI", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
       return "DD calculation error. Incorrect issue date!";
     }
+    if (data.stateCode === "MO" && !isValidGeneratorDate(data.issueDate, dateFormat)) {
+      return "DD calculation error. Incorrect issue date!";
+    }
     if (data.stateCode === "WA" && isWashingtonAuditRevision(data.revisionId)) {
       if (!isValidGeneratorDate(data.issueDate, dateFormat)) return "DD calculation error. Incorrect issue date!";
       if (!/^WDL[A-Z0-9]{8}B$/.test(data.licenseNumber)) return "DD calculation error. Incorrect DL Number!";
@@ -65,6 +68,12 @@ export function getCalculatorPrerequisiteError(
     if (["AL", "CA", "HI"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
       return "ICN calculation error. Incorrect issue date!";
     }
+    if (data.stateCode === "MO" && !isValidGeneratorDate(data.issueDate, dateFormat)) {
+      return "ICN calculation error. Incorrect issue date!";
+    }
+    if (data.stateCode === "MO" && !/^[A-Z]\d{9}$/i.test(data.licenseNumber)) {
+      return "ICN calculation error. Incorrect DL Number!";
+    }
     if (["AL", "CA", "NE"].includes(data.stateCode) && !data.licenseNumber.replace(/[^A-Z0-9]/gi, "")) {
       return "ICN calculation error. Incorrect DL Number!";
     }
@@ -86,6 +95,23 @@ export function getMissingBarcodeFields(data: AAMVAData, dateFormat: DateFormat 
   if (!firstName) missing.push("First name");
   if (!data.lastName.trim()) missing.push("Last name");
   if (!isValidGeneratorDate(data.dateOfBirth, dateFormat)) missing.push(`Valid birth date (${dateFormat})`);
+  if (data.stateCode === "MO") {
+    const validIssueDate = isValidGeneratorDate(data.issueDate, dateFormat);
+    const validLicenseNumber = /^[A-Z]\d{9}$/i.test(data.licenseNumber);
+    if (!validIssueDate) missing.push(`Valid issue date (${dateFormat})`);
+    if (!validLicenseNumber) missing.push("Valid DL number");
+
+    if (validIssueDate) {
+      const shortYear = dateFormat === "YYYYMMDD" ? data.issueDate.slice(2, 4) : data.issueDate.slice(6, 8);
+      if (!new RegExp(`^${shortYear}14\\d{4}00\\d{2}$`).test(data.documentDiscriminator)) {
+        missing.push("Valid DD");
+      }
+    }
+    if (validIssueDate && validLicenseNumber &&
+        data.inventoryControlNumber !== generateICN("MO", data.licenseNumber, data.issueDate)) {
+      missing.push("Valid ICN");
+    }
+  }
   if (data.stateCode === "WA" && isWashingtonAuditRevision(data.revisionId)) {
     if (!isValidGeneratorDate(data.issueDate, dateFormat)) missing.push(`Valid issue date (${dateFormat})`);
     if (!/^WDL[A-Z0-9]{8}B$/.test(data.licenseNumber)) missing.push("Valid DL number");

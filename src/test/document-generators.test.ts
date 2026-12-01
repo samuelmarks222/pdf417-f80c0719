@@ -318,6 +318,34 @@ describe("Washington 2019 document values", () => {
   });
 });
 
+describe("Missouri 2020 document values", () => {
+  const licenseNumber = "A030863360";
+  const issueDate = "12272023";
+
+  it("uses a letter and nine digits for the DL number", () => {
+    expect(generateDLNumber("MO")).toMatch(/^[A-Z]\d{9}$/);
+  });
+
+  it("uses the issue year and fixed segments for DD", () => {
+    expect(generateDD("MO", issueDate)).toMatch(/^2314\d{4}00\d{2}$/);
+    expect(generateDD("MO", "02302023")).toBe("");
+  });
+
+  it("uses issue year, day-of-year plus one, DL number, and 0101 for ICN", () => {
+    expect(generateICN("MO", licenseNumber, issueDate)).toBe("23362A0308633600101");
+    expect(generateICN("MO", licenseNumber, "02302023")).toBe("");
+    expect(generateICN("MO", "", issueDate)).toBe("");
+  });
+
+  it("generates consistent Missouri values when randomizing the form", () => {
+    const data = generateRandomData("MO");
+
+    expect(data.licenseNumber).toMatch(/^[A-Z]\d{9}$/);
+    expect(data.documentDiscriminator).toMatch(new RegExp(`^${data.issueDate?.slice(6, 8)}14\\d{4}00\\d{2}$`));
+    expect(data.inventoryControlNumber).toBe(generateICN("MO", data.licenseNumber, data.issueDate));
+  });
+});
+
 describe("barcode creation requirements", () => {
   it("requires a first name, last name, and a valid date of birth", () => {
     expect(getMissingBarcodeFields({
@@ -345,6 +373,29 @@ describe("barcode creation requirements", () => {
 });
 
 describe("calculator prerequisite errors", () => {
+  it("requires a valid issue date and DL number for Missouri identifiers", () => {
+    const missouri = { ...DEFAULT_AAMVA_DATA, stateCode: "MO", issueDate: "", licenseNumber: "" };
+    expect(getCalculatorPrerequisiteError("dd", missouri))
+      .toBe("DD calculation error. Incorrect issue date!");
+    expect(getCalculatorPrerequisiteError("icn", missouri))
+      .toBe("ICN calculation error. Incorrect issue date!");
+
+    const withIssueDate = { ...missouri, issueDate: "12272023" };
+    expect(getCalculatorPrerequisiteError("icn", withIssueDate))
+      .toBe("ICN calculation error. Incorrect DL Number!");
+    expect(getMissingBarcodeFields(withIssueDate)).toContain("Valid DL number");
+
+    const generated = {
+      ...DEFAULT_AAMVA_DATA,
+      ...generateRandomData("MO"),
+      stateCode: "MO",
+      revisionId: "MO",
+    };
+    expect(getCalculatorPrerequisiteError("dd", generated)).toBeNull();
+    expect(getCalculatorPrerequisiteError("icn", generated)).toBeNull();
+    expect(getMissingBarcodeFields(generated)).toEqual([]);
+  });
+
   it("requires the Washington 2019 issue date, DL number, and matching audit info", () => {
     const washington = {
       ...DEFAULT_AAMVA_DATA,

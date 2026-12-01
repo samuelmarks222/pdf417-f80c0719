@@ -86,7 +86,6 @@ export function generateDD(
   auditInfo?: string,
 ): string {
   if (["AK", "CA", "CT", "DE", "HI", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
-  if (stateCode === "NJ" && !option1?.trim()) return "";
   if (stateCode === "YT" && !licenseNumber?.trim()) return "";
   if (stateCode === "WA" && isWashingtonAuditRevision(revisionId)) {
     if (!isValidIssueDate(issueDate) || !/^WDL[A-Z0-9]{8}B$/.test(licenseNumber || "") ||
@@ -244,13 +243,13 @@ export function generateDD(
 
     // New Jersey: option 1 + issue year + day of year + fixed 0000 + four digits
     case "NJ": {
-      if (!issueDate) return "";
+      if (!issueDate || !isValidIssueDate(issueDate)) return "";
       const issueMonth = Number(issueDate.substring(0, 2));
       const issueDay = Number(issueDate.substring(2, 4));
       const issueYear = Number(issueDate.substring(4, 8));
       const issueTimestamp = Date.UTC(issueYear, issueMonth - 1, issueDay);
       const dayOfYear = padZero(Math.floor((issueTimestamp - Date.UTC(issueYear, 0, 0)) / 86400000), 3);
-      return `${option1.trim().toUpperCase()}${issueYear}${dayOfYear}0000${randomDigits(4)}`;
+      return `${(option1?.trim() || "WV").toUpperCase()}${issueYear}${dayOfYear}0000${randomDigits(4)}`;
     }
 
     // New Mexico: 9 digits

@@ -174,8 +174,8 @@ export function buildDlSubfile({ data, fullStateName }: BuildDlSubfileArgs): str
   elements.push(`DDL${donor}`);
 
   if (stateCode === "NJ") {
-    elements.push(`ZVA${sanitizeAamvaCode(data.option2 || "REN", 40)}`);
-    elements.push(`ZVB${sanitizeAamvaCode(data.option3 || "24.00", 40)}`);
+    elements.push(`ZVA${sanitizeAamvaCode(data.option2?.trim() || "REN", 40)}`);
+    elements.push(`ZVB${sanitizeAamvaCode(data.option3?.trim() || "24.00", 40)}`);
   }
 
   return `DL${elements.join(AAMVA_CONTROL.LF)}${AAMVA_CONTROL.CR}`;

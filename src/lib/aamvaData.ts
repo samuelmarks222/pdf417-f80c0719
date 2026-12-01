@@ -300,7 +300,7 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
   const issueDate = usesCanadianDateOrder ? `${issueYear}${issueMonth}${issueDay}` : `${issueMonth}${issueDay}${issueYear}`;
   const dateOfBirth = usesCanadianDateOrder ? `${birthYear}${birthMonth}${birthDay}` : `${birthMonth}${birthDay}${birthYear}`;
   const expirationDate = calculateExpiryDate(issueDate, stateCode, dateOfBirth);
-  const option1 = stateCode === "NJ" ? "WV" : "";
+  const option1 = "";
   const auditInfo = stateCode === "LA"
     ? "4174"
     : stateCode === "WA" && isWashingtonAuditRevision(revisionId)
@@ -332,8 +332,8 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
     documentDiscriminator,
     inventoryControlNumber,
     option1,
-    option2: stateCode === "NJ" ? "REN" : "",
-    option3: stateCode === "NJ" ? "24.00" : "",
+    option2: "",
+    option3: "",
     auditInfo,
     issuingOffice: stateCode === "LA" ? "033" : "",
     parish: stateCode === "LA" ? "52" : "",

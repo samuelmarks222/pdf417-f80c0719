@@ -51,9 +51,6 @@ export function getCalculatorPrerequisiteError(
         return "DD calculation error. Audit info does not match issue date!";
       }
     }
-    if (data.stateCode === "NJ" && !data.option1.trim()) {
-      return "DD calculation error. Incorrect Option 1!";
-    }
     if (data.stateCode === "YT" && !data.licenseNumber.replace(/\D/g, "")) {
       return "DD calculation error. Incorrect DL Number!";
     }
@@ -95,6 +92,24 @@ export function getMissingBarcodeFields(data: AAMVAData, dateFormat: DateFormat 
   if (!firstName) missing.push("First name");
   if (!data.lastName.trim()) missing.push("Last name");
   if (!isValidGeneratorDate(data.dateOfBirth, dateFormat)) missing.push(`Valid birth date (${dateFormat})`);
+  if (data.stateCode === "NJ") {
+    if (!isValidGeneratorDate(data.issueDate, dateFormat)) {
+      missing.push(`Valid issue date (${dateFormat})`);
+    } else {
+      const month = Number(dateFormat === "YYYYMMDD" ? data.issueDate.slice(4, 6) : data.issueDate.slice(0, 2));
+      const day = Number(dateFormat === "YYYYMMDD" ? data.issueDate.slice(6, 8) : data.issueDate.slice(2, 4));
+      const year = Number(dateFormat === "YYYYMMDD" ? data.issueDate.slice(0, 4) : data.issueDate.slice(4, 8));
+      const dayOfYear = Math.floor((Date.UTC(year, month - 1, day) - Date.UTC(year, 0, 0)) / 86400000)
+        .toString()
+        .padStart(3, "0");
+      const option1 = data.option1.trim().toUpperCase() || "WV";
+      const prefix = `${option1}${year}${dayOfYear}0000`;
+      const suffix = data.documentDiscriminator.slice(prefix.length);
+      if (!data.documentDiscriminator.startsWith(prefix) || !/^\d{4}$/.test(suffix)) {
+        missing.push("Valid DD");
+      }
+    }
+  }
   if (data.stateCode === "MO") {
     const validIssueDate = isValidGeneratorDate(data.issueDate, dateFormat);
     const validLicenseNumber = /^[A-Z]\d{9}$/i.test(data.licenseNumber);

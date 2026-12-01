@@ -76,6 +76,10 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       onChange(nextData);
       return;
     }
+    if (data.stateCode === "NJ" && ["issueDate", "option1"].includes(field)) {
+      onChange({ ...data, [field]: value, documentDiscriminator: "" });
+      return;
+    }
     if (field === "licenseNumber" && data.stateCode === "YT") {
       onChange({ ...data, licenseNumber: value, documentDiscriminator: `${value.replace(/\D/g, "") || value}R0` });
       return;
@@ -192,6 +196,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       expirationDate: calculateExpiryDate(issueDate, data.stateCode, data.dateOfBirth),
       ...(hasWashingtonAuditFormat ? { auditInfo: "", documentDiscriminator: "" } : {}),
       ...(data.stateCode === "MO" ? { documentDiscriminator: "", inventoryControlNumber: "" } : {}),
+      ...(data.stateCode === "NJ" ? { documentDiscriminator: "" } : {}),
     });
   };
 
@@ -651,7 +656,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
                 Option 2 <InfoIcon text="Encoded as New Jersey jurisdiction field ZVA." />
               </Label>
               <Input
-                value={data.option2 || "REN"}
+                value={data.option2}
                 onChange={(e) => updateField("option2", e.target.value.toUpperCase())}
                 placeholder="REN"
                 className="h-9 text-sm mt-1"
@@ -662,7 +667,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
                 Option 3 <InfoIcon text="Encoded as New Jersey jurisdiction field ZVB." />
               </Label>
               <Input
-                value={data.option3 || "24.00"}
+                value={data.option3}
                 onChange={(e) => updateField("option3", e.target.value)}
                 placeholder="24.00"
                 className="h-9 text-sm mt-1"

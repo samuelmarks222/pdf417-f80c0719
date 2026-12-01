@@ -24,4 +24,21 @@ describe("generator form storage", () => {
 
     expect(loadSavedGeneratorFormData()).toEqual(formData);
   });
+
+  it("clears saved New Jersey option defaults so users can enter their own", () => {
+    saveGeneratorFormData({
+      ...DEFAULT_AAMVA_DATA,
+      stateCode: "NJ",
+      revisionId: "NJ",
+      option1: "WV",
+      option2: "REN",
+      option3: "24.00",
+    });
+
+    expect(loadSavedGeneratorFormData()).toMatchObject({
+      option1: "",
+      option2: "",
+      option3: "",
+    });
+  });
 });

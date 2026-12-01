@@ -241,6 +241,8 @@ describe("New Jersey identifiers", () => {
 
   it("uses option 1, issue year, day of year, 0000, and four digits for DD", () => {
     expect(generateDD("NJ", "08262020", undefined, undefined, "WV")).toMatch(/^WV20202390000\d{4}$/);
+    expect(generateDD("NJ", "08262020")).toMatch(/^WV20202390000\d{4}$/);
+    expect(generateDD("NJ", "08262020", undefined, undefined, "XX")).toMatch(/^XX20202390000\d{4}$/);
   });
 
   it("uses the last-name initial, 13 alphanumeric characters, and 8M01 for ICN", () => {
@@ -248,7 +250,6 @@ describe("New Jersey identifiers", () => {
   });
 
   it("does not calculate dependent identifiers without their required inputs", () => {
-    expect(generateDD("NJ", "08262020")).toBe("");
     expect(generateDD("NJ", "02302020", undefined, undefined, "WV")).toBe("");
     expect(generateICN("NJ")).toBe("");
     expect(generateDD("AK", "02302020")).toBe("");
@@ -263,11 +264,15 @@ describe("New Jersey identifiers", () => {
     expect(data.licenseNumber).toMatch(new RegExp(`^${data.lastName?.charAt(0)}\\d{14}$`));
     expect(data.documentDiscriminator).toMatch(/^WV\d{7}0000\d{4}$/);
     expect(data.inventoryControlNumber).toMatch(new RegExp(`^${data.lastName?.charAt(0)}[A-Z0-9]{13}8M01$`));
-    expect(data.option1).toBe("WV");
-    expect(data.option2).toBe("REN");
-    expect(data.option3).toBe("24.00");
+    expect(data.option1).toBe("");
+    expect(data.option2).toBe("");
+    expect(data.option3).toBe("");
+    expect(generateDD("NJ", data.issueDate, undefined, undefined, data.option1)).toMatch(/^WV\d{7}0000\d{4}$/);
     expect(generateRandomData("CA").option2).toBe("");
     expect(generateRandomData("CA").option3).toBe("");
+    const newJersey = { ...DEFAULT_AAMVA_DATA, ...data, stateCode: "NJ", revisionId: "NJ" };
+    expect(getMissingBarcodeFields(newJersey)).toEqual([]);
+    expect(getMissingBarcodeFields({ ...newJersey, documentDiscriminator: "" })).toContain("Valid DD");
   });
 });
 
@@ -482,7 +487,7 @@ describe("calculator prerequisite errors", () => {
     const newJersey = { ...DEFAULT_AAMVA_DATA, stateCode: "NJ", issueDate: "", option1: "" };
     expect(getCalculatorPrerequisiteError("dd", newJersey)).toBe("DD calculation error. Incorrect issue date!");
     expect(getCalculatorPrerequisiteError("dd", { ...newJersey, issueDate: "02302020" })).toBe("DD calculation error. Incorrect issue date!");
-    expect(getCalculatorPrerequisiteError("dd", { ...newJersey, issueDate: "08262020" })).toBe("DD calculation error. Incorrect Option 1!");
+    expect(getCalculatorPrerequisiteError("dd", { ...newJersey, issueDate: "08262020" })).toBeNull();
     expect(getCalculatorPrerequisiteError("dd", { ...newJersey, issueDate: "08262020", option1: "WV" })).toBeNull();
   });
 

@@ -33,6 +33,12 @@ export function loadSavedGeneratorFormData(): AAMVAData | null {
     restored.addressLine2 = parsed.addressLine2;
   }
 
+  if (restored.stateCode === "NJ") {
+    if (restored.option1 === "WV") restored.option1 = "";
+    if (restored.option2 === "REN") restored.option2 = "";
+    if (restored.option3 === "24.00") restored.option3 = "";
+  }
+
   return restored;
 }
 

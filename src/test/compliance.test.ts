@@ -87,8 +87,13 @@ describe("New Jersey jurisdiction-specific fields", () => {
     expect(encoded.indexOf("ZVB24.00")).toBeGreaterThan(encoded.indexOf("ZVAREN"));
   });
 
-  it("uses the New Jersey defaults when option values are missing", () => {
-    const encoded = encodeAAMVA({ ...base, stateCode: "NJ" }, "636036", "04", "02");
+  it("uses the New Jersey defaults when option values are missing or blank", () => {
+    const encoded = encodeAAMVA({
+      ...base,
+      stateCode: "NJ",
+      option2: "",
+      option3: "",
+    }, "636036", "04", "02");
 
     expect(encoded).toContain("ZVAREN");
     expect(encoded).toContain("ZVB24.00");

@@ -105,7 +105,7 @@ describe("Delaware identifiers", () => {
 
 describe("Georgia 2019 identifiers", () => {
   it("uses the 2019 DL, DD, and ICN formats", () => {
-    expect(generateDLNumber("GA", undefined, "GA_2019")).toMatch(/^\d{9}$/);
+    expect(generateDLNumber("GA", undefined, "GA_2019")).toMatch(/^0\d{8}$/);
     expect(generateDD("GA", undefined, undefined, undefined, undefined, "GA_2019")).toMatch(/^\d{11}00\d{5}$/);
     expect(generateICN("GA", undefined, undefined, undefined, "GA_2019")).toMatch(/^1000\d{7}$/);
   });
@@ -113,14 +113,21 @@ describe("Georgia 2019 identifiers", () => {
   it("uses the 2019 formats when generating random form data", () => {
     const data = generateRandomData("GA", "GA_2019");
 
-    expect(data.licenseNumber).toMatch(/^\d{9}$/);
+    expect(data.licenseNumber).toMatch(/^0\d{8}$/);
     expect(data.documentDiscriminator).toMatch(/^\d{11}00\d{5}$/);
     expect(data.inventoryControlNumber).toMatch(/^1000\d{7}$/);
   });
 
-  it("preserves the prior Georgia formats for the 2015 revision", () => {
+  it("uses the leading-zero DL format while preserving 2015 DD and ICN formats", () => {
+    expect(generateDLNumber("GA", undefined, "GA_2015")).toMatch(/^0\d{8}$/);
+    expect(generateRandomData("GA", "GA_2015").licenseNumber).toMatch(/^0\d{8}$/);
     expect(generateDD("GA", undefined, undefined, undefined, undefined, "GA_2015")).toMatch(/^[A-Z]{2}\d{9}$/);
     expect(generateICN("GA", undefined, undefined, undefined, "GA_2015")).toMatch(/^\d{18}$/);
+  });
+
+  it("uses the leading-zero DL format when no revision is passed", () => {
+    expect(generateDLNumber("GA")).toMatch(/^0\d{8}$/);
+    expect(generateRandomData("GA").licenseNumber).toMatch(/^0\d{8}$/);
   });
 });
 

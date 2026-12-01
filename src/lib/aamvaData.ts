@@ -267,8 +267,7 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
       case "DE":
         return `${randomNum(1000000, 9999999)}`;
       case "GA":
-        if (revision === "GA_2019") return String(randomNum(0, 999999999)).padStart(9, "0");
-        return `${randomNum(10000000, 99999999)}`;
+        return `0${String(randomNum(0, 99999999)).padStart(8, "0")}`;
       case "NH":
         return `NHL${randomNum(10000000, 99999999)}`;
       case "FL":

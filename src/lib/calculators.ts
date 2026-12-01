@@ -81,9 +81,7 @@ export function generateDLNumber(
       return `${letter}${randomNum(100, 999)}-${randomNum(100, 999)}-${randomNum(10, 99)}-${randomNum(100, 999)}-${randomNum(0, 9)}`;
     }
     case "GA":
-      return revisionId === "GA_2019"
-        ? String(randomNum(0, 999999999)).padStart(9, "0")
-        : `${randomNum(100000000, 999999999)}`;
+      return `0${String(randomNum(0, 99999999)).padStart(8, "0")}`;
     case "HI": return `H${randomNum(10000000, 99999999)}`;
     case "ID": {
       const letters = `${String.fromCharCode(65 + randomNum(0, 25))}${String.fromCharCode(65 + randomNum(0, 25))}`;

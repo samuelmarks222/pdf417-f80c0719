@@ -23,12 +23,16 @@ export function getCalculatorPrerequisiteError(
   data: AAMVAData,
   dateFormat: DateFormat = "MMDDYYYY",
 ): string | null {
+  if (field === "dlNumber" && data.stateCode === "CT" && !isValidGeneratorDate(data.dateOfBirth, dateFormat)) {
+    return "DL number calculation error. Incorrect birth date!";
+  }
+
   if (field === "dlNumber" && data.stateCode === "NJ" && !data.lastName.trim()) {
     return "DL number calculation error. Incorrect Last name!";
   }
 
   if (field === "dd") {
-    if (["AK", "CA", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
+    if (["AK", "CA", "CT", "DE", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
       return "DD calculation error. Incorrect issue date!";
     }
     if (data.stateCode === "NJ" && !data.option1.trim()) {
@@ -48,6 +52,9 @@ export function getCalculatorPrerequisiteError(
     }
     if (data.stateCode === "NJ" && !data.lastName.trim()) {
       return "ICN calculation error. Incorrect Last name!";
+    }
+    if (data.stateCode === "CT" && !data.licenseNumber.trim()) {
+      return "ICN calculation error. Incorrect DL Number!";
     }
   }
 

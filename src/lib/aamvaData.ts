@@ -262,6 +262,13 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
         return `${randomNum(100000, 999999)}`;
       case "TX":
         return `${randomNum(10000000, 99999999)}`;
+      case "CT":
+        return `${padZero(Number(birthMonth) + (birthYear % 2 === 0 ? 12 : 0), 2)}${String(randomNum(0, 9999999)).padStart(7, "0")}`;
+      case "DE":
+        return `${randomNum(1000000, 9999999)}`;
+      case "GA":
+        if (revision === "GA_2019") return String(randomNum(0, 999999999)).padStart(9, "0");
+        return `${randomNum(10000000, 99999999)}`;
       case "NH":
         return `NHL${randomNum(10000000, 99999999)}`;
       case "FL":

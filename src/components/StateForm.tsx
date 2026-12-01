@@ -146,7 +146,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       return;
     }
     setCalculationWarning("");
-    updateField("licenseNumber", generateDLNumber(data.stateCode, data.lastName, data.revisionId));
+    updateField("licenseNumber", generateDLNumber(data.stateCode, data.lastName, data.revisionId, data.dateOfBirth, revision?.fields.dateFormat));
   };
   const handleCalcFirstName = () => updateField("firstName", generateFirstName(data.gender));
   const handleCalcMiddleName = () => updateField("middleName", generateMiddleName(data.gender));
@@ -190,6 +190,12 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   const isCanadian = stateConfig?.country === "Canada";
   const icnDescription = data.stateCode === "NJ"
     ? "First letter of last name + 13 letters/digits + 8M01"
+    : data.stateCode === "CT"
+      ? "DL Number + 'CT' + special code"
+    : data.stateCode === "DE"
+      ? "0110 + 12 digits"
+    : data.stateCode === "GA" && data.revisionId === "GA_2019"
+      ? "1000 + 7 random digits"
     : data.stateCode === "MD" && data.revisionId === "MD_2021"
       ? "'101' + 7 digits"
     : data.stateCode === "AL"
@@ -207,6 +213,12 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
               : "Inventory Control Number";
   const dlNumberDescription = data.stateCode === "NJ"
     ? "First letter of last name + 14 digits"
+    : data.stateCode === "CT"
+      ? "Month of birth: 01-12 (odd birth year) or 13-24 (even birth year) + 7 random digits"
+    : data.stateCode === "DE"
+      ? "7 digits"
+    : data.stateCode === "GA" && data.revisionId === "GA_2019"
+      ? "9 random digits"
     : data.stateCode === "MD" && data.revisionId === "MD_2021"
       ? "MD + 11 digits"
     : data.stateCode === "AR"
@@ -214,6 +226,12 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     : "State-specific format";
   const ddDescription = data.stateCode === "NJ"
     ? "Option 1 + issue year (YYYY) + day of year + 0000 + 4 digits"
+    : data.stateCode === "CT"
+      ? "YYMMDD (issue date) + 6 digits + 01MV + 2 characters"
+    : data.stateCode === "DE"
+      ? "L + issue date (YYYYMMDD) + 6 digits + letter"
+    : data.stateCode === "GA" && data.revisionId === "GA_2019"
+      ? "11 random digits + '00' + 5 random digits"
     : data.stateCode === "MD" && data.revisionId === "MD_2021"
       ? "9 digits"
     : data.stateCode === "AK"
@@ -223,6 +241,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         : data.stateCode === "OH"
           ? "9 random digits"
           : "Document Discriminator";
+  const calculatorTooltip = (format: string, fieldName: string) =>
+    `${format}. You can click on the calculator icon to calculate ${fieldName} automatically!`;
   const formatAlbertaLicense = (value: string) => {
     const enteredDigits = value.replace(/\D/g, "");
     const digits = (enteredDigits.startsWith("1") ? enteredDigits : `1${enteredDigits}`).slice(0, 9);
@@ -234,31 +254,39 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     return digits.length > 4 ? `${digits.slice(0, 4)}-${digits.slice(4)}` : digits;
   };
 
-  const CalcIcon = ({ onClick }: { onClick: () => void }) => (
-    <button
-      onClick={onClick}
-      className="ml-2 inline-flex h-8 w-8 shrink-0 items-center justify-center text-black transition-colors hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
-      type="button"
-      aria-label="Calculate"
-      title="Calculate"
-    >
-      <svg className="h-6 w-6" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
-        <path
-          fillRule="evenodd"
-          d="M152 0h208c53 0 96 43 96 96v320c0 53-43 96-96 96H152c-53 0-96-43-96-96V96c0-53 43-96 96-96Zm-15 38c-22 0-40 18-40 40v356c0 22 18 40 40 40h238c22 0 40-18 40-40V78c0-22-18-40-40-40H137Z"
-        />
-        <rect x="120" y="63" width="272" height="100" rx="48" />
-        <rect x="118" y="196" width="73" height="74" rx="29" />
-        <rect x="218" y="196" width="73" height="74" rx="29" />
-        <rect x="318" y="196" width="73" height="74" rx="29" />
-        <rect x="118" y="284" width="73" height="74" rx="29" />
-        <rect x="218" y="284" width="73" height="74" rx="29" />
-        <rect x="318" y="284" width="73" height="161" rx="29" />
-        <rect x="118" y="372" width="73" height="73" rx="29" />
-        <rect x="218" y="372" width="73" height="73" rx="29" />
-      </svg>
-    </button>
-  );
+  const CalcIcon = ({ onClick, tooltip }: { onClick: () => void; tooltip?: string }) => {
+    const button = (
+      <button
+        onClick={onClick}
+        className="ml-2 inline-flex h-8 w-8 shrink-0 items-center justify-center text-black transition-colors hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+        type="button"
+        aria-label="Calculate"
+      >
+        <svg className="h-6 w-6" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+          <path
+            fillRule="evenodd"
+            d="M152 0h208c53 0 96 43 96 96v320c0 53-43 96-96 96H152c-53 0-96-43-96-96V96c0-53 43-96 96-96Zm-15 38c-22 0-40 18-40 40v356c0 22 18 40 40 40h238c22 0 40-18 40-40V78c0-22-18-40-40-40H137Z"
+          />
+          <rect x="120" y="63" width="272" height="100" rx="48" />
+          <rect x="118" y="196" width="73" height="74" rx="29" />
+          <rect x="218" y="196" width="73" height="74" rx="29" />
+          <rect x="318" y="196" width="73" height="74" rx="29" />
+          <rect x="118" y="284" width="73" height="74" rx="29" />
+          <rect x="218" y="284" width="73" height="74" rx="29" />
+          <rect x="318" y="284" width="73" height="161" rx="29" />
+          <rect x="118" y="372" width="73" height="73" rx="29" />
+          <rect x="218" y="372" width="73" height="73" rx="29" />
+        </svg>
+      </button>
+    );
+
+    return tooltip ? (
+      <Tooltip>
+        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipContent><p className="text-xs">{tooltip}</p></TooltipContent>
+      </Tooltip>
+    ) : button;
+  };
 
   const InfoIcon = ({ text }: { text: string }) => (
     <Tooltip>
@@ -370,7 +398,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <Label className="text-xs flex items-center">
-              DL Number <InfoIcon text={dlNumberDescription} /> <CalcIcon onClick={handleCalcDLNumber} />
+              DL Number <InfoIcon text={dlNumberDescription} /> <CalcIcon onClick={handleCalcDLNumber} tooltip={calculatorTooltip(dlNumberDescription, "number")} />
             </Label>
             <Input
               value={data.licenseNumber}
@@ -521,7 +549,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
           {fields?.hasDD && !fields?.ddInDetailsRow && (
             <div>
               <Label className="text-xs flex items-center">
-                DD <InfoIcon text={ddDescription} /> <CalcIcon onClick={handleGenerateDD} />
+                DD <InfoIcon text={ddDescription} /> <CalcIcon onClick={handleGenerateDD} tooltip={calculatorTooltip(ddDescription, "DD")} />
               </Label>
               <Input value={data.documentDiscriminator} onChange={(e) => updateField("documentDiscriminator", data.stateCode === "AB" ? formatAlbertaDD(e.target.value) : e.target.value)} placeholder={data.stateCode === "AB" ? "0571-54946" : "Click calculator"} className="h-9 text-[11px] mt-1" />
             </div>
@@ -529,7 +557,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
           {fields?.hasICN && (
             <div>
               <Label className="text-xs flex items-center">
-                ICN <InfoIcon text={icnDescription} /> <CalcIcon onClick={handleGenerateICN} />
+                ICN <InfoIcon text={icnDescription} /> <CalcIcon onClick={handleGenerateICN} tooltip={calculatorTooltip(icnDescription, "ICN")} />
               </Label>
               <Input value={data.inventoryControlNumber} onChange={(e) => updateField("inventoryControlNumber", e.target.value)} placeholder="Click calculator" className="h-9 text-[11px] mt-1" />
             </div>
@@ -560,7 +588,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {fields?.hasDD && fields?.ddInDetailsRow && (
             <div>
-              <Label className="text-xs flex items-center">DD <InfoIcon text={ddDescription} /> <CalcIcon onClick={handleGenerateDD} /></Label>
+              <Label className="text-xs flex items-center">DD <InfoIcon text={ddDescription} /> <CalcIcon onClick={handleGenerateDD} tooltip={calculatorTooltip(ddDescription, "DD")} /></Label>
               <Input value={data.documentDiscriminator} onChange={(e) => updateField("documentDiscriminator", data.stateCode === "AB" ? formatAlbertaDD(e.target.value) : e.target.value)} placeholder="0571-54946" className="h-9 text-[11px] mt-1" />
             </div>
           )}

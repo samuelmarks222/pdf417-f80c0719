@@ -8,6 +8,7 @@ const padZero = (num: number, len: number = 2) => num.toString().padStart(len, "
 const randomLetter = () => String.fromCharCode(65 + randomNum(0, 25));
 const randomLetters = (n: number) => Array.from({ length: n }, randomLetter).join("");
 const randomDigits = (n: number) => Array.from({ length: n }, () => randomNum(0, 9)).join("");
+const randomAlphanumeric = (n: number) => Array.from({ length: n }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[randomNum(0, 35)]).join("");
 export const generateNewHampshireIdentifier = () => `${randomDigits(3)}00000${randomDigits(8)}`;
 
 // Parse issue date components from MMDDYYYY format
@@ -62,7 +63,7 @@ function isValidIssueDate(issueDate?: string): boolean {
 // Based on real barcode calibration sheets from state DMVs and AAMVA CDS specs
 
 export function generateDD(stateCode: string, issueDate?: string, expirationDate?: string, licenseNumber?: string, option1?: string, revisionId?: string): string {
-  if (["AK", "CA", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
+  if (["AK", "CA", "CT", "DE", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
   if (stateCode === "NJ" && !option1?.trim()) return "";
   if (stateCode === "YT" && !licenseNumber?.trim()) return "";
 
@@ -112,13 +113,13 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
     case "CO":
       return randomDigits(10);
 
-    // Connecticut: 2 letters + 8 digits
+    // Connecticut: YYMMDD + six digits + fixed 01MV + two alphanumeric characters
     case "CT":
-      return `${randomLetters(2)}${randomDigits(8)}`;
+      return `${shortYear}${month}${day}${randomDigits(6)}01MV${randomAlphanumeric(2)}`;
 
-    // Delaware: 2 letters + 6 digits
+    // Delaware: L + YYYYMMDD + six digits + one letter
     case "DE":
-      return `${randomLetters(2)}${randomDigits(6)}`;
+      return `L${year}${month}${day}${randomDigits(6)}${randomLetter()}`;
 
     // DC: 10 digits
     case "DC":
@@ -128,9 +129,11 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
     case "FL":
       return `${randomLetter()}${randomDigits(12)}`;
 
-    // Georgia: 2 letters + 9 digits
+    // Georgia 2019: 11 digits + fixed 00 + five digits
     case "GA":
-      return `${randomLetters(2)}${randomDigits(9)}`;
+      return revisionId === "GA_2019"
+        ? `${randomDigits(11)}00${randomDigits(5)}`
+        : `${randomLetters(2)}${randomDigits(9)}`;
 
     // Hawaii: 2 letters + 8 digits
     case "HI":
@@ -318,7 +321,7 @@ export function generateICN(stateCode: string, dlNumber?: string, issueDate?: st
 
   // Strip non-alphanumeric from DL number for embedding
   const cleanDL = (dlNumber || "").replace(/[^A-Z0-9]/gi, "");
-  if (["AL", "CA", "NE"].includes(stateCode) && !cleanDL) return "";
+  if (["AL", "CA", "CT", "NE"].includes(stateCode) && !cleanDL) return "";
 
   switch (stateCode) {
     // Alabama: document number + random digits + issue year + day of year + fixed 01 suffix
@@ -366,13 +369,13 @@ export function generateICN(stateCode: string, dlNumber?: string, issueDate?: st
     case "CO":
       return randomDigits(20);
 
-    // Connecticut: 18 alphanumeric
+    // Connecticut: DL number + CT + fixed special code
     case "CT":
-      return `${randomLetters(2)}${randomDigits(16)}`;
+      return `${cleanDL}CT3ENV01`;
 
-    // Delaware: 15 digits
+    // Delaware: fixed 0110 prefix followed by twelve digits
     case "DE":
-      return randomDigits(15);
+      return `0110${randomDigits(12)}`;
 
     // DC: 18 digits
     case "DC":
@@ -382,9 +385,9 @@ export function generateICN(stateCode: string, dlNumber?: string, issueDate?: st
     case "FL":
       return `0100${randomDigits(12)}`;
 
-    // Georgia: 18 digits
+    // Georgia 2019: fixed 1000 prefix followed by seven digits
     case "GA":
-      return randomDigits(18);
+      return revisionId === "GA_2019" ? `1000${randomDigits(7)}` : randomDigits(18);
 
     // Hawaii: 15 digits
     case "HI":

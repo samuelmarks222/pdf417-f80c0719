@@ -10,6 +10,19 @@ const randomChoice = <T>(arr: readonly T[]): T => arr[Math.floor(Math.random() *
 const randomNum = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
 const padZero = (num: number, len: number = 2) => num.toString().padStart(len, "0");
 
+function getBirthDateParts(dateOfBirth?: string, dateFormat: "MMDDYYYY" | "YYYYMMDD" = "MMDDYYYY") {
+  if (!dateOfBirth || !/^\d{8}$/.test(dateOfBirth)) return null;
+  const year = Number(dateFormat === "YYYYMMDD" ? dateOfBirth.slice(0, 4) : dateOfBirth.slice(4, 8));
+  const month = Number(dateFormat === "YYYYMMDD" ? dateOfBirth.slice(4, 6) : dateOfBirth.slice(0, 2));
+  const day = Number(dateFormat === "YYYYMMDD" ? dateOfBirth.slice(6, 8) : dateOfBirth.slice(2, 4));
+  if (year < 1 || month < 1 || month > 12 || day < 1) return null;
+
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
+  return { year, month };
+}
+
 // ===================== NAME CALCULATORS =====================
 
 export function generateFirstName(gender?: string): string {
@@ -35,7 +48,13 @@ export function generateFirstMiddleName(gender?: string): string {
 // ===================== DL NUMBER CALCULATORS =====================
 
 // State-specific DL number formats
-export function generateDLNumber(stateCode: string, lastName?: string, revisionId?: string): string {
+export function generateDLNumber(
+  stateCode: string,
+  lastName?: string,
+  revisionId?: string,
+  dateOfBirth?: string,
+  dateFormat: "MMDDYYYY" | "YYYYMMDD" = "MMDDYYYY",
+): string {
   switch (stateCode) {
     case "AB": return `1${randomNum(10000, 99999)}-${randomNum(100, 999)}`;
     case "MB": return `${String.fromCharCode(65 + randomNum(0, 25))}${String.fromCharCode(65 + randomNum(0, 25))}-${String.fromCharCode(65 + randomNum(0, 25))}${String.fromCharCode(65 + randomNum(0, 25))}-${String.fromCharCode(65 + randomNum(0, 25))}${String.fromCharCode(65 + randomNum(0, 25))}-${String.fromCharCode(65 + randomNum(0, 25))}${randomNum(100, 999)}${String.fromCharCode(65 + randomNum(0, 25))}${Math.random() < 0.5 ? String.fromCharCode(65 + randomNum(0, 25)) : randomNum(0, 9)}`;
@@ -49,14 +68,22 @@ export function generateDLNumber(stateCode: string, lastName?: string, revisionI
     case "AR": return `9${randomNum(10000000, 99999999)}`;
     case "CA": return `${String.fromCharCode(65 + randomNum(0, 25))}${randomNum(1000000, 9999999)}`;
     case "CO": return `${randomNum(10, 99)}-${randomNum(100, 999)}-${randomNum(1000, 9999)}`;
-    case "CT": return `${randomNum(100000000, 999999999)}`;
+    case "CT": {
+      const birthDate = getBirthDateParts(dateOfBirth, dateFormat);
+      if (!birthDate) return "";
+      const monthCode = birthDate.month + (birthDate.year % 2 === 0 ? 12 : 0);
+      return `${padZero(monthCode)}${String(randomNum(0, 9999999)).padStart(7, "0")}`;
+    }
     case "DE": return `${randomNum(1000000, 9999999)}`;
     case "DC": return `${randomNum(1000000, 9999999)}`;
     case "FL": {
       const letter = String.fromCharCode(65 + randomNum(0, 25));
       return `${letter}${randomNum(100, 999)}-${randomNum(100, 999)}-${randomNum(10, 99)}-${randomNum(100, 999)}-${randomNum(0, 9)}`;
     }
-    case "GA": return `${randomNum(100000000, 999999999)}`;
+    case "GA":
+      return revisionId === "GA_2019"
+        ? String(randomNum(0, 999999999)).padStart(9, "0")
+        : `${randomNum(100000000, 999999999)}`;
     case "HI": return `H${randomNum(10000000, 99999999)}`;
     case "ID": {
       const letters = `${String.fromCharCode(65 + randomNum(0, 25))}${String.fromCharCode(65 + randomNum(0, 25))}`;

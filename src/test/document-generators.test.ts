@@ -53,6 +53,77 @@ describe("Alaska DD and ICN", () => {
   });
 });
 
+describe("Connecticut identifiers", () => {
+  it("uses the birth month and birth-year parity in the DL number", () => {
+    expect(generateDLNumber("CT", undefined, "CT", "01151970")).toMatch(/^13\d{7}$/);
+    expect(generateDLNumber("CT", undefined, "CT", "01151971")).toMatch(/^01\d{7}$/);
+    expect(generateDLNumber("CT", undefined, "CT", "")).toBe("");
+  });
+
+  it("uses the issue date, fixed DD code, and two alphanumeric characters", () => {
+    expect(generateDD("CT", "08262020")).toMatch(/^200826\d{6}01MV[A-Z0-9]{2}$/);
+  });
+
+  it("builds the ICN from the DL number and fixed Connecticut code", () => {
+    expect(generateICN("CT", "137010702")).toBe("137010702CT3ENV01");
+    expect(generateICN("CT")).toBe("");
+  });
+
+  it("generates related Connecticut identifiers from the same birth date and DL number", () => {
+    const data = generateRandomData("CT", "CT");
+    const birthYear = Number(data.dateOfBirth?.slice(4, 8));
+    const birthMonth = Number(data.dateOfBirth?.slice(0, 2)) + (birthYear % 2 === 0 ? 12 : 0);
+
+    expect(data.licenseNumber).toMatch(new RegExp(`^${String(birthMonth).padStart(2, "0")}\\d{7}$`));
+    expect(data.documentDiscriminator).toMatch(/^\d{6}\d{6}01MV[A-Z0-9]{2}$/);
+    expect(data.inventoryControlNumber).toBe(`${data.licenseNumber}CT3ENV01`);
+  });
+});
+
+describe("Delaware identifiers", () => {
+  it("uses seven digits for the DL number", () => {
+    expect(generateDLNumber("DE")).toMatch(/^\d{7}$/);
+  });
+
+  it("uses L, the YYYYMMDD issue date, six digits, and a letter for DD", () => {
+    expect(generateDD("DE", "08262020")).toMatch(/^L20200826\d{6}[A-Z]$/);
+    expect(generateDD("DE", "02302020")).toBe("");
+  });
+
+  it("uses 0110 followed by twelve digits for ICN", () => {
+    expect(generateICN("DE")).toMatch(/^0110\d{12}$/);
+  });
+
+  it("generates Delaware identifiers with the requested formats", () => {
+    const data = generateRandomData("DE", "DE");
+
+    expect(data.licenseNumber).toMatch(/^\d{7}$/);
+    expect(data.documentDiscriminator).toMatch(/^L\d{8}\d{6}[A-Z]$/);
+    expect(data.inventoryControlNumber).toMatch(/^0110\d{12}$/);
+  });
+});
+
+describe("Georgia 2019 identifiers", () => {
+  it("uses the 2019 DL, DD, and ICN formats", () => {
+    expect(generateDLNumber("GA", undefined, "GA_2019")).toMatch(/^\d{9}$/);
+    expect(generateDD("GA", undefined, undefined, undefined, undefined, "GA_2019")).toMatch(/^\d{11}00\d{5}$/);
+    expect(generateICN("GA", undefined, undefined, undefined, "GA_2019")).toMatch(/^1000\d{7}$/);
+  });
+
+  it("uses the 2019 formats when generating random form data", () => {
+    const data = generateRandomData("GA", "GA_2019");
+
+    expect(data.licenseNumber).toMatch(/^\d{9}$/);
+    expect(data.documentDiscriminator).toMatch(/^\d{11}00\d{5}$/);
+    expect(data.inventoryControlNumber).toMatch(/^1000\d{7}$/);
+  });
+
+  it("preserves the prior Georgia formats for the 2015 revision", () => {
+    expect(generateDD("GA", undefined, undefined, undefined, undefined, "GA_2015")).toMatch(/^[A-Z]{2}\d{9}$/);
+    expect(generateICN("GA", undefined, undefined, undefined, "GA_2015")).toMatch(/^\d{18}$/);
+  });
+});
+
 describe("Maryland 2021 identifiers", () => {
   it("uses MD followed by 11 digits for the 2021 DL number", () => {
     expect(generateDLNumber("MD", undefined, "MD_2021")).toMatch(/^MD-\d{11}$/);
@@ -191,6 +262,29 @@ describe("barcode creation requirements", () => {
 });
 
 describe("calculator prerequisite errors", () => {
+  it("requires a valid birth date for Connecticut DL calculation", () => {
+    const connecticut = { ...DEFAULT_AAMVA_DATA, stateCode: "CT", dateOfBirth: "" };
+    expect(getCalculatorPrerequisiteError("dlNumber", connecticut)).toBe("DL number calculation error. Incorrect birth date!");
+    expect(getCalculatorPrerequisiteError("dlNumber", { ...connecticut, dateOfBirth: "02301970" })).toBe("DL number calculation error. Incorrect birth date!");
+    expect(getCalculatorPrerequisiteError("dlNumber", { ...connecticut, dateOfBirth: "01151970" })).toBeNull();
+  });
+
+  it("requires valid issue dates for Connecticut and Delaware DD calculations", () => {
+    for (const stateCode of ["CT", "DE"]) {
+      expect(getCalculatorPrerequisiteError("dd", { ...DEFAULT_AAMVA_DATA, stateCode, issueDate: "" }))
+        .toBe("DD calculation error. Incorrect issue date!");
+      expect(getCalculatorPrerequisiteError("dd", { ...DEFAULT_AAMVA_DATA, stateCode, issueDate: "08262020" })).toBeNull();
+    }
+  });
+
+  it("requires a DL number for Connecticut ICN calculation", () => {
+    expect(getCalculatorPrerequisiteError("icn", {
+      ...DEFAULT_AAMVA_DATA,
+      stateCode: "CT",
+      licenseNumber: "",
+    })).toBe("ICN calculation error. Incorrect DL Number!");
+  });
+
   it("reports missing or invalid issue dates before calculating DD", () => {
     const newJersey = { ...DEFAULT_AAMVA_DATA, stateCode: "NJ", issueDate: "", option1: "" };
     expect(getCalculatorPrerequisiteError("dd", newJersey)).toBe("DD calculation error. Incorrect issue date!");

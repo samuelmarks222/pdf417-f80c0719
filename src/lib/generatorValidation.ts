@@ -3,7 +3,7 @@ import { StateFieldConfig } from "./stateConfigs";
 
 type DateFormat = StateFieldConfig["dateFormat"];
 
-export type CalculatedField = "dlNumber" | "dd" | "icn";
+export type CalculatedField = "dlNumber" | "dd" | "icn" | "auditInfo";
 
 export function isValidGeneratorDate(value: string, dateFormat: DateFormat = "MMDDYYYY"): boolean {
   if (!/^\d{8}$/.test(value)) return false;
@@ -35,12 +35,29 @@ export function getCalculatorPrerequisiteError(
     if (["AK", "CA", "CT", "DE", "HI", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
       return "DD calculation error. Incorrect issue date!";
     }
+    if (data.stateCode === "WA" && data.revisionId === "WA_2019") {
+      if (!isValidGeneratorDate(data.issueDate, dateFormat)) return "DD calculation error. Incorrect issue date!";
+      if (!/^WDL[A-Z0-9]{8}B$/.test(data.licenseNumber)) return "DD calculation error. Incorrect DL Number!";
+      if (!/^[A-Z]\d{12}$/.test(data.auditInfo)) return "DD calculation error. Incorrect Audit info!";
+
+      const month = dateFormat === "YYYYMMDD" ? data.issueDate.slice(4, 6) : data.issueDate.slice(0, 2);
+      const day = dateFormat === "YYYYMMDD" ? data.issueDate.slice(6, 8) : data.issueDate.slice(2, 4);
+      const year = dateFormat === "YYYYMMDD" ? data.issueDate.slice(2, 4) : data.issueDate.slice(6, 8);
+      if (data.auditInfo.slice(1, 7) !== `${month}${day}${year}`) {
+        return "DD calculation error. Audit info does not match issue date!";
+      }
+    }
     if (data.stateCode === "NJ" && !data.option1.trim()) {
       return "DD calculation error. Incorrect Option 1!";
     }
     if (data.stateCode === "YT" && !data.licenseNumber.replace(/\D/g, "")) {
       return "DD calculation error. Incorrect DL Number!";
     }
+  }
+
+  if (field === "auditInfo" && data.stateCode === "WA" && data.revisionId === "WA_2019" &&
+      !isValidGeneratorDate(data.issueDate, dateFormat)) {
+    return "Audit info calculation error. Incorrect issue date!";
   }
 
   if (field === "icn") {
@@ -68,6 +85,18 @@ export function getMissingBarcodeFields(data: AAMVAData, dateFormat: DateFormat 
   if (!firstName) missing.push("First name");
   if (!data.lastName.trim()) missing.push("Last name");
   if (!isValidGeneratorDate(data.dateOfBirth, dateFormat)) missing.push(`Valid birth date (${dateFormat})`);
+  if (data.stateCode === "WA" && data.revisionId === "WA_2019") {
+    if (!isValidGeneratorDate(data.issueDate, dateFormat)) missing.push(`Valid issue date (${dateFormat})`);
+    if (!/^WDL[A-Z0-9]{8}B$/.test(data.licenseNumber)) missing.push("Valid DL number");
+    if (!/^[A-Z]\d{12}$/.test(data.auditInfo)) missing.push("Valid audit info");
+    else {
+      const month = dateFormat === "YYYYMMDD" ? data.issueDate.slice(4, 6) : data.issueDate.slice(0, 2);
+      const day = dateFormat === "YYYYMMDD" ? data.issueDate.slice(6, 8) : data.issueDate.slice(2, 4);
+      const year = dateFormat === "YYYYMMDD" ? data.issueDate.slice(2, 4) : data.issueDate.slice(6, 8);
+      if (data.auditInfo.slice(1, 7) !== `${month}${day}${year}`) missing.push("Audit info matching issue date");
+    }
+    if (data.documentDiscriminator !== `${data.licenseNumber}${data.auditInfo}`) missing.push("Valid DD");
+  }
 
   return missing;
 }

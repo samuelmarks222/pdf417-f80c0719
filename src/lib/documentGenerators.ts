@@ -59,13 +59,32 @@ function isValidIssueDate(issueDate?: string): boolean {
     parsedDate.getUTCDate() === day;
 }
 
+export function generateWashingtonAuditInfo(issueDate?: string): string {
+  if (!isValidIssueDate(issueDate)) return "";
+  const { month, day, year } = parseDateParts(issueDate);
+  return `${randomLetter()}${month}${day}${year.substring(2)}${randomDigits(6)}`;
+}
+
 // ===================== DOCUMENT DISCRIMINATOR (DD / DCF) =====================
 // Based on real barcode calibration sheets from state DMVs and AAMVA CDS specs
 
-export function generateDD(stateCode: string, issueDate?: string, expirationDate?: string, licenseNumber?: string, option1?: string, revisionId?: string): string {
+export function generateDD(
+  stateCode: string,
+  issueDate?: string,
+  expirationDate?: string,
+  licenseNumber?: string,
+  option1?: string,
+  revisionId?: string,
+  auditInfo?: string,
+): string {
   if (["AK", "CA", "CT", "DE", "HI", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
   if (stateCode === "NJ" && !option1?.trim()) return "";
   if (stateCode === "YT" && !licenseNumber?.trim()) return "";
+  if (stateCode === "WA" && revisionId === "WA_2019") {
+    if (!isValidIssueDate(issueDate) || !/^WDL[A-Z0-9]{8}B$/.test(licenseNumber || "") || !/^[A-Z]\d{12}$/.test(auditInfo || "")) return "";
+    const { month, day, shortYear } = parseDateParts(issueDate);
+    if (auditInfo?.slice(1, 7) !== `${month}${day}${shortYear}`) return "";
+  }
 
   const { month, day, year, shortYear } = parseDateParts(issueDate);
 
@@ -288,9 +307,11 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
     case "VA":
       return randomDigits(9);
 
-    // Washington: 12 alphanumeric
+    // Washington 2019: document number followed by audit information
     case "WA":
-      return `${randomLetters(5)}${randomDigits(7)}`;
+      return revisionId === "WA_2019"
+        ? `${licenseNumber}${auditInfo}`
+        : `${randomLetters(5)}${randomDigits(7)}`;
 
     // West Virginia: 7 alphanumeric
     case "WV":

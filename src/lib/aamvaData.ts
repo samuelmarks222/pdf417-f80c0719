@@ -1,5 +1,5 @@
 // AAMVA Driver License/ID Data Structure
-import { generateDD, generateICN } from "./documentGenerators";
+import { generateDD, generateICN, generateWashingtonAuditInfo } from "./documentGenerators";
 import { getStateConfig } from "./stateConfigs";
 import { calculateExpiryDate } from "./calculators";
 
@@ -219,6 +219,8 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
   const randomChoice = <T>(arr: readonly T[]): T => arr[Math.floor(Math.random() * arr.length)];
   const randomNum = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
   const padZero = (num: number, len: number) => num.toString().padStart(len, "0");
+  const randomAlphanumeric = (length: number) =>
+    Array.from({ length }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[randomNum(0, 35)]).join("");
   
   const birthYear = randomNum(1950, 2000);
   const birthMonth = padZero(randomNum(1, 12), 2);
@@ -268,6 +270,9 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
         return `${randomNum(1000000, 9999999)}`;
       case "GA":
         return `0${String(randomNum(0, 99999999)).padStart(8, "0")}`;
+      case "WA":
+        if (revision === "WA_2019") return `WDL${randomAlphanumeric(8)}B`;
+        return `${randomNum(10000000, 99999999)}`;
       case "NH":
         return `NHL${randomNum(10000000, 99999999)}`;
       case "FL":
@@ -290,8 +295,13 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
   const dateOfBirth = usesCanadianDateOrder ? `${birthYear}${birthMonth}${birthDay}` : `${birthMonth}${birthDay}${birthYear}`;
   const expirationDate = calculateExpiryDate(issueDate, stateCode, dateOfBirth);
   const option1 = stateCode === "NJ" ? "WV" : "";
+  const auditInfo = stateCode === "LA"
+    ? "4174"
+    : stateCode === "WA" && revisionId === "WA_2019"
+      ? generateWashingtonAuditInfo(issueDate)
+      : "";
   const inventoryControlNumber = generateICN(stateCode, licenseNumber, issueDate, lastName, revisionId);
-  const documentDiscriminator = generateDD(stateCode, issueDate, expirationDate, licenseNumber, option1, revisionId);
+  const documentDiscriminator = generateDD(stateCode, issueDate, expirationDate, licenseNumber, option1, revisionId, auditInfo);
 
   return {
     firstName,
@@ -316,7 +326,7 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
     documentDiscriminator,
     inventoryControlNumber,
     option1,
-    auditInfo: stateCode === "LA" ? "4174" : "",
+    auditInfo,
     issuingOffice: stateCode === "LA" ? "033" : "",
     parish: stateCode === "LA" ? "52" : "",
   };

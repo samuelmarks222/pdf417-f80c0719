@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generateDD, generateICN } from "@/lib/documentGenerators";
+import { generateDD, generateICN, generateWashingtonAuditInfo } from "@/lib/documentGenerators";
 import { DEFAULT_AAMVA_DATA, generateRandomData } from "@/lib/aamvaData";
 import { generateDLNumber } from "@/lib/calculators";
 import { STATE_CONFIGS } from "@/lib/stateConfigs";
@@ -267,6 +267,38 @@ describe("New Jersey identifiers", () => {
   });
 });
 
+describe("Washington 2019 document values", () => {
+  const revisionId = "WA_2019";
+  const issueDate = "08262020";
+  const licenseNumber = "WDLHGU90RM6B";
+  const auditInfo = "R082620981133";
+
+  it("uses the specified DL number and audit information formats", () => {
+    expect(generateDLNumber("WA", "", revisionId)).toMatch(/^WDL[A-Z0-9]{8}B$/);
+    expect(generateWashingtonAuditInfo(issueDate)).toMatch(/^[A-Z]082620\d{6}$/);
+    expect(generateWashingtonAuditInfo("02302020")).toBe("");
+  });
+
+  it("concatenates the DL number and audit information for DD", () => {
+    expect(generateDD("WA", issueDate, undefined, licenseNumber, undefined, revisionId, auditInfo))
+      .toBe(`${licenseNumber}${auditInfo}`);
+    expect(generateDD("WA", issueDate, undefined, "", undefined, revisionId, auditInfo)).toBe("");
+    expect(generateDD("WA", issueDate, undefined, licenseNumber, undefined, revisionId, "")).toBe("");
+  });
+
+  it("generates consistent DL, audit information, and DD values for random data", () => {
+    const data = generateRandomData("WA", revisionId);
+    const expectedDate = `${data.issueDate?.slice(0, 4)}${data.issueDate?.slice(6, 8)}`;
+
+    expect(data.licenseNumber).toMatch(/^WDL[A-Z0-9]{8}B$/);
+    expect(data.auditInfo).toMatch(/^[A-Z]\d{12}$/);
+    expect(data.auditInfo?.slice(1, 7)).toBe(expectedDate);
+    expect(data.documentDiscriminator).toBe(`${data.licenseNumber}${data.auditInfo}`);
+    expect(STATE_CONFIGS.find((state) => state.code === "WA")?.revisions.map(({ id }) => id))
+      .toEqual(["WA_2019", "WA_2025"]);
+  });
+});
+
 describe("barcode creation requirements", () => {
   it("requires a first name, last name, and a valid date of birth", () => {
     expect(getMissingBarcodeFields({
@@ -294,6 +326,39 @@ describe("barcode creation requirements", () => {
 });
 
 describe("calculator prerequisite errors", () => {
+  it("requires the Washington 2019 issue date, DL number, and matching audit info", () => {
+    const washington = {
+      ...DEFAULT_AAMVA_DATA,
+      stateCode: "WA",
+      revisionId: "WA_2019",
+      issueDate: "",
+      licenseNumber: "",
+      auditInfo: "",
+    };
+    expect(getCalculatorPrerequisiteError("auditInfo", washington))
+      .toBe("Audit info calculation error. Incorrect issue date!");
+    expect(getCalculatorPrerequisiteError("dd", washington))
+      .toBe("DD calculation error. Incorrect issue date!");
+
+    const withIssueDate = { ...washington, issueDate: "08262020" };
+    expect(getCalculatorPrerequisiteError("dd", withIssueDate))
+      .toBe("DD calculation error. Incorrect DL Number!");
+    const withDlNumber = { ...withIssueDate, licenseNumber: "WDLHGU90RM6B" };
+    expect(getCalculatorPrerequisiteError("dd", withDlNumber))
+      .toBe("DD calculation error. Incorrect Audit info!");
+    expect(getCalculatorPrerequisiteError("dd", { ...withDlNumber, auditInfo: "R082720981133" }))
+      .toBe("DD calculation error. Audit info does not match issue date!");
+    expect(getCalculatorPrerequisiteError("dd", { ...withDlNumber, auditInfo: "R082620981133" })).toBeNull();
+    expect(getMissingBarcodeFields(withIssueDate)).toContain("Valid DL number");
+    expect(getMissingBarcodeFields(withDlNumber)).toContain("Valid audit info");
+    const withRequiredValues = { ...withDlNumber, auditInfo: "R082620981133" };
+    expect(getMissingBarcodeFields(withRequiredValues)).toContain("Valid DD");
+    expect(getMissingBarcodeFields({
+      ...withRequiredValues,
+      documentDiscriminator: `${withRequiredValues.licenseNumber}${withRequiredValues.auditInfo}`,
+    })).not.toContain("Valid DD");
+  });
+
   it("requires a valid issue date for Hawaii DD and ICN calculations", () => {
     const hawaii = { ...DEFAULT_AAMVA_DATA, stateCode: "HI", issueDate: "" };
     expect(getCalculatorPrerequisiteError("dd", hawaii)).toBe("DD calculation error. Incorrect issue date!");

@@ -9,6 +9,8 @@ const LAST_NAMES = ["SMITH", "JOHNSON", "WILLIAMS", "BROWN", "JONES", "GARCIA", 
 const randomChoice = <T>(arr: readonly T[]): T => arr[Math.floor(Math.random() * arr.length)];
 const randomNum = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
 const padZero = (num: number, len: number = 2) => num.toString().padStart(len, "0");
+const randomAlphanumeric = (length: number) =>
+  Array.from({ length }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[randomNum(0, 35)]).join("");
 
 function getBirthDateParts(dateOfBirth?: string, dateFormat: "MMDDYYYY" | "YYYYMMDD" = "MMDDYYYY") {
   if (!dateOfBirth || !/^\d{8}$/.test(dateOfBirth)) return null;
@@ -168,6 +170,7 @@ export function generateDLNumber(
       return `${letter}${randomNum(10, 99)}-${randomNum(10, 99)}-${randomNum(1000, 9999)}`;
     }
     case "WA": {
+      if (revisionId === "WA_2019") return `WDL${randomAlphanumeric(8)}B`;
       const letters = Array.from({ length: 5 }, () => String.fromCharCode(65 + randomNum(0, 25))).join("");
       return `${letters}${String.fromCharCode(65 + randomNum(0, 25))}${randomNum(100, 999)}${String.fromCharCode(65 + randomNum(0, 25))}${randomNum(0, 9)}`;
     }

@@ -3,6 +3,8 @@ import { generateDD, generateICN } from "@/lib/documentGenerators";
 import { generateRandomData } from "@/lib/aamvaData";
 import { generateDLNumber } from "@/lib/calculators";
 import { STATE_CONFIGS } from "@/lib/stateConfigs";
+import { getMissingBarcodeFields } from "@/lib/generatorValidation";
+import { DEFAULT_AAMVA_DATA } from "@/lib/aamvaData";
 
 describe("California document discriminator", () => {
   it("uses the issue date, five random digits, fixed AAFD code, and expiry year", () => {
@@ -98,5 +100,53 @@ describe("Ohio identifiers", () => {
 
     expect(data.documentDiscriminator).toMatch(/^\d{9}$/);
     expect(data.inventoryControlNumber).toMatch(/^[A-Z]\d{8}$/);
+  });
+});
+
+describe("New Jersey identifiers", () => {
+  it("uses the last-name initial and 14 digits for the DL number", () => {
+    expect(generateDLNumber("NJ", "Doe")).toMatch(/^D\d{14}$/);
+  });
+
+  it("uses option 1, issue year, day of year, 0000, and four digits for DD", () => {
+    expect(generateDD("NJ", "08262020", undefined, undefined, "WV")).toMatch(/^WV20202390000\d{4}$/);
+  });
+
+  it("uses the last-name initial, 13 alphanumeric characters, and 8M01 for ICN", () => {
+    expect(generateICN("NJ", undefined, undefined, "Doe")).toMatch(/^D[A-Z0-9]{13}8M01$/);
+  });
+
+  it("does not calculate dependent identifiers without their required inputs", () => {
+    expect(generateDD("NJ", "08262020")).toBe("");
+    expect(generateDD("NJ", "02302020", undefined, undefined, "WV")).toBe("");
+    expect(generateICN("NJ")).toBe("");
+  });
+
+  it("generates related New Jersey values from the same random last name and option", () => {
+    const data = generateRandomData("NJ");
+
+    expect(data.licenseNumber).toMatch(new RegExp(`^${data.lastName?.charAt(0)}\\d{14}$`));
+    expect(data.documentDiscriminator).toMatch(/^WV\d{7}0000\d{4}$/);
+    expect(data.inventoryControlNumber).toMatch(new RegExp(`^${data.lastName?.charAt(0)}[A-Z0-9]{13}8M01$`));
+    expect(data.option1).toBe("WV");
+  });
+});
+
+describe("barcode creation requirements", () => {
+  it("requires a first name, last name, and a valid date of birth", () => {
+    expect(getMissingBarcodeFields({
+      ...DEFAULT_AAMVA_DATA,
+      firstName: "",
+      firstMiddleName: "",
+      lastName: "",
+      dateOfBirth: "02301970",
+    })).toEqual(["First name", "Last name", "Valid birth date (MMDDYYYY)"]);
+  });
+
+  it("validates Canadian birth dates in YYYYMMDD format", () => {
+    expect(getMissingBarcodeFields({
+      ...DEFAULT_AAMVA_DATA,
+      dateOfBirth: "20200229",
+    }, "YYYYMMDD")).toEqual([]);
   });
 });

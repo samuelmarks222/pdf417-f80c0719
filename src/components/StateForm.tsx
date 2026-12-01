@@ -21,6 +21,7 @@ import {
 import { generateDD, generateICN } from "@/lib/documentGenerators";
 import { STATE_CONFIGS, StateConfig, StateRevision, getStateConfig } from "@/lib/stateConfigs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { getMissingBarcodeFields } from "@/lib/generatorValidation";
 import {
   generateDLNumber,
   generateFirstName,
@@ -43,6 +44,7 @@ const LOUISIANA_ISSUING_OFFICES = ["022", "021", "025", "032", "027", "029", "03
 export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   const [stateConfig, setStateConfig] = useState<StateConfig | null>(null);
   const [revision, setRevision] = useState<StateRevision | null>(null);
+  const [calculationWarning, setCalculationWarning] = useState("");
 
   useEffect(() => {
     const config = getStateConfig(data.stateCode);
@@ -57,6 +59,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   }, [data.stateCode]);
 
   const updateField = (field: keyof AAMVAData, value: string) => {
+    setCalculationWarning("");
     if (field === "licenseNumber" && data.stateCode === "YT") {
       onChange({ ...data, licenseNumber: value, documentDiscriminator: `${value.replace(/\D/g, "") || value}R0` });
       return;
@@ -65,6 +68,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   };
 
   const handleStateChange = (stateCode: string) => {
+    setCalculationWarning("");
     const config = getStateConfig(stateCode);
     if (config) {
       const rev = config.revisions[0];
@@ -104,17 +108,57 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   };
 
   const handleGenerateDD = () => {
-    if (!data.licenseNumber) { alert("Please enter DL Number first."); return; }
-    const value = generateDD(data.stateCode, data.issueDate, data.expirationDate, data.licenseNumber);
+    if (["AK", "CA", "NJ"].includes(data.stateCode) && data.issueDate.length !== 8) {
+      setCalculationWarning("Enter a complete issue date before calculating DD.");
+      return;
+    }
+    if (data.stateCode === "NJ" && !data.option1.trim()) {
+      setCalculationWarning("Enter Option 1 before calculating the New Jersey DD.");
+      return;
+    }
+    if (data.stateCode !== "NJ" && !data.licenseNumber.trim()) {
+      setCalculationWarning("Enter a DL number before calculating DD.");
+      return;
+    }
+    const value = generateDD(data.stateCode, data.issueDate, data.expirationDate, data.licenseNumber, data.option1);
+    if (!value) {
+      setCalculationWarning("DD could not be calculated. Check the required fields and date format.");
+      return;
+    }
+    setCalculationWarning("");
     updateField("documentDiscriminator", value);
   };
 
   const handleGenerateICN = () => {
-    if (!data.licenseNumber) { alert("Please enter DL Number first."); return; }
-    updateField("inventoryControlNumber", generateICN(data.stateCode, data.licenseNumber, data.issueDate));
+    if (data.stateCode === "NJ" && !data.lastName.trim()) {
+      setCalculationWarning("Enter a last name before calculating the New Jersey ICN.");
+      return;
+    }
+    if (data.stateCode !== "NJ" && !data.licenseNumber.trim()) {
+      setCalculationWarning("Enter a DL number before calculating ICN.");
+      return;
+    }
+    if (["AL", "CA"].includes(data.stateCode) && data.issueDate.length !== 8) {
+      setCalculationWarning("Enter a complete issue date before calculating ICN.");
+      return;
+    }
+    const value = generateICN(data.stateCode, data.licenseNumber, data.issueDate, data.lastName);
+    if (!value) {
+      setCalculationWarning("ICN could not be calculated. Check the required fields.");
+      return;
+    }
+    setCalculationWarning("");
+    updateField("inventoryControlNumber", value);
   };
 
-  const handleCalcDLNumber = () => updateField("licenseNumber", generateDLNumber(data.stateCode));
+  const handleCalcDLNumber = () => {
+    if (data.stateCode === "NJ" && !data.lastName.trim()) {
+      setCalculationWarning("Enter a last name before calculating the DL number.");
+      return;
+    }
+    setCalculationWarning("");
+    updateField("licenseNumber", generateDLNumber(data.stateCode, data.lastName));
+  };
   const handleCalcFirstName = () => updateField("firstName", generateFirstName(data.gender));
   const handleCalcMiddleName = () => updateField("middleName", generateMiddleName(data.gender));
   const handleCalcLastName = () => updateField("lastName", generateLastName());
@@ -138,8 +182,19 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   };
 
   const fields = revision?.fields;
+  const missingBarcodeFields = getMissingBarcodeFields(data, fields?.dateFormat);
+  const handleCreate = () => {
+    if (missingBarcodeFields.length > 0) {
+      setCalculationWarning(`Complete these required fields before creating: ${missingBarcodeFields.join(", ")}.`);
+      return;
+    }
+    setCalculationWarning("");
+    onCreate?.();
+  };
   const isCanadian = stateConfig?.country === "Canada";
-  const icnDescription = data.stateCode === "AL"
+  const icnDescription = data.stateCode === "NJ"
+    ? "First letter of last name + 13 letters/digits + 8M01"
+    : data.stateCode === "AL"
     ? "Document number + 5 random digits + 2-digit issue year + 3-digit day of year + 01"
     : data.stateCode === "FL"
       ? "0100 + 12 random digits"
@@ -152,16 +207,20 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
             : data.stateCode === "OH"
               ? "1 random letter + 8 random digits"
               : "Inventory Control Number";
-  const dlNumberDescription = data.stateCode === "AR"
-    ? "9 followed by 8 random digits"
-    : "State-specific format";
-  const ddDescription = data.stateCode === "AK"
-    ? "7 digits + space + 3 digits + issue date (YYMMDD) + 3 letters + -0 or -1"
+  const dlNumberDescription = data.stateCode === "NJ"
+    ? "First letter of last name + 14 digits"
     : data.stateCode === "AR"
-      ? "9 or 10 digits + space + 4 digits"
-      : data.stateCode === "OH"
-        ? "9 random digits"
-        : "Document Discriminator";
+      ? "9 followed by 8 random digits"
+    : "State-specific format";
+  const ddDescription = data.stateCode === "NJ"
+    ? "Option 1 + issue year (YYYY) + day of year + 0000 + 4 digits"
+    : data.stateCode === "AK"
+      ? "7 digits + space + 3 digits + issue date (YYMMDD) + 3 letters + -0 or -1"
+      : data.stateCode === "AR"
+        ? "9 or 10 digits + space + 4 digits"
+        : data.stateCode === "OH"
+          ? "9 random digits"
+          : "Document Discriminator";
   const formatAlbertaLicense = (value: string) => {
     const enteredDigits = value.replace(/\D/g, "");
     const digits = (enteredDigits.startsWith("1") ? enteredDigits : `1${enteredDigits}`).slice(0, 9);
@@ -300,6 +359,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
                 <Input
                   value={data.firstMiddleName}
                   onChange={(e) => {
+                    setCalculationWarning("");
                     const value = e.target.value.toUpperCase();
                     const [firstName = "", middleName = ""] = value.split(",", 2).map((part) => part.trim());
                     onChange({ ...data, firstMiddleName: value, firstName, middleName });
@@ -446,6 +506,20 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
             </div>
           )}
         </div>
+
+        {data.stateCode === "NJ" && (
+          <div className="max-w-xs">
+            <Label className="text-xs flex items-center">
+              Option 1 <InfoIcon text="Used with the issue date to calculate New Jersey DD." />
+            </Label>
+            <Input
+              value={data.option1}
+              onChange={(e) => updateField("option1", e.target.value.toUpperCase())}
+              placeholder="WV"
+              className="h-9 text-sm mt-1"
+            />
+          </div>
+        )}
 
         {/* Row 4: Restrictions | Endorsement | Height | Weight */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -660,8 +734,21 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         )}
 
         {/* Create button - centered like pdf417.pro */}
+        <div className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950" role="status">
+          <p className="font-semibold">Before creating, fill in the required name and birth date details.</p>
+          <p className="mt-1">
+            {missingBarcodeFields.length > 0
+              ? `Still needed: ${missingBarcodeFields.join(", ")}.`
+              : "Required details are complete."}
+          </p>
+        </div>
+        {calculationWarning && (
+          <div className="rounded-md border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-900" role="alert">
+            {calculationWarning}
+          </div>
+        )}
         <div className="flex justify-center pt-4 pb-2">
-          <Button type="button" onClick={onCreate} className="h-11 rounded-full px-10 text-sm font-semibold shadow-md shadow-primary/20">
+          <Button type="button" onClick={handleCreate} className="h-11 rounded-full px-10 text-sm font-semibold shadow-md shadow-primary/20">
             Create
           </Button>
         </div>

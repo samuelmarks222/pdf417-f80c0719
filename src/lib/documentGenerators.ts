@@ -46,7 +46,7 @@ function parseDateParts(issueDate?: string) {
 // ===================== DOCUMENT DISCRIMINATOR (DD / DCF) =====================
 // Based on real barcode calibration sheets from state DMVs and AAMVA CDS specs
 
-export function generateDD(stateCode: string, issueDate?: string, expirationDate?: string, licenseNumber?: string): string {
+export function generateDD(stateCode: string, issueDate?: string, expirationDate?: string, licenseNumber?: string, option1?: string): string {
   const { month, day, year, shortYear } = parseDateParts(issueDate);
 
   switch (stateCode) {
@@ -187,9 +187,22 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
     case "NH":
       return `${randomLetters(2)}${randomDigits(4)}${randomLetter()}${randomDigits(2)}${randomLetter()}${randomDigits(2)}${randomLetter()}`;
 
-    // New Jersey: 16 digits
-    case "NJ":
-      return randomDigits(16);
+    // New Jersey: option 1 + issue year + day of year + fixed 0000 + four digits
+    case "NJ": {
+      if (!option1?.trim() || !issueDate || !/^\d{8}$/.test(issueDate)) return "";
+      const issueMonth = Number(issueDate.substring(0, 2));
+      const issueDay = Number(issueDate.substring(2, 4));
+      const issueYear = Number(issueDate.substring(4, 8));
+      const issueTimestamp = Date.UTC(issueYear, issueMonth - 1, issueDay);
+      const parsedDate = new Date(issueTimestamp);
+      if (
+        parsedDate.getUTCFullYear() !== issueYear ||
+        parsedDate.getUTCMonth() !== issueMonth - 1 ||
+        parsedDate.getUTCDate() !== issueDay
+      ) return "";
+      const dayOfYear = padZero(Math.floor((issueTimestamp - Date.UTC(issueYear, 0, 0)) / 86400000), 3);
+      return `${option1.trim().toUpperCase()}${issueYear}${dayOfYear}0000${randomDigits(4)}`;
+    }
 
     // New Mexico: 9 digits
     case "NM":
@@ -281,7 +294,7 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
 // DCK is typically the 1D barcode value on the card
 // Based on real barcode calibration sheets from state DMVs
 
-export function generateICN(stateCode: string, dlNumber?: string, issueDate?: string): string {
+export function generateICN(stateCode: string, dlNumber?: string, issueDate?: string, lastName?: string): string {
   const { month, day, year, shortYear, dayOfYear } = parseDateParts(issueDate);
 
   // Strip non-alphanumeric from DL number for embedding
@@ -425,9 +438,14 @@ export function generateICN(stateCode: string, dlNumber?: string, issueDate?: st
     case "NH":
       return generateNewHampshireIdentifier();
 
-    // New Jersey: 20 digits
-    case "NJ":
-      return randomDigits(20);
+    // New Jersey: first letter of last name + 13 alphanumeric characters + fixed 8M01
+    case "NJ": {
+      const initial = lastName?.trim().charAt(0).toUpperCase();
+      if (!initial) return "";
+      const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      const randomPart = Array.from({ length: 13 }, () => characters[randomNum(0, characters.length - 1)]).join("");
+      return `${initial}${randomPart}8M01`;
+    }
 
     // New Mexico: 18 digits
     case "NM":

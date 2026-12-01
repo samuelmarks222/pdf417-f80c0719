@@ -144,6 +144,7 @@ export interface AAMVAData {
   expirationDate: string;
   documentDiscriminator: string;
   inventoryControlNumber: string;
+  option1: string;
   auditInfo: string;
   issuingOffice: string;
   parish: string;
@@ -187,6 +188,7 @@ export const DEFAULT_AAMVA_DATA: AAMVAData = {
   expirationDate: "01152026",
   documentDiscriminator: "39JVRM7512",
   inventoryControlNumber: "A8F9G2H1J3K",
+  option1: "",
   auditInfo: "",
   issuingOffice: "",
   parish: "",
@@ -271,17 +273,21 @@ export function generateRandomData(stateCode: string): Partial<AAMVAData> {
     }
   };
 
-  const licenseNumber = generateLicenseNumber(stateCode);
+  const lastName = randomChoice(lastNames);
+  const licenseNumber = stateCode === "NJ"
+    ? `${lastName.charAt(0)}${randomNum(0, 99999999999999).toString().padStart(14, "0")}`
+    : generateLicenseNumber(stateCode);
   const issueDate = usesCanadianDateOrder ? `${issueYear}${issueMonth}${issueDay}` : `${issueMonth}${issueDay}${issueYear}`;
   const dateOfBirth = usesCanadianDateOrder ? `${birthYear}${birthMonth}${birthDay}` : `${birthMonth}${birthDay}${birthYear}`;
   const expirationDate = calculateExpiryDate(issueDate, stateCode, dateOfBirth);
-  const inventoryControlNumber = generateICN(stateCode, licenseNumber, issueDate);
-  const documentDiscriminator = generateDD(stateCode, issueDate, expirationDate, licenseNumber);
+  const option1 = stateCode === "NJ" ? "WV" : "";
+  const inventoryControlNumber = generateICN(stateCode, licenseNumber, issueDate, lastName);
+  const documentDiscriminator = generateDD(stateCode, issueDate, expirationDate, licenseNumber, option1);
 
   return {
     firstName,
     middleName: "",
-    lastName: randomChoice(lastNames),
+    lastName,
     firstMiddleName: firstName,
     streetAddress: `${randomNum(100, 9999)} ${randomChoice(streets)}`,
     city: randomChoice(cities),
@@ -300,6 +306,7 @@ export function generateRandomData(stateCode: string): Partial<AAMVAData> {
     expirationDate,
     documentDiscriminator,
     inventoryControlNumber,
+    option1,
     auditInfo: stateCode === "LA" ? "4174" : "",
     issuingOffice: stateCode === "LA" ? "033" : "",
     parish: stateCode === "LA" ? "52" : "",

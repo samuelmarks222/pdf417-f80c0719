@@ -8,6 +8,7 @@ import { encodeAAMVA } from "@/lib/aamvaEncoder";
 import { getStateConfig, getRevision } from "@/lib/stateConfigs";
 import { useSearchParams } from "react-router-dom";
 import { loadSavedGeneratorFormData, saveGeneratorFormData } from "@/lib/generatorFormStorage";
+import { getMissingBarcodeFields } from "@/lib/generatorValidation";
 import { useAuth } from "@/contexts/useAuth";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { toast } from "sonner";
@@ -112,6 +113,12 @@ const Index = () => {
   };
 
   const handleCreate = () => {
+    const revision = getRevision(formData.revisionId)?.revision;
+    const missingFields = getMissingBarcodeFields(formData, revision?.fields.dateFormat);
+    if (missingFields.length > 0) {
+      toast.error(`Complete these required fields before creating: ${missingFields.join(", ")}.`);
+      return;
+    }
     setCreateRequest((request) => request + 1);
   };
 

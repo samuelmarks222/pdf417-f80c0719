@@ -86,6 +86,17 @@
 }
 
 @layer components {
+  .state-form-controls label {
+    font-size: 18px;
+    line-height: 1.35;
+  }
+
+  .state-form-controls input,
+  .state-form-controls [role="combobox"] {
+    height: 3rem;
+    font-size: 18px;
+  }
+
   .surface-panel {
     @apply rounded-2xl border border-border/80 bg-card shadow-[0_8px_28px_rgba(39,70,61,0.04)];
   }

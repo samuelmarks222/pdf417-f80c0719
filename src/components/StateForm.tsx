@@ -257,7 +257,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   ];
 
   return (
-    <div className="overflow-visible font-mono">
+    <div className="state-form-controls overflow-visible font-mono">
       <div className="bg-white px-4 pb-7 pt-7 text-center sm:px-6">
         {/* State & revision selector row */}
         <div className="mb-4 flex flex-wrap items-center justify-center gap-3">
@@ -329,7 +329,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       </div>
 
       {/* Form fields - matching pdf417.pro exact layout */}
-      <div className="space-y-5 rounded-md border border-slate-300 bg-slate-50 p-4 sm:p-6 lg:p-7">
+      <div className="space-y-6 rounded-md border border-slate-300 bg-slate-50 p-6 sm:p-8 lg:p-10">
         
         {/* Row 1: DL Number | First name | Last name | Middle name */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

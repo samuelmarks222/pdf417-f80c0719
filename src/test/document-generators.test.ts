@@ -58,8 +58,8 @@ describe("Maryland 2021 identifiers", () => {
     expect(generateDLNumber("MD", undefined, "MD_2021")).toMatch(/^MD-\d{11}$/);
   });
 
-  it("uses nine alphanumeric characters for the 2021 DD", () => {
-    expect(generateDD("MD", undefined, undefined, undefined, undefined, "MD_2021")).toMatch(/^[A-Z0-9]{9}$/);
+  it("uses nine digits for the 2021 DD", () => {
+    expect(generateDD("MD", undefined, undefined, undefined, undefined, "MD_2021")).toMatch(/^\d{9}$/);
   });
 
   it("uses 101 followed by seven digits for the 2021 ICN", () => {
@@ -76,7 +76,7 @@ describe("Maryland 2021 identifiers", () => {
     const data = generateRandomData("MD", "MD_2021");
 
     expect(data.licenseNumber).toMatch(/^MD-\d{11}$/);
-    expect(data.documentDiscriminator).toMatch(/^[A-Z0-9]{9}$/);
+    expect(data.documentDiscriminator).toMatch(/^\d{9}$/);
     expect(data.inventoryControlNumber).toMatch(/^101\d{7}$/);
   });
 });

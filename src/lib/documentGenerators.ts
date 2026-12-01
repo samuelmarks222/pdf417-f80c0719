@@ -168,10 +168,10 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
     case "ME":
       return randomDigits(10);
 
-    // Maryland 2021: nine alphanumeric characters
+    // Maryland 2021: nine digits
     case "MD":
       return revisionId === "MD_2021"
-        ? Array.from({ length: 9 }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[randomNum(0, 35)]).join("")
+        ? randomDigits(9)
         : `${randomLetters(2)}${randomDigits(12)}`;
 
     // Massachusetts: 2 letters + 9 digits

@@ -215,7 +215,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   const ddDescription = data.stateCode === "NJ"
     ? "Option 1 + issue year (YYYY) + day of year + 0000 + 4 digits"
     : data.stateCode === "MD" && data.revisionId === "MD_2021"
-      ? "9 letters and digits"
+      ? "9 digits"
     : data.stateCode === "AK"
       ? "7 digits + space + 3 digits + issue date (YYMMDD) + 3 letters + -0 or -1"
       : data.stateCode === "AR"

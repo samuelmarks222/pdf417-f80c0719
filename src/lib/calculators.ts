@@ -35,7 +35,7 @@ export function generateFirstMiddleName(gender?: string): string {
 // ===================== DL NUMBER CALCULATORS =====================
 
 // State-specific DL number formats
-export function generateDLNumber(stateCode: string, lastName?: string): string {
+export function generateDLNumber(stateCode: string, lastName?: string, revisionId?: string): string {
   switch (stateCode) {
     case "AB": return `1${randomNum(10000, 99999)}-${randomNum(100, 999)}`;
     case "MB": return `${String.fromCharCode(65 + randomNum(0, 25))}${String.fromCharCode(65 + randomNum(0, 25))}-${String.fromCharCode(65 + randomNum(0, 25))}${String.fromCharCode(65 + randomNum(0, 25))}-${String.fromCharCode(65 + randomNum(0, 25))}${String.fromCharCode(65 + randomNum(0, 25))}-${String.fromCharCode(65 + randomNum(0, 25))}${randomNum(100, 999)}${String.fromCharCode(65 + randomNum(0, 25))}${Math.random() < 0.5 ? String.fromCharCode(65 + randomNum(0, 25)) : randomNum(0, 9)}`;
@@ -80,6 +80,9 @@ export function generateDLNumber(stateCode: string, lastName?: string): string {
     case "ME": return `${randomNum(1000000, 9999999)}`;
     case "NH": return `NHL${randomNum(10000000, 99999999)}`;
     case "MD": {
+      if (revisionId === "MD_2021") {
+        return `MD-${randomNum(0, 99999999999).toString().padStart(11, "0")}`;
+      }
       const letter = String.fromCharCode(65 + randomNum(0, 25));
       return `${letter}-${randomNum(100, 999)}-${randomNum(100, 999)}-${randomNum(100, 999)}-${randomNum(100, 999)}`;
     }

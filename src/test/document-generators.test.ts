@@ -53,6 +53,34 @@ describe("Alaska DD and ICN", () => {
   });
 });
 
+describe("Maryland 2021 identifiers", () => {
+  it("uses MD followed by 11 digits for the 2021 DL number", () => {
+    expect(generateDLNumber("MD", undefined, "MD_2021")).toMatch(/^MD-\d{11}$/);
+  });
+
+  it("uses nine alphanumeric characters for the 2021 DD", () => {
+    expect(generateDD("MD", undefined, undefined, undefined, undefined, "MD_2021")).toMatch(/^[A-Z0-9]{9}$/);
+  });
+
+  it("uses 101 followed by seven digits for the 2021 ICN", () => {
+    expect(generateICN("MD", undefined, undefined, undefined, "MD_2021")).toMatch(/^101\d{7}$/);
+  });
+
+  it("preserves the previous Maryland formats for the 2016 revision", () => {
+    expect(generateDLNumber("MD", undefined, "MD_2016")).toMatch(/^[A-Z]-\d{3}-\d{3}-\d{3}-\d{3}$/);
+    expect(generateDD("MD", undefined, undefined, undefined, undefined, "MD_2016")).toMatch(/^[A-Z]{2}\d{12}$/);
+    expect(generateICN("MD", undefined, undefined, undefined, "MD_2016")).toMatch(/^[A-Z]{2}\d{16}$/);
+  });
+
+  it("uses the 2021 identifier formats when generating Maryland form data", () => {
+    const data = generateRandomData("MD", "MD_2021");
+
+    expect(data.licenseNumber).toMatch(/^MD-\d{11}$/);
+    expect(data.documentDiscriminator).toMatch(/^[A-Z0-9]{9}$/);
+    expect(data.inventoryControlNumber).toMatch(/^101\d{7}$/);
+  });
+});
+
 describe("Arizona DL number", () => {
   it("uses a fixed D prefix in generated form data", () => {
     expect(generateRandomData("AZ").licenseNumber).toMatch(/^D\d{8}$/);

@@ -61,7 +61,7 @@ function isValidIssueDate(issueDate?: string): boolean {
 // ===================== DOCUMENT DISCRIMINATOR (DD / DCF) =====================
 // Based on real barcode calibration sheets from state DMVs and AAMVA CDS specs
 
-export function generateDD(stateCode: string, issueDate?: string, expirationDate?: string, licenseNumber?: string, option1?: string): string {
+export function generateDD(stateCode: string, issueDate?: string, expirationDate?: string, licenseNumber?: string, option1?: string, revisionId?: string): string {
   if (["AK", "CA", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
   if (stateCode === "NJ" && !option1?.trim()) return "";
   if (stateCode === "YT" && !licenseNumber?.trim()) return "";
@@ -168,9 +168,11 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
     case "ME":
       return randomDigits(10);
 
-    // Maryland: 2 letters + 12 digits
+    // Maryland 2021: nine alphanumeric characters
     case "MD":
-      return `${randomLetters(2)}${randomDigits(12)}`;
+      return revisionId === "MD_2021"
+        ? Array.from({ length: 9 }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[randomNum(0, 35)]).join("")
+        : `${randomLetters(2)}${randomDigits(12)}`;
 
     // Massachusetts: 2 letters + 9 digits
     case "MA":
@@ -309,7 +311,7 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
 // DCK is typically the 1D barcode value on the card
 // Based on real barcode calibration sheets from state DMVs
 
-export function generateICN(stateCode: string, dlNumber?: string, issueDate?: string, lastName?: string): string {
+export function generateICN(stateCode: string, dlNumber?: string, issueDate?: string, lastName?: string, revisionId?: string): string {
   if (["AL", "CA"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
 
   const { month, day, year, shortYear, dayOfYear } = parseDateParts(issueDate);
@@ -416,9 +418,11 @@ export function generateICN(stateCode: string, dlNumber?: string, issueDate?: st
     case "ME":
       return randomDigits(18);
 
-    // Maryland: 18 alphanumeric
+    // Maryland 2021: fixed 101 prefix + seven digits
     case "MD":
-      return `${randomLetters(2)}${randomDigits(16)}`;
+      return revisionId === "MD_2021"
+        ? `101${randomDigits(7)}`
+        : `${randomLetters(2)}${randomDigits(16)}`;
 
     // Massachusetts: 18 alphanumeric
     case "MA":

@@ -202,7 +202,7 @@ export const DEFAULT_AAMVA_DATA: AAMVAData = {
 };
 
 // Generate random data for testing
-export function generateRandomData(stateCode: string): Partial<AAMVAData> {
+export function generateRandomData(stateCode: string, revisionId?: string): Partial<AAMVAData> {
   const firstNames = ["JAMES", "JOHN", "ROBERT", "MICHAEL", "WILLIAM", "DAVID", "RICHARD", "JOSEPH", "MARY", "PATRICIA", "JENNIFER", "LINDA", "ELIZABETH", "BARBARA", "SUSAN", "JESSICA"];
   const middleNames = ["ALLEN", "BRIAN", "CHARLES", "DANIEL", "EDWARD", "FRANK", "GEORGE", "HENRY", "ANN", "BETH", "CLAIRE", "DIANE", "EVE", "GRACE", "HELEN", "IRIS"];
   const lastNames = ["SMITH", "JOHNSON", "WILLIAMS", "BROWN", "JONES", "GARCIA", "MILLER", "DAVIS", "RODRIGUEZ", "MARTINEZ", "HERNANDEZ", "LOPEZ", "GONZALEZ", "WILSON", "ANDERSON", "THOMAS"];
@@ -238,7 +238,7 @@ export function generateRandomData(stateCode: string): Partial<AAMVAData> {
   const cities = citiesByState[stateCode] || citiesByState.default;
   
   // State-specific license number formats
-  const generateLicenseNumber = (state: string): string => {
+  const generateLicenseNumber = (state: string, revision?: string): string => {
     switch (state) {
       case "CA":
         return `D${randomNum(1000000, 9999999)}`;
@@ -266,6 +266,9 @@ export function generateRandomData(stateCode: string): Partial<AAMVAData> {
         return `NHL${randomNum(10000000, 99999999)}`;
       case "FL":
         return `H${randomNum(100000000000, 999999999999)}`;
+      case "MD":
+        if (revision === "MD_2021") return `MD-${randomNum(0, 99999999999).toString().padStart(11, "0")}`;
+        return `${randomNum(10000000, 99999999)}`;
       case "NY":
         return `${randomNum(100000000, 999999999)}`;
       default:
@@ -276,13 +279,13 @@ export function generateRandomData(stateCode: string): Partial<AAMVAData> {
   const lastName = randomChoice(lastNames);
   const licenseNumber = stateCode === "NJ"
     ? `${lastName.charAt(0)}${randomNum(0, 99999999999999).toString().padStart(14, "0")}`
-    : generateLicenseNumber(stateCode);
+    : generateLicenseNumber(stateCode, revisionId);
   const issueDate = usesCanadianDateOrder ? `${issueYear}${issueMonth}${issueDay}` : `${issueMonth}${issueDay}${issueYear}`;
   const dateOfBirth = usesCanadianDateOrder ? `${birthYear}${birthMonth}${birthDay}` : `${birthMonth}${birthDay}${birthYear}`;
   const expirationDate = calculateExpiryDate(issueDate, stateCode, dateOfBirth);
   const option1 = stateCode === "NJ" ? "WV" : "";
-  const inventoryControlNumber = generateICN(stateCode, licenseNumber, issueDate, lastName);
-  const documentDiscriminator = generateDD(stateCode, issueDate, expirationDate, licenseNumber, option1);
+  const inventoryControlNumber = generateICN(stateCode, licenseNumber, issueDate, lastName, revisionId);
+  const documentDiscriminator = generateDD(stateCode, issueDate, expirationDate, licenseNumber, option1, revisionId);
 
   return {
     firstName,

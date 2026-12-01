@@ -23,7 +23,7 @@ function createInitialFormData(stateCode: string, requestedRevision: string | nu
   const revisionDate = revision.revisionDate.replace(/\//g, "");
   return {
     ...DEFAULT_AAMVA_DATA,
-    ...generateRandomData(stateCode),
+    ...generateRandomData(stateCode, revision.id),
     stateCode,
     revisionId: revision.id,
     revisionDate: revision.fields.hasRevisionDate && revision.fields.revisionDates ? "" : revisionDate,

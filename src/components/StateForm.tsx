@@ -82,7 +82,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         licenseNumber: "165785-754", dlClass: "5", gender: "1", height: "175", weight: "169",
         documentDiscriminator: "0571-54946", restrictions: "NONE", endorsement: "NONE",
         eyeColor: "BRO", hairColor: "BRO", hairColorOnDL: "BRO",
-      } : generateRandomData(stateCode);
+      } : generateRandomData(stateCode, rev.id);
       onChange({
         ...data,
         ...stateDefaults,
@@ -105,7 +105,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   };
 
   const handleRandomize = () => {
-    const randomData = generateRandomData(data.stateCode);
+    const randomData = generateRandomData(data.stateCode, data.revisionId);
     onChange({ ...data, ...randomData });
   };
 
@@ -115,7 +115,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       setCalculationWarning(prerequisiteError);
       return;
     }
-    const value = generateDD(data.stateCode, data.issueDate, data.expirationDate, data.licenseNumber, data.option1);
+    const value = generateDD(data.stateCode, data.issueDate, data.expirationDate, data.licenseNumber, data.option1, data.revisionId);
     if (!value) {
       setCalculationWarning("DD calculation error. Incorrect required details!");
       return;
@@ -130,7 +130,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       setCalculationWarning(prerequisiteError);
       return;
     }
-    const value = generateICN(data.stateCode, data.licenseNumber, data.issueDate, data.lastName);
+    const value = generateICN(data.stateCode, data.licenseNumber, data.issueDate, data.lastName, data.revisionId);
     if (!value) {
       setCalculationWarning("ICN calculation error. Incorrect required details!");
       return;
@@ -146,7 +146,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       return;
     }
     setCalculationWarning("");
-    updateField("licenseNumber", generateDLNumber(data.stateCode, data.lastName));
+    updateField("licenseNumber", generateDLNumber(data.stateCode, data.lastName, data.revisionId));
   };
   const handleCalcFirstName = () => updateField("firstName", generateFirstName(data.gender));
   const handleCalcMiddleName = () => updateField("middleName", generateMiddleName(data.gender));
@@ -190,6 +190,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   const isCanadian = stateConfig?.country === "Canada";
   const icnDescription = data.stateCode === "NJ"
     ? "First letter of last name + 13 letters/digits + 8M01"
+    : data.stateCode === "MD" && data.revisionId === "MD_2021"
+      ? "'101' + 7 digits"
     : data.stateCode === "AL"
     ? "Document number + 5 random digits + 2-digit issue year + 3-digit day of year + 01"
     : data.stateCode === "FL"
@@ -205,11 +207,15 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
               : "Inventory Control Number";
   const dlNumberDescription = data.stateCode === "NJ"
     ? "First letter of last name + 14 digits"
+    : data.stateCode === "MD" && data.revisionId === "MD_2021"
+      ? "MD + 11 digits"
     : data.stateCode === "AR"
       ? "9 followed by 8 random digits"
     : "State-specific format";
   const ddDescription = data.stateCode === "NJ"
     ? "Option 1 + issue year (YYYY) + day of year + 0000 + 4 digits"
+    : data.stateCode === "MD" && data.revisionId === "MD_2021"
+      ? "9 letters and digits"
     : data.stateCode === "AK"
       ? "7 digits + space + 3 digits + issue date (YYMMDD) + 3 letters + -0 or -1"
       : data.stateCode === "AR"

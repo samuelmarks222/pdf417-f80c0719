@@ -235,8 +235,14 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   };
 
   const CalcIcon = ({ onClick }: { onClick: () => void }) => (
-    <button onClick={onClick} className="inline-flex ml-1 text-muted-foreground hover:text-primary" type="button">
-      <Calculator className="h-3.5 w-3.5" />
+    <button
+      onClick={onClick}
+      className="ml-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-black text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+      type="button"
+      aria-label="Calculate"
+      title="Calculate"
+    >
+      <Calculator className="h-5 w-5" />
     </button>
   );
 

@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Shuffle, Calculator, Info, Check, Star } from "lucide-react";
+import { Shuffle, Info, Check, Star } from "lucide-react";
 import { 
   EYE_COLORS, 
   EYE_COLORS_ON_DL,
@@ -237,12 +237,26 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   const CalcIcon = ({ onClick }: { onClick: () => void }) => (
     <button
       onClick={onClick}
-      className="ml-2 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-black text-white shadow-sm transition-colors hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+      className="ml-2 inline-flex h-8 w-8 shrink-0 items-center justify-center text-black transition-colors hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
       type="button"
       aria-label="Calculate"
       title="Calculate"
     >
-      <Calculator className="h-5 w-5" />
+      <svg className="h-6 w-6" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+        <path
+          fillRule="evenodd"
+          d="M152 0h208c53 0 96 43 96 96v320c0 53-43 96-96 96H152c-53 0-96-43-96-96V96c0-53 43-96 96-96Zm-15 38c-22 0-40 18-40 40v356c0 22 18 40 40 40h238c22 0 40-18 40-40V78c0-22-18-40-40-40H137Z"
+        />
+        <rect x="120" y="63" width="272" height="100" rx="48" />
+        <rect x="118" y="196" width="73" height="74" rx="29" />
+        <rect x="218" y="196" width="73" height="74" rx="29" />
+        <rect x="318" y="196" width="73" height="74" rx="29" />
+        <rect x="118" y="284" width="73" height="74" rx="29" />
+        <rect x="218" y="284" width="73" height="74" rx="29" />
+        <rect x="318" y="284" width="73" height="161" rx="29" />
+        <rect x="118" y="372" width="73" height="73" rx="29" />
+        <rect x="218" y="372" width="73" height="73" rx="29" />
+      </svg>
     </button>
   );
 

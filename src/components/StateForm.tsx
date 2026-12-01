@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,6 +45,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   const [stateConfig, setStateConfig] = useState<StateConfig | null>(null);
   const [revision, setRevision] = useState<StateRevision | null>(null);
   const [calculationWarning, setCalculationWarning] = useState("");
+  const calculationWarningRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const config = getStateConfig(data.stateCode);
@@ -170,6 +171,12 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
 
   const fields = revision?.fields;
   const missingBarcodeFields = getMissingBarcodeFields(data, fields?.dateFormat);
+  useEffect(() => {
+    if (calculationWarning) {
+      calculationWarningRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }, [calculationWarning]);
+
   const handleCreate = () => {
     if (missingBarcodeFields.length > 0) {
       setCalculationWarning(`Complete these required fields before creating: ${missingBarcodeFields.join(", ")}.`);
@@ -729,16 +736,16 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
               : "Required details are complete."}
           </p>
         </div>
-        {calculationWarning && (
-          <div className="rounded-md border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-900" role="alert">
-            {calculationWarning}
-          </div>
-        )}
         <div className="flex justify-center pt-4 pb-2">
           <Button type="button" onClick={handleCreate} className="h-11 rounded-full px-10 text-sm font-semibold shadow-md shadow-primary/20">
             Create
           </Button>
         </div>
+        {calculationWarning && (
+          <div ref={calculationWarningRef} className="rounded-md border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-900" role="alert">
+            {calculationWarning}
+          </div>
+        )}
       </div>
     </div>
   );

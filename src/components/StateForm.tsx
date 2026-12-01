@@ -326,7 +326,20 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
 
       {/* Form fields - matching pdf417.pro exact layout */}
       <div className="space-y-6 rounded-md border border-slate-300 bg-slate-50 p-6 sm:p-8 lg:p-10">
-        
+        <div ref={requiredFieldsNoticeRef} className="rounded-lg border border-amber-400 bg-amber-50 px-5 py-4 text-lg leading-relaxed text-amber-950" role="status">
+          <p className="font-semibold">Before creating, fill in the required name and birth date details.</p>
+          <p className="mt-1">
+            {missingBarcodeFields.length > 0
+              ? `Still needed: ${missingBarcodeFields.join(", ")}.`
+              : "Required details are complete."}
+          </p>
+        </div>
+        {calculationWarning && (
+          <div ref={calculationWarningRef} className="rounded-lg border border-rose-400 bg-rose-50 px-5 py-4 text-lg leading-relaxed text-rose-900" role="alert">
+            {calculationWarning}
+          </div>
+        )}
+
         {/* Row 1: DL Number | First name | Last name | Middle name */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -730,24 +743,11 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         )}
 
         {/* Create button - centered like pdf417.pro */}
-        <div ref={requiredFieldsNoticeRef} className="rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950" role="status">
-          <p className="font-semibold">Before creating, fill in the required name and birth date details.</p>
-          <p className="mt-1">
-            {missingBarcodeFields.length > 0
-              ? `Still needed: ${missingBarcodeFields.join(", ")}.`
-              : "Required details are complete."}
-          </p>
-        </div>
         <div className="flex justify-center pt-4 pb-2">
           <Button type="button" onClick={handleCreate} className="h-11 rounded-full px-10 text-sm font-semibold shadow-md shadow-primary/20">
             Create
           </Button>
         </div>
-        {calculationWarning && (
-          <div ref={calculationWarningRef} className="rounded-md border border-rose-300 bg-rose-50 px-4 py-3 text-xs text-rose-900" role="alert">
-            {calculationWarning}
-          </div>
-        )}
       </div>
     </div>
   );

@@ -634,16 +634,40 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {data.stateCode === "NJ" && (
-          <div className="max-w-xs">
-            <Label className="text-xs flex items-center">
-              Option 1 <InfoIcon text="Used with the issue date to calculate New Jersey DD." />
-            </Label>
-            <Input
-              value={data.option1}
-              onChange={(e) => updateField("option1", e.target.value.toUpperCase())}
-              placeholder="WV"
-              className="h-9 text-sm mt-1"
-            />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <Label className="text-xs flex items-center">
+                Option 1 <InfoIcon text="Used with the issue date to calculate New Jersey DD." />
+              </Label>
+              <Input
+                value={data.option1}
+                onChange={(e) => updateField("option1", e.target.value.toUpperCase())}
+                placeholder="WV"
+                className="h-9 text-sm mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-xs flex items-center">
+                Option 2 <InfoIcon text="Display-only New Jersey field; not encoded in the barcode." />
+              </Label>
+              <Input
+                value={data.option2}
+                onChange={(e) => updateField("option2", e.target.value.toUpperCase())}
+                placeholder="REN"
+                className="h-9 text-sm mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-xs flex items-center">
+                Option 3 <InfoIcon text="Display-only New Jersey field; not encoded in the barcode." />
+              </Label>
+              <Input
+                value={data.option3}
+                onChange={(e) => updateField("option3", e.target.value)}
+                placeholder="24.00"
+                className="h-9 text-sm mt-1"
+              />
+            </div>
           </div>
         )}
 

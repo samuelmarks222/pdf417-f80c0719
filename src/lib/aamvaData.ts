@@ -145,6 +145,8 @@ export interface AAMVAData {
   documentDiscriminator: string;
   inventoryControlNumber: string;
   option1: string;
+  option2: string;
+  option3: string;
   auditInfo: string;
   issuingOffice: string;
   parish: string;
@@ -189,6 +191,8 @@ export const DEFAULT_AAMVA_DATA: AAMVAData = {
   documentDiscriminator: "39JVRM7512",
   inventoryControlNumber: "A8F9G2H1J3K",
   option1: "",
+  option2: "",
+  option3: "",
   auditInfo: "",
   issuingOffice: "",
   parish: "",
@@ -328,6 +332,8 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
     documentDiscriminator,
     inventoryControlNumber,
     option1,
+    option2: stateCode === "NJ" ? "REN" : "",
+    option3: stateCode === "NJ" ? "24.00" : "",
     auditInfo,
     issuingOffice: stateCode === "LA" ? "033" : "",
     parish: stateCode === "LA" ? "52" : "",

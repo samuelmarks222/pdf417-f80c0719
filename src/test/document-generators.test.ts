@@ -264,6 +264,10 @@ describe("New Jersey identifiers", () => {
     expect(data.documentDiscriminator).toMatch(/^WV\d{7}0000\d{4}$/);
     expect(data.inventoryControlNumber).toMatch(new RegExp(`^${data.lastName?.charAt(0)}[A-Z0-9]{13}8M01$`));
     expect(data.option1).toBe("WV");
+    expect(data.option2).toBe("REN");
+    expect(data.option3).toBe("24.00");
+    expect(generateRandomData("CA").option2).toBe("");
+    expect(generateRandomData("CA").option3).toBe("");
   });
 });
 

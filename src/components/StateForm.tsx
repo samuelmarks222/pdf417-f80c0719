@@ -531,7 +531,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {/* Row 3: Birth date | Issue date | Expiry date | DD | ICN */}
-        <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${fields?.ddInDetailsRow ? "lg:grid-cols-3" : "lg:grid-cols-5"}`}>
+        <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${fields?.ddInDetailsRow || data.stateCode === "HI" ? "lg:grid-cols-3" : "lg:grid-cols-5"}`}>
           <div>
             <Label className="text-xs flex items-center">
               Birth date <InfoIcon text={`${fields?.dateFormat === "YYYYMMDD" ? "YYYYMMDD" : "MMDDYYYY"} format`} /> <CalcIcon onClick={handleCalcBirthDate} />

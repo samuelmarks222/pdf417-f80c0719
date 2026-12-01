@@ -648,10 +648,10 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
             </div>
             <div>
               <Label className="text-xs flex items-center">
-                Option 2 <InfoIcon text="Display-only New Jersey field; not encoded in the barcode." />
+                Option 2 <InfoIcon text="Encoded as New Jersey jurisdiction field ZVA." />
               </Label>
               <Input
-                value={data.option2}
+                value={data.option2 || "REN"}
                 onChange={(e) => updateField("option2", e.target.value.toUpperCase())}
                 placeholder="REN"
                 className="h-9 text-sm mt-1"
@@ -659,10 +659,10 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
             </div>
             <div>
               <Label className="text-xs flex items-center">
-                Option 3 <InfoIcon text="Display-only New Jersey field; not encoded in the barcode." />
+                Option 3 <InfoIcon text="Encoded as New Jersey jurisdiction field ZVB." />
               </Label>
               <Input
-                value={data.option3}
+                value={data.option3 || "24.00"}
                 onChange={(e) => updateField("option3", e.target.value)}
                 placeholder="24.00"
                 className="h-9 text-sm mt-1"

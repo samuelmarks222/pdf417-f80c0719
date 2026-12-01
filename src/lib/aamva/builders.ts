@@ -38,6 +38,8 @@ export interface AamvaEncodeInput {
   expirationDate: string;
   documentDiscriminator: string;
   inventoryControlNumber: string;
+  option2?: string;
+  option3?: string;
   restrictions: string;
   endorsement: string;
   donor: string;
@@ -170,6 +172,11 @@ export function buildDlSubfile({ data, fullStateName }: BuildDlSubfileArgs): str
   elements.push(`DCB${restrictions !== "" ? restrictions : "NONE"}`);
   elements.push(`DCD${endorsement !== "" ? endorsement : "NONE"}`);
   elements.push(`DDL${donor}`);
+
+  if (stateCode === "NJ") {
+    elements.push(`ZVA${sanitizeAamvaCode(data.option2 || "REN", 40)}`);
+    elements.push(`ZVB${sanitizeAamvaCode(data.option3 || "24.00", 40)}`);
+  }
 
   return `DL${elements.join(AAMVA_CONTROL.LF)}${AAMVA_CONTROL.CR}`;
 }

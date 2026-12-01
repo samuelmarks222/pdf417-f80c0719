@@ -73,3 +73,31 @@ describe("DDA compliance type", () => {
     expect(encoded).toContain("DCF138344282 2958");
   });
 });
+
+describe("New Jersey jurisdiction-specific fields", () => {
+  it("encodes Option 2 and Option 3 as ZVA and ZVB after standard fields", () => {
+    const encoded = encodeAAMVA({
+      ...base,
+      stateCode: "NJ",
+      option2: "REN",
+      option3: "24.00",
+    }, "636036", "04", "02");
+
+    expect(encoded.indexOf("ZVAREN")).toBeGreaterThan(encoded.indexOf("DDL0"));
+    expect(encoded.indexOf("ZVB24.00")).toBeGreaterThan(encoded.indexOf("ZVAREN"));
+  });
+
+  it("uses the New Jersey defaults when option values are missing", () => {
+    const encoded = encodeAAMVA({ ...base, stateCode: "NJ" }, "636036", "04", "02");
+
+    expect(encoded).toContain("ZVAREN");
+    expect(encoded).toContain("ZVB24.00");
+  });
+
+  it("does not encode the New Jersey fields for other states", () => {
+    const encoded = encodeAAMVA({ ...base, option2: "REN", option3: "24.00" }, IIN, "09", "01");
+
+    expect(encoded).not.toContain("ZVAREN");
+    expect(encoded).not.toContain("ZVB24.00");
+  });
+});

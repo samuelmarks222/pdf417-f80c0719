@@ -21,7 +21,7 @@ import {
 import { generateDD, generateICN } from "@/lib/documentGenerators";
 import { STATE_CONFIGS, StateConfig, StateRevision, getStateConfig } from "@/lib/stateConfigs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { getMissingBarcodeFields } from "@/lib/generatorValidation";
+import { getCalculatorPrerequisiteError, getMissingBarcodeFields } from "@/lib/generatorValidation";
 import {
   generateDLNumber,
   generateFirstName,
@@ -108,21 +108,14 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   };
 
   const handleGenerateDD = () => {
-    if (["AK", "CA", "NJ"].includes(data.stateCode) && data.issueDate.length !== 8) {
-      setCalculationWarning("Enter a complete issue date before calculating DD.");
-      return;
-    }
-    if (data.stateCode === "NJ" && !data.option1.trim()) {
-      setCalculationWarning("Enter Option 1 before calculating the New Jersey DD.");
-      return;
-    }
-    if (data.stateCode !== "NJ" && !data.licenseNumber.trim()) {
-      setCalculationWarning("Enter a DL number before calculating DD.");
+    const prerequisiteError = getCalculatorPrerequisiteError("dd", data, revision?.fields.dateFormat);
+    if (prerequisiteError) {
+      setCalculationWarning(prerequisiteError);
       return;
     }
     const value = generateDD(data.stateCode, data.issueDate, data.expirationDate, data.licenseNumber, data.option1);
     if (!value) {
-      setCalculationWarning("DD could not be calculated. Check the required fields and date format.");
+      setCalculationWarning("DD calculation error. Incorrect required details!");
       return;
     }
     setCalculationWarning("");
@@ -130,21 +123,14 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   };
 
   const handleGenerateICN = () => {
-    if (data.stateCode === "NJ" && !data.lastName.trim()) {
-      setCalculationWarning("Enter a last name before calculating the New Jersey ICN.");
-      return;
-    }
-    if (data.stateCode !== "NJ" && !data.licenseNumber.trim()) {
-      setCalculationWarning("Enter a DL number before calculating ICN.");
-      return;
-    }
-    if (["AL", "CA"].includes(data.stateCode) && data.issueDate.length !== 8) {
-      setCalculationWarning("Enter a complete issue date before calculating ICN.");
+    const prerequisiteError = getCalculatorPrerequisiteError("icn", data, revision?.fields.dateFormat);
+    if (prerequisiteError) {
+      setCalculationWarning(prerequisiteError);
       return;
     }
     const value = generateICN(data.stateCode, data.licenseNumber, data.issueDate, data.lastName);
     if (!value) {
-      setCalculationWarning("ICN could not be calculated. Check the required fields.");
+      setCalculationWarning("ICN calculation error. Incorrect required details!");
       return;
     }
     setCalculationWarning("");
@@ -152,8 +138,9 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   };
 
   const handleCalcDLNumber = () => {
-    if (data.stateCode === "NJ" && !data.lastName.trim()) {
-      setCalculationWarning("Enter a last name before calculating the DL number.");
+    const prerequisiteError = getCalculatorPrerequisiteError("dlNumber", data, revision?.fields.dateFormat);
+    if (prerequisiteError) {
+      setCalculationWarning(prerequisiteError);
       return;
     }
     setCalculationWarning("");

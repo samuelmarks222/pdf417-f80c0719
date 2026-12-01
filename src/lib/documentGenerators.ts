@@ -43,10 +43,29 @@ function parseDateParts(issueDate?: string) {
   return { month, day, year, shortYear, dayOfYear };
 }
 
+function isValidIssueDate(issueDate?: string): boolean {
+  if (!issueDate || !/^\d{8}$/.test(issueDate)) return false;
+
+  const month = Number(issueDate.substring(0, 2));
+  const day = Number(issueDate.substring(2, 4));
+  const year = Number(issueDate.substring(4, 8));
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+
+  const parsedDate = new Date(0);
+  parsedDate.setUTCFullYear(year, month - 1, day);
+  return parsedDate.getUTCFullYear() === year &&
+    parsedDate.getUTCMonth() === month - 1 &&
+    parsedDate.getUTCDate() === day;
+}
+
 // ===================== DOCUMENT DISCRIMINATOR (DD / DCF) =====================
 // Based on real barcode calibration sheets from state DMVs and AAMVA CDS specs
 
 export function generateDD(stateCode: string, issueDate?: string, expirationDate?: string, licenseNumber?: string, option1?: string): string {
+  if (["AK", "CA", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
+  if (stateCode === "NJ" && !option1?.trim()) return "";
+  if (stateCode === "YT" && !licenseNumber?.trim()) return "";
+
   const { month, day, year, shortYear } = parseDateParts(issueDate);
 
   switch (stateCode) {
@@ -61,8 +80,10 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
       return `PE${randomLetters(2)}${randomDigits(2)}${randomLetters(2)}${randomLetter()}`;
     case "SK":
       return randomDigits(10);
-    case "YT":
-      return `${(licenseNumber || randomDigits(6)).replace(/\D/g, "") || randomDigits(6)}R0`;
+    case "YT": {
+      const cleanLicenseNumber = licenseNumber?.replace(/\D/g, "") || "";
+      return cleanLicenseNumber ? `${cleanLicenseNumber}R0` : "";
+    }
     // Alabama: 2 letters + 8 digits
     case "AL":
       return `${randomLetters(2)}${randomDigits(8)}`;
@@ -189,17 +210,11 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
 
     // New Jersey: option 1 + issue year + day of year + fixed 0000 + four digits
     case "NJ": {
-      if (!option1?.trim() || !issueDate || !/^\d{8}$/.test(issueDate)) return "";
+      if (!issueDate) return "";
       const issueMonth = Number(issueDate.substring(0, 2));
       const issueDay = Number(issueDate.substring(2, 4));
       const issueYear = Number(issueDate.substring(4, 8));
       const issueTimestamp = Date.UTC(issueYear, issueMonth - 1, issueDay);
-      const parsedDate = new Date(issueTimestamp);
-      if (
-        parsedDate.getUTCFullYear() !== issueYear ||
-        parsedDate.getUTCMonth() !== issueMonth - 1 ||
-        parsedDate.getUTCDate() !== issueDay
-      ) return "";
       const dayOfYear = padZero(Math.floor((issueTimestamp - Date.UTC(issueYear, 0, 0)) / 86400000), 3);
       return `${option1.trim().toUpperCase()}${issueYear}${dayOfYear}0000${randomDigits(4)}`;
     }
@@ -295,10 +310,13 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
 // Based on real barcode calibration sheets from state DMVs
 
 export function generateICN(stateCode: string, dlNumber?: string, issueDate?: string, lastName?: string): string {
+  if (["AL", "CA"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
+
   const { month, day, year, shortYear, dayOfYear } = parseDateParts(issueDate);
 
   // Strip non-alphanumeric from DL number for embedding
   const cleanDL = (dlNumber || "").replace(/[^A-Z0-9]/gi, "");
+  if (["AL", "CA", "NE"].includes(stateCode) && !cleanDL) return "";
 
   switch (stateCode) {
     // Alabama: document number + random digits + issue year + day of year + fixed 01 suffix

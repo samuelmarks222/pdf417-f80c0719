@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { generateDD, generateICN } from "@/lib/documentGenerators";
-import { generateRandomData } from "@/lib/aamvaData";
+import { DEFAULT_AAMVA_DATA, generateRandomData } from "@/lib/aamvaData";
 import { generateDLNumber } from "@/lib/calculators";
 import { STATE_CONFIGS } from "@/lib/stateConfigs";
-import { getMissingBarcodeFields } from "@/lib/generatorValidation";
-import { DEFAULT_AAMVA_DATA } from "@/lib/aamvaData";
+import { getCalculatorPrerequisiteError, getMissingBarcodeFields } from "@/lib/generatorValidation";
 
 describe("California document discriminator", () => {
   it("uses the issue date, five random digits, fixed AAFD code, and expiry year", () => {
@@ -106,6 +105,7 @@ describe("Ohio identifiers", () => {
 describe("New Jersey identifiers", () => {
   it("uses the last-name initial and 14 digits for the DL number", () => {
     expect(generateDLNumber("NJ", "Doe")).toMatch(/^D\d{14}$/);
+    expect(generateDLNumber("NJ")).toBe("");
   });
 
   it("uses option 1, issue year, day of year, 0000, and four digits for DD", () => {
@@ -120,6 +120,10 @@ describe("New Jersey identifiers", () => {
     expect(generateDD("NJ", "08262020")).toBe("");
     expect(generateDD("NJ", "02302020", undefined, undefined, "WV")).toBe("");
     expect(generateICN("NJ")).toBe("");
+    expect(generateDD("AK", "02302020")).toBe("");
+    expect(generateDD("YT", undefined, undefined, undefined)).toBe("");
+    expect(generateICN("CA", "D1234567", "02302020")).toBe("");
+    expect(generateICN("NE")).toBe("");
   });
 
   it("generates related New Jersey values from the same random last name and option", () => {
@@ -148,5 +152,36 @@ describe("barcode creation requirements", () => {
       ...DEFAULT_AAMVA_DATA,
       dateOfBirth: "20200229",
     }, "YYYYMMDD")).toEqual([]);
+  });
+});
+
+describe("calculator prerequisite errors", () => {
+  it("reports missing or invalid issue dates before calculating DD", () => {
+    const newJersey = { ...DEFAULT_AAMVA_DATA, stateCode: "NJ", issueDate: "", option1: "" };
+    expect(getCalculatorPrerequisiteError("dd", newJersey)).toBe("DD calculation error. Incorrect issue date!");
+    expect(getCalculatorPrerequisiteError("dd", { ...newJersey, issueDate: "02302020" })).toBe("DD calculation error. Incorrect issue date!");
+    expect(getCalculatorPrerequisiteError("dd", { ...newJersey, issueDate: "08262020" })).toBe("DD calculation error. Incorrect Option 1!");
+    expect(getCalculatorPrerequisiteError("dd", { ...newJersey, issueDate: "08262020", option1: "WV" })).toBeNull();
+  });
+
+  it("requires the surname for New Jersey DL and ICN calculations", () => {
+    const newJersey = { ...DEFAULT_AAMVA_DATA, stateCode: "NJ", lastName: "" };
+    expect(getCalculatorPrerequisiteError("dlNumber", newJersey)).toBe("DL number calculation error. Incorrect Last name!");
+    expect(getCalculatorPrerequisiteError("icn", newJersey)).toBe("ICN calculation error. Incorrect Last name!");
+  });
+
+  it("requires the DL number and issue date where ICN depends on them", () => {
+    const california = { ...DEFAULT_AAMVA_DATA, stateCode: "CA", issueDate: "02302020", licenseNumber: "" };
+    expect(getCalculatorPrerequisiteError("icn", california)).toBe("ICN calculation error. Incorrect issue date!");
+    expect(getCalculatorPrerequisiteError("icn", { ...california, issueDate: "08262020" })).toBe("ICN calculation error. Incorrect DL Number!");
+    expect(getCalculatorPrerequisiteError("icn", { ...california, issueDate: "08262020", licenseNumber: "D1234567" })).toBeNull();
+  });
+
+  it("requires a DL number before calculating Yukon DD", () => {
+    expect(getCalculatorPrerequisiteError("dd", {
+      ...DEFAULT_AAMVA_DATA,
+      stateCode: "YT",
+      licenseNumber: "",
+    })).toBe("DD calculation error. Incorrect DL Number!");
   });
 });

@@ -106,7 +106,11 @@ export function generateDLNumber(stateCode: string, lastName?: string): string {
       return `${letter}${randomNum(10000000, 99999999)}`;
     }
     case "NV": return `${randomNum(1000000000, 9999999999)}`;
-    case "NJ": return `${lastName?.trim().charAt(0).toUpperCase() || String.fromCharCode(65 + randomNum(0, 25))}${randomNum(0, 99999999999999).toString().padStart(14, "0")}`;
+    case "NJ": {
+      const initial = lastName?.trim().charAt(0).toUpperCase();
+      if (!initial) return "";
+      return `${initial}${randomNum(0, 99999999999999).toString().padStart(14, "0")}`;
+    }
     case "NM": return `${randomNum(100000000, 999999999)}`;
     case "NY": return `${randomNum(100, 999)} ${randomNum(100, 999)} ${randomNum(100, 999)}`;
     case "NC": return `${randomNum(100000000000, 999999999999)}`;

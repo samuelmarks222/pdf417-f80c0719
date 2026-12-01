@@ -297,6 +297,25 @@ describe("Washington 2019 document values", () => {
     expect(STATE_CONFIGS.find((state) => state.code === "WA")?.revisions.map(({ id }) => id))
       .toEqual(["WA_2019", "WA_2025"]);
   });
+
+  it("uses the 2025 revision date, version, fixed audit prefix, and matching identifiers", () => {
+    const revision = STATE_CONFIGS.find((state) => state.code === "WA")?.revisions.find(({ id }) => id === "WA_2025");
+    const data = generateRandomData("WA", "WA_2025");
+
+    expect(revision).toMatchObject({
+      revisionDate: "02/18/2025",
+      aamvaVersion: "09",
+      jurisdictionVersion: "01",
+    });
+    expect(revision?.fields.hasAuditInfo).toBe(true);
+    expect(revision?.fields.hasICN).toBe(false);
+    expect(generateDLNumber("WA", "", "WA_2025")).toMatch(/^WDL[A-Z0-9]{8}B$/);
+    expect(generateWashingtonAuditInfo(issueDate, "WA_2025")).toMatch(/^P082620\d{6}$/);
+    expect(data.licenseNumber).toMatch(/^WDL[A-Z0-9]{8}B$/);
+    expect(data.auditInfo).toMatch(/^P\d{12}$/);
+    expect(data.auditInfo?.slice(1, 7)).toBe(`${data.issueDate?.slice(0, 4)}${data.issueDate?.slice(6, 8)}`);
+    expect(data.documentDiscriminator).toBe(`${data.licenseNumber}${data.auditInfo}`);
+  });
 });
 
 describe("barcode creation requirements", () => {
@@ -357,6 +376,20 @@ describe("calculator prerequisite errors", () => {
       ...withRequiredValues,
       documentDiscriminator: `${withRequiredValues.licenseNumber}${withRequiredValues.auditInfo}`,
     })).not.toContain("Valid DD");
+  });
+
+  it("requires the fixed P audit prefix for Washington 2025", () => {
+    const washington = {
+      ...DEFAULT_AAMVA_DATA,
+      stateCode: "WA",
+      revisionId: "WA_2025",
+      issueDate: "08262020",
+      licenseNumber: "WDLHGU90RM6B",
+      auditInfo: "R082620981133",
+    };
+    expect(getCalculatorPrerequisiteError("dd", washington))
+      .toBe("DD calculation error. Incorrect Audit info!");
+    expect(getCalculatorPrerequisiteError("dd", { ...washington, auditInfo: "P082620981133" })).toBeNull();
   });
 
   it("requires a valid issue date for Hawaii DD and ICN calculations", () => {

@@ -1,5 +1,6 @@
 import { AAMVAData } from "./aamvaData";
-import { StateFieldConfig } from "./stateConfigs";
+import { isWashingtonAuditRevision, StateFieldConfig } from "./stateConfigs";
+import { isValidWashingtonAuditInfo } from "./documentGenerators";
 
 type DateFormat = StateFieldConfig["dateFormat"];
 
@@ -35,10 +36,10 @@ export function getCalculatorPrerequisiteError(
     if (["AK", "CA", "CT", "DE", "HI", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
       return "DD calculation error. Incorrect issue date!";
     }
-    if (data.stateCode === "WA" && data.revisionId === "WA_2019") {
+    if (data.stateCode === "WA" && isWashingtonAuditRevision(data.revisionId)) {
       if (!isValidGeneratorDate(data.issueDate, dateFormat)) return "DD calculation error. Incorrect issue date!";
       if (!/^WDL[A-Z0-9]{8}B$/.test(data.licenseNumber)) return "DD calculation error. Incorrect DL Number!";
-      if (!/^[A-Z]\d{12}$/.test(data.auditInfo)) return "DD calculation error. Incorrect Audit info!";
+      if (!isValidWashingtonAuditInfo(data.auditInfo, data.revisionId)) return "DD calculation error. Incorrect Audit info!";
 
       const month = dateFormat === "YYYYMMDD" ? data.issueDate.slice(4, 6) : data.issueDate.slice(0, 2);
       const day = dateFormat === "YYYYMMDD" ? data.issueDate.slice(6, 8) : data.issueDate.slice(2, 4);
@@ -55,7 +56,7 @@ export function getCalculatorPrerequisiteError(
     }
   }
 
-  if (field === "auditInfo" && data.stateCode === "WA" && data.revisionId === "WA_2019" &&
+  if (field === "auditInfo" && data.stateCode === "WA" && isWashingtonAuditRevision(data.revisionId) &&
       !isValidGeneratorDate(data.issueDate, dateFormat)) {
     return "Audit info calculation error. Incorrect issue date!";
   }
@@ -85,10 +86,10 @@ export function getMissingBarcodeFields(data: AAMVAData, dateFormat: DateFormat 
   if (!firstName) missing.push("First name");
   if (!data.lastName.trim()) missing.push("Last name");
   if (!isValidGeneratorDate(data.dateOfBirth, dateFormat)) missing.push(`Valid birth date (${dateFormat})`);
-  if (data.stateCode === "WA" && data.revisionId === "WA_2019") {
+  if (data.stateCode === "WA" && isWashingtonAuditRevision(data.revisionId)) {
     if (!isValidGeneratorDate(data.issueDate, dateFormat)) missing.push(`Valid issue date (${dateFormat})`);
     if (!/^WDL[A-Z0-9]{8}B$/.test(data.licenseNumber)) missing.push("Valid DL number");
-    if (!/^[A-Z]\d{12}$/.test(data.auditInfo)) missing.push("Valid audit info");
+    if (!isValidWashingtonAuditInfo(data.auditInfo, data.revisionId)) missing.push("Valid audit info");
     else {
       const month = dateFormat === "YYYYMMDD" ? data.issueDate.slice(4, 6) : data.issueDate.slice(0, 2);
       const day = dateFormat === "YYYYMMDD" ? data.issueDate.slice(6, 8) : data.issueDate.slice(2, 4);

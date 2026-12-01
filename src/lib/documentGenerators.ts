@@ -2,6 +2,7 @@
 // Based on AAMVA CDS specifications and real jurisdiction barcode calibration sheets
 // DCF = Document Discriminator (unique per card issuance)
 // DCK = Inventory Control Number (card production tracking / 1D barcode)
+import { isWashingtonAuditRevision } from "./stateConfigs";
 
 const randomNum = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
 const padZero = (num: number, len: number = 2) => num.toString().padStart(len, "0");
@@ -59,10 +60,17 @@ function isValidIssueDate(issueDate?: string): boolean {
     parsedDate.getUTCDate() === day;
 }
 
-export function generateWashingtonAuditInfo(issueDate?: string): string {
+export function generateWashingtonAuditInfo(issueDate?: string, revisionId?: string): string {
   if (!isValidIssueDate(issueDate)) return "";
   const { month, day, year } = parseDateParts(issueDate);
-  return `${randomLetter()}${month}${day}${year.substring(2)}${randomDigits(6)}`;
+  const prefix = revisionId === "WA_2025" ? "P" : randomLetter();
+  return `${prefix}${month}${day}${year.substring(2)}${randomDigits(6)}`;
+}
+
+export function isValidWashingtonAuditInfo(auditInfo: string, revisionId?: string): boolean {
+  return revisionId === "WA_2025"
+    ? /^P\d{12}$/.test(auditInfo)
+    : revisionId === "WA_2019" && /^[A-Z]\d{12}$/.test(auditInfo);
 }
 
 // ===================== DOCUMENT DISCRIMINATOR (DD / DCF) =====================
@@ -80,8 +88,9 @@ export function generateDD(
   if (["AK", "CA", "CT", "DE", "HI", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
   if (stateCode === "NJ" && !option1?.trim()) return "";
   if (stateCode === "YT" && !licenseNumber?.trim()) return "";
-  if (stateCode === "WA" && revisionId === "WA_2019") {
-    if (!isValidIssueDate(issueDate) || !/^WDL[A-Z0-9]{8}B$/.test(licenseNumber || "") || !/^[A-Z]\d{12}$/.test(auditInfo || "")) return "";
+  if (stateCode === "WA" && isWashingtonAuditRevision(revisionId)) {
+    if (!isValidIssueDate(issueDate) || !/^WDL[A-Z0-9]{8}B$/.test(licenseNumber || "") ||
+        !isValidWashingtonAuditInfo(auditInfo || "", revisionId)) return "";
     const { month, day, shortYear } = parseDateParts(issueDate);
     if (auditInfo?.slice(1, 7) !== `${month}${day}${shortYear}`) return "";
   }
@@ -307,9 +316,9 @@ export function generateDD(
     case "VA":
       return randomDigits(9);
 
-    // Washington 2019: document number followed by audit information
+    // Washington: document number followed by audit information
     case "WA":
-      return revisionId === "WA_2019"
+      return isWashingtonAuditRevision(revisionId)
         ? `${licenseNumber}${auditInfo}`
         : `${randomLetters(5)}${randomDigits(7)}`;
 

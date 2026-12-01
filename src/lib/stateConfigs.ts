@@ -1071,11 +1071,11 @@ export const STATE_CONFIGS: StateConfig[] = [
         id: "WA_2025",
         name: "Washington (2025)",
         year: "2025",
-        revisionDate: "01/01/2025",
-        aamvaVersion: "10",
-        jurisdictionVersion: "00",
+        revisionDate: "02/18/2025",
+        aamvaVersion: "09",
+        jurisdictionVersion: "01",
         realIdCompliant: true,
-        fields: { ...defaultFields },
+        fields: { ...defaultFields, hasICN: false, hasAuditInfo: true },
       },
     ],
   },
@@ -1244,6 +1244,10 @@ export const STATE_CONFIGS: StateConfig[] = [
 // Helper to get state config by code
 export function getStateConfig(code: string): StateConfig | undefined {
   return STATE_CONFIGS.find(s => s.code === code);
+}
+
+export function isWashingtonAuditRevision(revisionId?: string): boolean {
+  return revisionId === "WA_2019" || revisionId === "WA_2025";
 }
 
 // Helper to get revision by ID

@@ -1,4 +1,5 @@
 // Calculator utilities for DL form fields
+import { isWashingtonAuditRevision } from "./stateConfigs";
 
 const FIRST_NAMES_MALE = ["JAMES", "JOHN", "ROBERT", "MICHAEL", "WILLIAM", "DAVID", "RICHARD", "JOSEPH", "THOMAS", "CHARLES", "CHRISTOPHER", "DANIEL", "MATTHEW", "ANTHONY", "MARK"];
 const FIRST_NAMES_FEMALE = ["MARY", "PATRICIA", "JENNIFER", "LINDA", "ELIZABETH", "BARBARA", "SUSAN", "JESSICA", "SARAH", "KAREN", "LISA", "NANCY", "BETTY", "MARGARET", "SANDRA"];
@@ -170,7 +171,7 @@ export function generateDLNumber(
       return `${letter}${randomNum(10, 99)}-${randomNum(10, 99)}-${randomNum(1000, 9999)}`;
     }
     case "WA": {
-      if (revisionId === "WA_2019") return `WDL${randomAlphanumeric(8)}B`;
+      if (isWashingtonAuditRevision(revisionId)) return `WDL${randomAlphanumeric(8)}B`;
       const letters = Array.from({ length: 5 }, () => String.fromCharCode(65 + randomNum(0, 25))).join("");
       return `${letters}${String.fromCharCode(65 + randomNum(0, 25))}${randomNum(100, 999)}${String.fromCharCode(65 + randomNum(0, 25))}${randomNum(0, 9)}`;
     }

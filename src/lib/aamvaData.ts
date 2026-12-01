@@ -1,6 +1,6 @@
 // AAMVA Driver License/ID Data Structure
 import { generateDD, generateICN, generateWashingtonAuditInfo } from "./documentGenerators";
-import { getStateConfig } from "./stateConfigs";
+import { getStateConfig, isWashingtonAuditRevision } from "./stateConfigs";
 import { calculateExpiryDate } from "./calculators";
 
 export const EYE_COLORS = [
@@ -271,7 +271,7 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
       case "GA":
         return `0${String(randomNum(0, 99999999)).padStart(8, "0")}`;
       case "WA":
-        if (revision === "WA_2019") return `WDL${randomAlphanumeric(8)}B`;
+        if (isWashingtonAuditRevision(revision)) return `WDL${randomAlphanumeric(8)}B`;
         return `${randomNum(10000000, 99999999)}`;
       case "NH":
         return `NHL${randomNum(10000000, 99999999)}`;
@@ -297,8 +297,8 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
   const option1 = stateCode === "NJ" ? "WV" : "";
   const auditInfo = stateCode === "LA"
     ? "4174"
-    : stateCode === "WA" && revisionId === "WA_2019"
-      ? generateWashingtonAuditInfo(issueDate)
+    : stateCode === "WA" && isWashingtonAuditRevision(revisionId)
+      ? generateWashingtonAuditInfo(issueDate, revisionId)
       : "";
   const inventoryControlNumber = generateICN(stateCode, licenseNumber, issueDate, lastName, revisionId);
   const documentDiscriminator = generateDD(stateCode, issueDate, expirationDate, licenseNumber, option1, revisionId, auditInfo);

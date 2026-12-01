@@ -32,7 +32,7 @@ export function getCalculatorPrerequisiteError(
   }
 
   if (field === "dd") {
-    if (["AK", "CA", "CT", "DE", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
+    if (["AK", "CA", "CT", "DE", "HI", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
       return "DD calculation error. Incorrect issue date!";
     }
     if (data.stateCode === "NJ" && !data.option1.trim()) {
@@ -44,7 +44,7 @@ export function getCalculatorPrerequisiteError(
   }
 
   if (field === "icn") {
-    if (["AL", "CA"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
+    if (["AL", "CA", "HI"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
       return "ICN calculation error. Incorrect issue date!";
     }
     if (["AL", "CA", "NE"].includes(data.stateCode) && !data.licenseNumber.replace(/[^A-Z0-9]/gi, "")) {

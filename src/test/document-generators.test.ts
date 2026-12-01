@@ -53,6 +53,31 @@ describe("Alaska DD and ICN", () => {
   });
 });
 
+describe("Hawaii identifiers", () => {
+  it("uses YYYYMMDD, twelve digits, a hyphen, and four letters for DD", () => {
+    expect(generateDD("HI", "08262020")).toMatch(/^20200826\d{12}-[A-Z]{4}$/);
+    expect(generateDD("HI", "02302020")).toBe("");
+  });
+
+  it("adds six days to the issue date before generating the ICN", () => {
+    expect(generateICN("HI", undefined, "08272020")).toMatch(/^20200902_053001_2_\d{3}$/);
+    expect(generateICN("HI", undefined, "")).toBe("");
+  });
+
+  it("generates Hawaii DD and ICN from the same issue date", () => {
+    const data = generateRandomData("HI", "HI");
+    const issueYear = Number(data.issueDate?.slice(4, 8));
+    const issueMonth = Number(data.issueDate?.slice(0, 2));
+    const issueDay = Number(data.issueDate?.slice(2, 4));
+    const dateAfterSixDays = new Date(0);
+    dateAfterSixDays.setUTCFullYear(issueYear, issueMonth - 1, issueDay + 6);
+    const expectedDate = `${dateAfterSixDays.getUTCFullYear()}${String(dateAfterSixDays.getUTCMonth() + 1).padStart(2, "0")}${String(dateAfterSixDays.getUTCDate()).padStart(2, "0")}`;
+
+    expect(data.documentDiscriminator).toMatch(/^\d{8}\d{12}-[A-Z]{4}$/);
+    expect(data.inventoryControlNumber).toMatch(new RegExp(`^${expectedDate}_053001_2_\\d{3}$`));
+  });
+});
+
 describe("Connecticut identifiers", () => {
   it("uses the birth month and birth-year parity in the DL number", () => {
     expect(generateDLNumber("CT", undefined, "CT", "01151970")).toMatch(/^13\d{7}$/);
@@ -269,6 +294,14 @@ describe("barcode creation requirements", () => {
 });
 
 describe("calculator prerequisite errors", () => {
+  it("requires a valid issue date for Hawaii DD and ICN calculations", () => {
+    const hawaii = { ...DEFAULT_AAMVA_DATA, stateCode: "HI", issueDate: "" };
+    expect(getCalculatorPrerequisiteError("dd", hawaii)).toBe("DD calculation error. Incorrect issue date!");
+    expect(getCalculatorPrerequisiteError("icn", hawaii)).toBe("ICN calculation error. Incorrect issue date!");
+    expect(getCalculatorPrerequisiteError("dd", { ...hawaii, issueDate: "08262020" })).toBeNull();
+    expect(getCalculatorPrerequisiteError("icn", { ...hawaii, issueDate: "08262020" })).toBeNull();
+  });
+
   it("requires a valid birth date for Connecticut DL calculation", () => {
     const connecticut = { ...DEFAULT_AAMVA_DATA, stateCode: "CT", dateOfBirth: "" };
     expect(getCalculatorPrerequisiteError("dlNumber", connecticut)).toBe("DL number calculation error. Incorrect birth date!");

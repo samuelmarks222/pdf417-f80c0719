@@ -63,7 +63,7 @@ function isValidIssueDate(issueDate?: string): boolean {
 // Based on real barcode calibration sheets from state DMVs and AAMVA CDS specs
 
 export function generateDD(stateCode: string, issueDate?: string, expirationDate?: string, licenseNumber?: string, option1?: string, revisionId?: string): string {
-  if (["AK", "CA", "CT", "DE", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
+  if (["AK", "CA", "CT", "DE", "HI", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
   if (stateCode === "NJ" && !option1?.trim()) return "";
   if (stateCode === "YT" && !licenseNumber?.trim()) return "";
 
@@ -135,9 +135,9 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
         ? `${randomDigits(11)}00${randomDigits(5)}`
         : `${randomLetters(2)}${randomDigits(9)}`;
 
-    // Hawaii: 2 letters + 8 digits
+    // Hawaii: YYYYMMDD + twelve digits + hyphen + four letters
     case "HI":
-      return `${randomLetters(2)}${randomDigits(8)}`;
+      return `${year}${month}${day}${randomDigits(12)}-${randomLetters(4)}`;
 
     // Idaho: 2 letters + 9 digits
     case "ID":
@@ -315,7 +315,7 @@ export function generateDD(stateCode: string, issueDate?: string, expirationDate
 // Based on real barcode calibration sheets from state DMVs
 
 export function generateICN(stateCode: string, dlNumber?: string, issueDate?: string, lastName?: string, revisionId?: string): string {
-  if (["AL", "CA"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
+  if (["AL", "CA", "HI"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
 
   const { month, day, year, shortYear, dayOfYear } = parseDateParts(issueDate);
 
@@ -389,9 +389,13 @@ export function generateICN(stateCode: string, dlNumber?: string, issueDate?: st
     case "GA":
       return revisionId === "GA_2019" ? `1000${randomDigits(7)}` : randomDigits(18);
 
-    // Hawaii: 15 digits
-    case "HI":
-      return randomDigits(15);
+    // Hawaii: issue date plus six days, fixed segment, and three digits
+    case "HI": {
+      const dateAfterSixDays = new Date(0);
+      dateAfterSixDays.setUTCFullYear(Number(year), Number(month) - 1, Number(day) + 6);
+      const dateCode = `${dateAfterSixDays.getUTCFullYear()}${padZero(dateAfterSixDays.getUTCMonth() + 1)}${padZero(dateAfterSixDays.getUTCDate())}`;
+      return `${dateCode}_053001_2_${randomDigits(3)}`;
+    }
 
     // Idaho: 15 alphanumeric
     case "ID":

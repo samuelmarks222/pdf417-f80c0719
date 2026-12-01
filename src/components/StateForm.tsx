@@ -194,6 +194,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       ? "DL Number + 'CT' + special code"
     : data.stateCode === "DE"
       ? "0110 + 12 digits"
+    : data.stateCode === "HI"
+      ? "Issue date + 6 days (YYYYMMDD) + _053001_2_ + digits"
     : data.stateCode === "GA" && data.revisionId === "GA_2019"
       ? "1000 + 7 random digits"
     : data.stateCode === "MD" && data.revisionId === "MD_2021"
@@ -230,6 +232,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       ? "YYMMDD (issue date) + 6 digits + 01MV + 2 characters"
     : data.stateCode === "DE"
       ? "L + issue date (YYYYMMDD) + 6 digits + letter"
+    : data.stateCode === "HI"
+      ? "Issue date (YYYYMMDD) + digits and letters"
     : data.stateCode === "GA" && data.revisionId === "GA_2019"
       ? "11 random digits + '00' + 5 random digits"
     : data.stateCode === "MD" && data.revisionId === "MD_2021"
@@ -557,7 +561,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
           {fields?.hasICN && (
             <div>
               <Label className="text-xs flex items-center">
-                ICN <InfoIcon text={icnDescription} /> <CalcIcon onClick={handleGenerateICN} tooltip={calculatorTooltip(icnDescription, "ICN")} />
+                {data.stateCode === "HI" ? "Audit Info" : "ICN"} <InfoIcon text={icnDescription} /> <CalcIcon onClick={handleGenerateICN} tooltip={calculatorTooltip(icnDescription, "ICN")} />
               </Label>
               <Input value={data.inventoryControlNumber} onChange={(e) => updateField("inventoryControlNumber", e.target.value)} placeholder="Click calculator" className="h-9 text-[11px] mt-1" />
             </div>

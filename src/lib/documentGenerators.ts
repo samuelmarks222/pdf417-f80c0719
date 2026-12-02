@@ -260,9 +260,9 @@ export function generateDD(
     case "NY":
       return randomDigits(10);
 
-    // North Carolina: 10 digits
+    // North Carolina: 001 followed by seven random digits
     case "NC":
-      return randomDigits(10);
+      return `001${randomDigits(7)}`;
 
     // North Dakota: 3 letters + 6 digits
     case "ND":

@@ -360,8 +360,8 @@ describe("North Carolina 2014 document values", () => {
     expect(generateDLNumber("NC")).toMatch(/^00000\d{7}$/);
   });
 
-  it("uses a 10-digit DD", () => {
-    expect(generateDD("NC")).toMatch(/^\d{10}$/);
+  it("uses 001 followed by seven random digits for DD", () => {
+    expect(generateDD("NC")).toMatch(/^001\d{7}$/);
   });
 
   it("uses the DL number, NC, four random alphanumeric characters, and 01 for ICN", () => {
@@ -380,7 +380,7 @@ describe("North Carolina 2014 document values", () => {
     const data = generateRandomData("NC");
 
     expect(data.licenseNumber).toMatch(/^00000\d{7}$/);
-    expect(data.documentDiscriminator).toMatch(/^\d{10}$/);
+    expect(data.documentDiscriminator).toMatch(/^001\d{7}$/);
     expect(data.inventoryControlNumber).toMatch(
       new RegExp(`^${data.licenseNumber}NC[A-Z0-9]{4}01$`),
     );

@@ -286,7 +286,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     : data.stateCode === "MO"
       ? "Issue year (YY) + '14' + 4 digits + '00' + 2 digits"
     : data.stateCode === "NC"
-      ? "10 digits: document number + audit information"
+      ? "'001' + 7 random digits"
     : hasWashingtonAuditFormat
       ? "Document number + audit information"
     : data.stateCode === "CT"

@@ -144,7 +144,7 @@ export function generateDLNumber(
     }
     case "NM": return `${randomNum(100000000, 999999999)}`;
     case "NY": return `${randomNum(100, 999)} ${randomNum(100, 999)} ${randomNum(100, 999)}`;
-    case "NC": return `${randomNum(100000000000, 999999999999)}`;
+    case "NC": return `00000${randomNum(0, 9999999).toString().padStart(7, "0")}`;
     case "ND": {
       const letters = `${String.fromCharCode(65 + randomNum(0, 25))}${String.fromCharCode(65 + randomNum(0, 25))}${String.fromCharCode(65 + randomNum(0, 25))}`;
       return `${letters}-${randomNum(100000, 999999)}`;

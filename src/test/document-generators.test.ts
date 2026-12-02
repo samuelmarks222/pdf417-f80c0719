@@ -355,6 +355,51 @@ describe("Missouri 2020 document values", () => {
   });
 });
 
+describe("North Carolina 2014 document values", () => {
+  it("uses five leading zeroes and seven random digits for the DL number", () => {
+    expect(generateDLNumber("NC")).toMatch(/^00000\d{7}$/);
+  });
+
+  it("uses a 10-digit DD", () => {
+    expect(generateDD("NC")).toMatch(/^\d{10}$/);
+  });
+
+  it("uses the DL number, NC, four random alphanumeric characters, and 01 for ICN", () => {
+    const dlNumber = "000007164661";
+
+    expect(generateICN("NC", dlNumber)).toMatch(/^000007164661NC[A-Z0-9]{4}01$/);
+    expect(generateICN("NC", "123456789012")).toBe("");
+    expect(getCalculatorPrerequisiteError("icn", {
+      ...DEFAULT_AAMVA_DATA,
+      stateCode: "NC",
+      licenseNumber: "123456789012",
+    })).toBe("ICN calculation error. Incorrect DL Number!");
+  });
+
+  it("generates consistent North Carolina values when randomizing the form", () => {
+    const data = generateRandomData("NC");
+
+    expect(data.licenseNumber).toMatch(/^00000\d{7}$/);
+    expect(data.documentDiscriminator).toMatch(/^\d{10}$/);
+    expect(data.inventoryControlNumber).toMatch(
+      new RegExp(`^${data.licenseNumber}NC[A-Z0-9]{4}01$`),
+    );
+    expect(getMissingBarcodeFields({
+      ...DEFAULT_AAMVA_DATA,
+      ...data,
+      stateCode: "NC",
+      revisionId: "NC",
+    })).toEqual([]);
+    expect(getMissingBarcodeFields({
+      ...DEFAULT_AAMVA_DATA,
+      ...data,
+      stateCode: "NC",
+      revisionId: "NC",
+      inventoryControlNumber: "",
+    })).toContain("Valid ICN");
+  });
+});
+
 describe("barcode creation requirements", () => {
   it("requires a first name, last name, and a valid date of birth", () => {
     expect(getMissingBarcodeFields({

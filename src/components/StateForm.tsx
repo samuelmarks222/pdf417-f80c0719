@@ -76,6 +76,10 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       onChange(nextData);
       return;
     }
+    if (data.stateCode === "NC" && field === "licenseNumber") {
+      onChange({ ...data, licenseNumber: value, inventoryControlNumber: "" });
+      return;
+    }
     if (data.stateCode === "NJ" && ["issueDate", "option1"].includes(field)) {
       onChange({ ...data, [field]: value, documentDiscriminator: "" });
       return;
@@ -231,6 +235,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     ? "First letter of last name + 13 letters/digits + 8M01"
     : data.stateCode === "MO"
       ? "Issue year (YY) + day of year plus 1 (3 digits) + DL number + '0101'"
+    : data.stateCode === "NC"
+      ? "DL number + 'NC' + 4 random letters/digits + '01'"
     : data.stateCode === "CT"
       ? "DL Number + 'CT' + special code"
     : data.stateCode === "DE"
@@ -260,6 +266,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     ? "First letter of last name + 14 digits"
     : data.stateCode === "MO"
       ? "1 letter + 9 digits"
+    : data.stateCode === "NC"
+      ? "5 zeros + 7 random digits"
     : hasWashingtonAuditFormat
       ? "WDL + 8 random digits and letters + B"
     : data.stateCode === "CT"
@@ -277,6 +285,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     ? "Option 1 + issue year (YYYY) + day of year + 0000 + 4 digits"
     : data.stateCode === "MO"
       ? "Issue year (YY) + '14' + 4 digits + '00' + 2 digits"
+    : data.stateCode === "NC"
+      ? "10 digits: document number + audit information"
     : hasWashingtonAuditFormat
       ? "Document number + audit information"
     : data.stateCode === "CT"

@@ -260,9 +260,9 @@ export function generateDD(
     case "NY":
       return randomDigits(10);
 
-    // North Carolina: 14 digits
+    // North Carolina: 10 digits
     case "NC":
-      return randomDigits(14);
+      return randomDigits(10);
 
     // North Dakota: 3 letters + 6 digits
     case "ND":
@@ -516,9 +516,11 @@ export function generateICN(stateCode: string, dlNumber?: string, issueDate?: st
     case "NY":
       return randomDigits(14);
 
-    // North Carolina: 20 digits
+    // North Carolina: document number + NC + four alphanumeric characters + 01
     case "NC":
-      return randomDigits(20);
+      return /^00000\d{7}$/.test(dlNumber || "")
+        ? `${dlNumber}NC${randomAlphanumeric(4)}01`
+        : "";
 
     // North Dakota: 18 alphanumeric
     case "ND":

@@ -276,6 +276,8 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
         return `0${String(randomNum(0, 99999999)).padStart(8, "0")}`;
       case "MO":
         return `${String.fromCharCode(65 + randomNum(0, 25))}${randomNum(100000000, 999999999)}`;
+      case "NC":
+        return `00000${randomNum(0, 9999999).toString().padStart(7, "0")}`;
       case "WA":
         if (isWashingtonAuditRevision(revision)) return `WDL${randomAlphanumeric(8)}B`;
         return `${randomNum(10000000, 99999999)}`;

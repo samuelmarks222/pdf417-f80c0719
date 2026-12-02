@@ -71,6 +71,9 @@ export function getCalculatorPrerequisiteError(
     if (data.stateCode === "MO" && !/^[A-Z]\d{9}$/i.test(data.licenseNumber)) {
       return "ICN calculation error. Incorrect DL Number!";
     }
+    if (data.stateCode === "NC" && !/^00000\d{7}$/.test(data.licenseNumber)) {
+      return "ICN calculation error. Incorrect DL Number!";
+    }
     if (["AL", "CA", "NE"].includes(data.stateCode) && !data.licenseNumber.replace(/[^A-Z0-9]/gi, "")) {
       return "ICN calculation error. Incorrect DL Number!";
     }
@@ -124,6 +127,15 @@ export function getMissingBarcodeFields(data: AAMVAData, dateFormat: DateFormat 
     }
     if (validIssueDate && validLicenseNumber &&
         data.inventoryControlNumber !== generateICN("MO", data.licenseNumber, data.issueDate)) {
+      missing.push("Valid ICN");
+    }
+  }
+  if (data.stateCode === "NC") {
+    const validDlNumber = /^00000\d{7}$/.test(data.licenseNumber);
+    if (!validDlNumber) missing.push("Valid DL number");
+    if (!/^\d{10}$/.test(data.documentDiscriminator)) missing.push("Valid DD");
+    if (!validDlNumber || !data.inventoryControlNumber.startsWith(`${data.licenseNumber}NC`) ||
+        !/^[A-Z0-9]{4}01$/.test(data.inventoryControlNumber.slice(data.licenseNumber.length + 2))) {
       missing.push("Valid ICN");
     }
   }

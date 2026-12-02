@@ -106,3 +106,11 @@ describe("New Jersey jurisdiction-specific fields", () => {
     expect(encoded).not.toContain("ZVB24.00");
   });
 });
+
+describe("North Carolina hair-color field", () => {
+  it("encodes the standard hair-color value as DAZ", () => {
+    const encoded = encodeAAMVA({ ...base, stateCode: "NC", hairColor: "BLK" }, "636004", "08", "00");
+
+    expect(encoded).toContain("DAZBLK");
+  });
+});

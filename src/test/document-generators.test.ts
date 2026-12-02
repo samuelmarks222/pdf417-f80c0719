@@ -356,6 +356,10 @@ describe("Missouri 2020 document values", () => {
 });
 
 describe("North Carolina 2014 document values", () => {
+  it("enables the standard hair color field", () => {
+    expect(STATE_CONFIGS.find((state) => state.code === "NC")?.revisions[0].fields.hasHairColor).toBe(true);
+  });
+
   it("uses five leading zeroes and seven random digits for the DL number", () => {
     expect(generateDLNumber("NC")).toMatch(/^00000\d{7}$/);
   });

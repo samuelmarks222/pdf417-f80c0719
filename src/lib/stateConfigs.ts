@@ -777,7 +777,7 @@ export const STATE_CONFIGS: StateConfig[] = [
         aamvaVersion: "08",
         jurisdictionVersion: "00",
         realIdCompliant: true,
-        fields: { ...defaultFields },
+        fields: { ...defaultFields, hasHairColor: true },
       },
     ],
   },

@@ -465,7 +465,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       </div>
 
       {/* Form fields - matching pdf417.pro exact layout */}
-      <div className="space-y-6 rounded-md border border-slate-300 bg-slate-50 p-6 sm:p-8 lg:p-10 [&_input]:text-[9px] [&_label]:text-[9px] [&_[role=combobox]]:text-[9px]">
+      <div className="space-y-6 rounded-md border border-slate-300 bg-slate-50 p-6 sm:p-8 lg:p-10 [&_input]:text-[13px] [&_label]:text-[13px] [&_[role=combobox]]:text-[13px]">
         <div ref={requiredFieldsNoticeRef} className="rounded-lg border border-amber-400 bg-amber-50 px-5 py-4 text-lg leading-relaxed text-amber-950" role="status">
           <p className="font-semibold">Before creating, fill in the required name and birth date details.</p>
           <p className="mt-1">
@@ -620,7 +620,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {/* Row 3: Birth date | Issue date | Expiry date | DD | ICN */}
-        <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${fields?.ddInDetailsRow || data.stateCode === "HI" ? "lg:grid-cols-3" : "lg:grid-cols-5"}`}>
+        <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${data.stateCode === "MI" ? "lg:grid-cols-6" : fields?.ddInDetailsRow || data.stateCode === "HI" ? "lg:grid-cols-3" : "lg:grid-cols-5"}`}>
           <div>
             <Label className="text-xs flex items-center">
               Birth date <InfoIcon text={`${fields?.dateFormat === "YYYYMMDD" ? "YYYYMMDD" : "MMDDYYYY"} format`} /> <CalcIcon onClick={handleCalcBirthDate} />
@@ -656,16 +656,16 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
                 )}
                 placeholder={data.stateCode === "AB" ? "0571-54946" : data.stateCode === "MI" ? "1234567890123" : "Click calculator"}
                 maxLength={data.stateCode === "MI" ? 13 : undefined}
-                className="h-9 text-[9px] mt-1"
+                className="h-9 text-[13px] mt-1"
               />
             </div>
           )}
           {fields?.hasICN && (
-            <div>
+            <div className={data.stateCode === "MI" ? "lg:col-span-2" : undefined}>
               <Label className="text-xs flex items-center">
                 {data.stateCode === "HI" ? "Audit Info" : "ICN"} <InfoIcon text={icnDescription} /> <CalcIcon onClick={handleGenerateICN} tooltip={calculatorTooltip(icnDescription, "ICN")} />
               </Label>
-              <Input value={data.inventoryControlNumber} onChange={(e) => updateField("inventoryControlNumber", e.target.value)} placeholder="Click calculator" className="h-9 text-[11px] mt-1" />
+              <Input value={data.inventoryControlNumber} onChange={(e) => updateField("inventoryControlNumber", e.target.value)} placeholder="Click calculator" className="h-9 text-[13px] mt-1" />
             </div>
           )}
           {fields?.hasAuditInfo && (

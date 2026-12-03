@@ -152,7 +152,15 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       setCalculationWarning(prerequisiteError);
       return;
     }
-    const value = generateICN(data.stateCode, data.licenseNumber, data.issueDate, data.lastName, data.revisionId);
+    const value = generateICN(
+      data.stateCode,
+      data.licenseNumber,
+      data.issueDate,
+      data.lastName,
+      data.revisionId,
+      data.dateOfBirth,
+      revision?.fields.dateFormat,
+    );
     if (!value) {
       setCalculationWarning("ICN calculation error. Incorrect required details!");
       return;
@@ -168,7 +176,15 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       return;
     }
     setCalculationWarning("");
-    updateField("licenseNumber", generateDLNumber(data.stateCode, data.lastName, data.revisionId, data.dateOfBirth, revision?.fields.dateFormat));
+    updateField("licenseNumber", generateDLNumber(
+      data.stateCode,
+      data.lastName,
+      data.revisionId,
+      data.dateOfBirth,
+      revision?.fields.dateFormat,
+      data.firstName.trim() || data.firstMiddleName.split(",", 1)[0].trim(),
+      data.middleName.trim() || data.firstMiddleName.split(",", 2)[1]?.trim(),
+    ));
   };
   const handleCalcFirstName = () => updateField("firstName", generateFirstName(data.gender));
   const handleCalcMiddleName = () => updateField("middleName", generateMiddleName(data.gender));

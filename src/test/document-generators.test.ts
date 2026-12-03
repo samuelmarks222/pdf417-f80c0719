@@ -233,6 +233,30 @@ describe("Ohio identifiers", () => {
   });
 });
 
+describe("Michigan identifiers", () => {
+  it("combines the name and birth-date parts into a 13-character DL number", () => {
+    expect(generateDLNumber("MI", "Smith", "MI_2024", "05011990", "MMDDYYYY", "John", "Lee"))
+      .toBe("S530429518334");
+  });
+
+  it("uses 000 for a missing middle name", () => {
+    expect(generateDLNumber("MI", "Smith", "MI_2024", "05011990", "MMDDYYYY", "John", ""))
+      .toBe("S530429000334");
+  });
+
+  it("combines the document number, birth date, and issue date into the Michigan ICN", () => {
+    expect(generateICN(
+      "MI",
+      "S530429518334",
+      "08262026",
+      "Smith",
+      "MI_2024",
+      "05011990",
+      "MMDDYYYY",
+    )).toBe("S5304295183341990050120260826");
+  });
+});
+
 describe("New Jersey identifiers", () => {
   it("uses the last-name initial and 14 digits for the DL number", () => {
     expect(generateDLNumber("NJ", "Doe")).toMatch(/^D\d{14}$/);

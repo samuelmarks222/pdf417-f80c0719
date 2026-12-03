@@ -1,7 +1,7 @@
 // AAMVA Driver License/ID Data Structure
 import { generateDD, generateICN, generateWashingtonAuditInfo } from "./documentGenerators";
 import { getStateConfig, isWashingtonAuditRevision } from "./stateConfigs";
-import { calculateExpiryDate } from "./calculators";
+import { calculateExpiryDate, generateDLNumber } from "./calculators";
 
 export const EYE_COLORS = [
   { code: "BLK", name: "Black" },
@@ -298,6 +298,8 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
   const lastName = randomChoice(lastNames);
   const licenseNumber = stateCode === "NJ"
     ? `${lastName.charAt(0)}${randomNum(0, 99999999999999).toString().padStart(14, "0")}`
+    : stateCode === "MI"
+      ? generateDLNumber(stateCode, lastName, revisionId, `${birthMonth}${birthDay}${birthYear}`, "MMDDYYYY", firstName, middleName)
     : generateLicenseNumber(stateCode, revisionId);
   const issueDate = usesCanadianDateOrder ? `${issueYear}${issueMonth}${issueDay}` : `${issueMonth}${issueDay}${issueYear}`;
   const dateOfBirth = usesCanadianDateOrder ? `${birthYear}${birthMonth}${birthDay}` : `${birthMonth}${birthDay}${birthYear}`;
@@ -308,7 +310,15 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
     : stateCode === "WA" && isWashingtonAuditRevision(revisionId)
       ? generateWashingtonAuditInfo(issueDate, revisionId)
       : "";
-  const inventoryControlNumber = generateICN(stateCode, licenseNumber, issueDate, lastName, revisionId);
+  const inventoryControlNumber = generateICN(
+    stateCode,
+    licenseNumber,
+    issueDate,
+    lastName,
+    revisionId,
+    dateOfBirth,
+    "MMDDYYYY",
+  );
   const documentDiscriminator = generateDD(stateCode, issueDate, expirationDate, licenseNumber, option1, revisionId, auditInfo);
 
   return {

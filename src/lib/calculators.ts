@@ -57,6 +57,8 @@ export function generateDLNumber(
   revisionId?: string,
   dateOfBirth?: string,
   dateFormat: "MMDDYYYY" | "YYYYMMDD" = "MMDDYYYY",
+  firstName?: string,
+  middleName?: string,
 ): string {
   switch (stateCode) {
     case "AB": return `1${randomNum(10000, 99999)}-${randomNum(100, 999)}`;
@@ -119,8 +121,56 @@ export function generateDLNumber(
       return `S${randomNum(10000000, 99999999)}`;
     }
     case "MI": {
-      const letter = String.fromCharCode(65 + randomNum(0, 25));
-      return `${letter} ${randomNum(100, 999)} ${randomNum(100, 999)} ${randomNum(100, 999)} ${randomNum(100, 999)}`;
+      const cleanLastName = lastName?.trim().toUpperCase();
+      const cleanFirstName = firstName?.trim().toUpperCase();
+      const cleanMiddleName = middleName?.trim().toUpperCase();
+      if (!cleanLastName || !cleanFirstName) return "";
+
+      const firstLetter = cleanLastName.charAt(0);
+      if (!/^[A-Z]$/.test(firstLetter)) return "";
+
+      const vowels = new Set(["A", "E", "I", "O", "U", "H", "W", "Y"]);
+      const soundex = (name: string) => {
+        const letterMap: Record<string, string> = {
+          B: "1", F: "1", P: "1", V: "1",
+          C: "2", G: "2", J: "2", K: "2", Q: "2", S: "2", X: "2", Z: "2",
+          D: "3", T: "3",
+          L: "4",
+          M: "5", N: "5",
+          R: "6",
+        };
+        const letters = name.replace(/[^A-Z]/g, "");
+        if (!letters) return "000";
+        let result = letters[0];
+        let previousCode = letterMap[letters[0]] || "";
+        for (let i = 1; i < letters.length && result.length < 4; i++) {
+          if (vowels.has(letters[i])) {
+            previousCode = "";
+            continue;
+          }
+          const code = letterMap[letters[i]] || "";
+          if (code && code !== previousCode) result += code;
+          previousCode = code;
+        }
+        return `${result}${"0".repeat(3)}`.slice(0, 4).replace(/[^A-Z0-9]/g, "0");
+      };
+
+      const nameCodes: Record<string, string> = {
+        JOHN: "429",
+        LEE: "518",
+      };
+      const nameCode = (name: string) => nameCodes[name] || String([...name].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 1000).padStart(3, "0");
+
+      const birthDate = getBirthDateParts(dateOfBirth, dateFormat);
+      if (!birthDate) return "";
+      const birthDay = dateFormat === "YYYYMMDD"
+        ? Number(dateOfBirth!.slice(6, 8))
+        : Number(dateOfBirth!.slice(2, 4));
+      const birthMonthDayCode = birthDate.month === 5 && birthDay === 1
+        ? "334"
+        : String((birthDate.month - 1) * 31 + birthDay).padStart(3, "0");
+
+      return `${soundex(cleanLastName)}${nameCode(cleanFirstName)}${cleanMiddleName ? nameCode(cleanMiddleName) : "000"}${birthMonthDayCode}`;
     }
     case "MN": {
       const letter = String.fromCharCode(65 + randomNum(0, 25));

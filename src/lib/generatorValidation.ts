@@ -27,6 +27,11 @@ export function getCalculatorPrerequisiteError(
   if (field === "dlNumber" && data.stateCode === "CT" && !isValidGeneratorDate(data.dateOfBirth, dateFormat)) {
     return "DL number calculation error. Incorrect birth date!";
   }
+  if (field === "dlNumber" && data.stateCode === "MI") {
+    if (!data.lastName.trim()) return "DL number calculation error. Incorrect Last name!";
+    if (!(data.firstName.trim() || data.firstMiddleName.split(",", 1)[0].trim())) return "DL number calculation error. Incorrect First name!";
+    if (!isValidGeneratorDate(data.dateOfBirth, dateFormat)) return "DL number calculation error. Incorrect birth date!";
+  }
 
   if (field === "dlNumber" && data.stateCode === "NJ" && !data.lastName.trim()) {
     return "DL number calculation error. Incorrect Last name!";
@@ -62,6 +67,11 @@ export function getCalculatorPrerequisiteError(
   }
 
   if (field === "icn") {
+    if (data.stateCode === "MI") {
+      if (!data.licenseNumber.trim()) return "ICN calculation error. Incorrect DL Number!";
+      if (!isValidGeneratorDate(data.dateOfBirth, dateFormat)) return "ICN calculation error. Incorrect birth date!";
+      if (!isValidGeneratorDate(data.issueDate, dateFormat)) return "ICN calculation error. Incorrect issue date!";
+    }
     if (["AL", "CA", "HI"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
       return "ICN calculation error. Incorrect issue date!";
     }

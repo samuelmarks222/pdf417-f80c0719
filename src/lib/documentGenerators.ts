@@ -60,6 +60,25 @@ function isValidIssueDate(issueDate?: string): boolean {
     parsedDate.getUTCDate() === day;
 }
 
+function normalizeDateToYYYYMMDD(
+  value?: string,
+  dateFormat: "MMDDYYYY" | "YYYYMMDD" = "MMDDYYYY",
+): string {
+  if (!value || !/^\d{8}$/.test(value)) return "";
+  const yyyyMmDd = dateFormat === "YYYYMMDD"
+    ? value
+    : `${value.slice(4, 8)}${value.slice(0, 2)}${value.slice(2, 4)}`;
+  const year = Number(yyyyMmDd.slice(0, 4));
+  const month = Number(yyyyMmDd.slice(4, 6));
+  const day = Number(yyyyMmDd.slice(6, 8));
+  if (year < 1 || month < 1 || month > 12 || day < 1) return "";
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+    ? yyyyMmDd
+    : "";
+}
+
 export function generateWashingtonAuditInfo(issueDate?: string, revisionId?: string): string {
   if (!isValidIssueDate(issueDate)) return "";
   const { month, day, year } = parseDateParts(issueDate);
@@ -344,7 +363,15 @@ export function generateDD(
 // DCK is typically the 1D barcode value on the card
 // Based on real barcode calibration sheets from state DMVs
 
-export function generateICN(stateCode: string, dlNumber?: string, issueDate?: string, lastName?: string, revisionId?: string): string {
+export function generateICN(
+  stateCode: string,
+  dlNumber?: string,
+  issueDate?: string,
+  lastName?: string,
+  revisionId?: string,
+  dateOfBirth?: string,
+  dateFormat: "MMDDYYYY" | "YYYYMMDD" = "MMDDYYYY",
+): string {
   if (["AL", "CA", "HI"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
   if (stateCode === "MO" && !isValidIssueDate(issueDate)) return "";
 
@@ -467,9 +494,12 @@ export function generateICN(stateCode: string, dlNumber?: string, issueDate?: st
     case "MA":
       return `${randomLetters(2)}${randomDigits(16)}`;
 
-    // Michigan: 18 alphanumeric
+    // Michigan: document number + birth date (YYYYMMDD) + issue date (YYYYMMDD)
     case "MI":
-      return `${randomLetters(2)}${randomDigits(16)}`;
+      if (!cleanDL) return "";
+      const birthDate = normalizeDateToYYYYMMDD(dateOfBirth, dateFormat);
+      const issueDateYYYYMMDD = normalizeDateToYYYYMMDD(issueDate, dateFormat);
+      return birthDate && issueDateYYYYMMDD ? `${cleanDL}${birthDate}${issueDateYYYYMMDD}` : "";
 
     // Minnesota: 18 digits
     case "MN":

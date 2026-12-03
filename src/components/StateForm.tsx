@@ -465,7 +465,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       </div>
 
       {/* Form fields - matching pdf417.pro exact layout */}
-      <div className="space-y-6 rounded-md border border-slate-300 bg-slate-50 p-6 sm:p-8 lg:p-10 [&_input]:text-[13px] [&_label]:text-[13px] [&_[role=combobox]]:text-[13px]">
+      <div className="space-y-6 rounded-md border border-slate-300 bg-slate-50 p-6 sm:p-8 lg:p-10 [&_input]:text-[16px] [&_label]:text-[16px] [&_[role=combobox]]:text-[16px]">
         <div ref={requiredFieldsNoticeRef} className="rounded-lg border border-amber-400 bg-amber-50 px-5 py-4 text-lg leading-relaxed text-amber-950" role="status">
           <p className="font-semibold">Before creating, fill in the required name and birth date details.</p>
           <p className="mt-1">
@@ -656,7 +656,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
                 )}
                 placeholder={data.stateCode === "AB" ? "0571-54946" : data.stateCode === "MI" ? "1234567890123" : "Click calculator"}
                 maxLength={data.stateCode === "MI" ? 13 : undefined}
-                className="h-9 text-[13px] mt-1"
+                className="h-9 text-[16px] mt-1"
               />
             </div>
           )}
@@ -665,7 +665,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
               <Label className="text-xs flex items-center">
                 {data.stateCode === "HI" ? "Audit Info" : "ICN"} <InfoIcon text={icnDescription} /> <CalcIcon onClick={handleGenerateICN} tooltip={calculatorTooltip(icnDescription, "ICN")} />
               </Label>
-              <Input value={data.inventoryControlNumber} onChange={(e) => updateField("inventoryControlNumber", e.target.value)} placeholder="Click calculator" className="h-9 text-[13px] mt-1" />
+              <Input value={data.inventoryControlNumber} onChange={(e) => updateField("inventoryControlNumber", e.target.value)} placeholder="Click calculator" className="h-9 text-[16px] mt-1" />
             </div>
           )}
           {fields?.hasAuditInfo && (

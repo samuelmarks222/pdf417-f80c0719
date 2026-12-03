@@ -52,6 +52,14 @@ const currency = (amount: number) => new Intl.NumberFormat("en-US", {
   currency: "USD",
 }).format(amount);
 
+const isStalePendingPayment = (payment: PaymentRow) =>
+  payment.status === "pending"
+  && !(payment.provider === "manual_crypto" && payment.provider_reference)
+  && Date.now() - new Date(payment.created_at).getTime() >= 3 * 60 * 60 * 1000;
+
+const isArchivedPayment = (payment: PaymentRow) =>
+  payment.status === "expired" || isStalePendingPayment(payment);
+
 const cryptoAssets = [
   { value: "BTC", name: "Bitcoin (BTC)", network: "Bitcoin", setting: "crypto_btc_address", logo: bitcoinLogo },
   { value: "LTC", name: "Litecoin (LTC)", network: "Litecoin", setting: "crypto_ltc_address", logo: litecoinLogo },
@@ -134,6 +142,8 @@ const Account = () => {
   }, [user, refreshAccount]);
 
   const hasPendingPayments = payments.some((payment) => payment.status === "pending");
+  const archivedPayments = payments.filter(isArchivedPayment);
+  const visiblePayments = payments.filter((payment) => !isArchivedPayment(payment));
   const singleCreditPrice = Number(packages.find((item) => item.credits === 1)?.price_usd ?? 3);
   const selectedPackageDetails = packages.find((item) => item.id === selectedPackage);
   const configuredCryptoAssets = cryptoAssets.filter((asset) => siteSettings[asset.setting].trim());
@@ -145,6 +155,7 @@ const Account = () => {
   const pendingCryptoPayment = payments.find((payment) =>
     payment.provider === "manual_crypto"
       && payment.status === "pending"
+      && !isStalePendingPayment(payment)
       && payment.package_id === selectedPackage
       && payment.provider_data.crypto_asset === selectedCryptoAsset
   );
@@ -521,13 +532,17 @@ const Account = () => {
                 <h2 className="mt-1 text-xl font-bold">Payment history</h2>
               </div>
               {payments.length === 0 ? <p className="text-sm text-muted-foreground">No payments yet.</p> : (
+                <>
+                {visiblePayments.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">No recent payment activity.</p>
+                ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[640px] text-left text-xs">
                     <thead className="border-b border-border text-muted-foreground">
                       <tr><th className="pb-2 pr-3">Date</th><th className="pb-2 pr-3">Provider</th><th className="pb-2 pr-3">Amount</th><th className="pb-2 pr-3">Status</th><th className="pb-2">Reference</th></tr>
                     </thead>
                     <tbody>
-                      {payments.map((payment) => (
+                      {visiblePayments.map((payment) => (
                         <Fragment key={payment.id}>
                           <tr className="border-b border-border/60">
                             <td className="py-3 pr-3">{new Date(payment.created_at).toLocaleString()}</td>
@@ -599,6 +614,33 @@ const Account = () => {
                     </tbody>
                   </table>
                 </div>
+                )}
+                {archivedPayments.length > 0 && (
+                  <details className="mt-4 rounded-lg border border-border/60 px-4 py-3">
+                    <summary className="cursor-pointer text-sm font-medium">
+                      Older and expired payment requests ({archivedPayments.length})
+                    </summary>
+                    <div className="mt-3 overflow-x-auto">
+                      <table className="w-full min-w-[560px] text-left text-xs">
+                        <thead className="border-b border-border text-muted-foreground">
+                          <tr><th className="pb-2 pr-3">Date</th><th className="pb-2 pr-3">Provider</th><th className="pb-2 pr-3">Amount</th><th className="pb-2 pr-3">Status</th><th className="pb-2">Reference</th></tr>
+                        </thead>
+                        <tbody>
+                          {archivedPayments.map((payment) => (
+                            <tr key={payment.id} className="border-b border-border/60">
+                              <td className="py-2 pr-3">{new Date(payment.created_at).toLocaleString()}</td>
+                              <td className="py-2 pr-3">{payment.provider === "manual_crypto" ? `Crypto · ${String(payment.provider_data.asset_name ?? payment.provider_data.crypto_asset ?? "")}` : payment.provider}</td>
+                              <td className="py-2 pr-3">{payment.currency === "USD" ? currency(Number(payment.amount_usd)) : `${payment.amount_due} ${payment.currency}`}</td>
+                              <td className="py-2 pr-3"><span className={`rounded border px-2 py-1 ${statusClass(payment.status)}`}>{payment.status}</span></td>
+                              <td className="max-w-40 truncate py-2 font-mono">{payment.provider_reference ?? payment.id}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </details>
+                )}
+                </>
               )}
             </section>
 

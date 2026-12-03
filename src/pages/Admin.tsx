@@ -163,6 +163,23 @@ const Admin = () => {
     [transactions, selectedUser],
   );
 
+  const expireStalePayments = async () => {
+    if (!supabase) return;
+    setSaving(true);
+    try {
+      const { data, error } = await supabase.rpc("admin_expire_stale_credit_payments");
+      if (error) throw error;
+
+      const expiredCount = Number(data ?? 0);
+      toast.success(`${expiredCount} stale pending payment${expiredCount === 1 ? "" : "s"} marked as expired. Payment history was kept.`);
+      await loadData();
+    } catch (error) {
+      toast.error(`Could not clear stale pending payments: ${error instanceof Error ? error.message : "Unexpected error."}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const savePackage = async (item: PackageRow) => {
     if (!supabase) return;
     setSaving(true);
@@ -340,7 +357,10 @@ const Admin = () => {
                   <h2 className="mt-1 text-xl font-bold">Payments &amp; reconciliation</h2>
                   <p className="mt-1 text-xs text-muted-foreground">Confirming a manual crypto payment immediately approves and adds the package credits. Confirm only after verifying receipt.</p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" disabled={saving} onClick={expireStalePayments}>
+                    {saving ? "Working…" : "Clear pending older than 3 hours"}
+                  </Button>
                   <select value={providerFilter} onChange={(event) => setProviderFilter(event.target.value)} className="h-10 rounded border border-input bg-white px-3 text-sm">
                     <option value="">All providers</option><option value="sasapay">SasaPay</option><option value="manual_crypto">Manual crypto</option><option value="plisio">Plisio (legacy)</option><option value="legacy">Legacy provider</option>
                   </select>
@@ -350,6 +370,7 @@ const Admin = () => {
                   </select>
                 </div>
               </div>
+              <p className="mb-4 text-xs text-muted-foreground">This marks unpaid requests expired for every user and keeps their records for audit. Crypto payments with a submitted transaction hash are left pending for verification.</p>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[980px] text-left text-xs">
                   <thead className="border-b border-border text-muted-foreground"><tr><th className="pb-2 pr-3">Created</th><th className="pb-2 pr-3">User</th><th className="pb-2 pr-3">Provider</th><th className="pb-2 pr-3">Reference</th><th className="pb-2 pr-3">Amount</th><th className="pb-2 pr-3">Status</th><th className="pb-2 pr-3">Verification error</th><th className="pb-2">Verify</th></tr></thead>

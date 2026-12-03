@@ -1,7 +1,7 @@
 // AAMVA Driver License/ID Data Structure
 import { generateDD, generateICN, generateWashingtonAuditInfo } from "./documentGenerators";
 import { getStateConfig, isWashingtonAuditRevision } from "./stateConfigs";
-import { calculateExpiryDate, formatMichiganDLNumber, generateDLNumber } from "./calculators";
+import { calculateExpiryDate, calculateIssueDate, formatMichiganDLNumber, generateDLNumber } from "./calculators";
 
 export const EYE_COLORS = [
   { code: "BLK", name: "Black" },
@@ -301,7 +301,9 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
     : stateCode === "MI"
       ? formatMichiganDLNumber(generateDLNumber(stateCode, lastName, revisionId, `${birthMonth}${birthDay}${birthYear}`, "MMDDYYYY", firstName, middleName))
     : generateLicenseNumber(stateCode, revisionId);
-  const issueDate = usesCanadianDateOrder ? `${issueYear}${issueMonth}${issueDay}` : `${issueMonth}${issueDay}${issueYear}`;
+  const issueDate = stateCode === "MI"
+    ? calculateIssueDate(stateCode)
+    : usesCanadianDateOrder ? `${issueYear}${issueMonth}${issueDay}` : `${issueMonth}${issueDay}${issueYear}`;
   const dateOfBirth = usesCanadianDateOrder ? `${birthYear}${birthMonth}${birthDay}` : `${birthMonth}${birthDay}${birthYear}`;
   const expirationDate = calculateExpiryDate(issueDate, stateCode, dateOfBirth);
   const option1 = "";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateDD, generateICN, generateWashingtonAuditInfo } from "@/lib/documentGenerators";
 import { DEFAULT_AAMVA_DATA, generateRandomData } from "@/lib/aamvaData";
-import { formatMichiganDLNumber, generateDLNumber } from "@/lib/calculators";
+import { calculateIssueDate, formatMichiganDLNumber, generateDLNumber } from "@/lib/calculators";
 import { STATE_CONFIGS } from "@/lib/stateConfigs";
 import { getCalculatorPrerequisiteError, getMissingBarcodeFields } from "@/lib/generatorValidation";
 
@@ -240,6 +240,25 @@ describe("Michigan identifiers", () => {
 
   it("uses 13 random digits for the DD", () => {
     expect(generateDD("MI")).toMatch(/^\d{13}$/);
+  });
+
+  it("generates issue dates after January 2, 2024 for both revisions", () => {
+    for (const revisionId of ["MI_2011", "MI_2024"]) {
+      const generatedDates = [
+        calculateIssueDate("MI"),
+        generateRandomData("MI", revisionId).issueDate,
+      ];
+
+      for (const value of generatedDates) {
+        expect(value).toMatch(/^\d{8}$/);
+        const date = Date.UTC(
+          Number(value.slice(4, 8)),
+          Number(value.slice(0, 2)) - 1,
+          Number(value.slice(2, 4)),
+        );
+        expect(date).toBeGreaterThan(Date.UTC(2024, 0, 2));
+      }
+    }
   });
 
   it("combines the name and birth-date parts into a 13-character DL number", () => {

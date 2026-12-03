@@ -249,6 +249,14 @@ export function generateDLNumber(
 
 // Generate a random issue date between 2021 and current year
 export function calculateIssueDate(stateCode?: string): string {
+  if (stateCode === "MI") {
+    const earliestDate = Date.UTC(2024, 0, 3);
+    const today = new Date();
+    const latestDate = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+    const date = new Date(randomNum(earliestDate, latestDate));
+    return `${padZero(date.getUTCMonth() + 1)}${padZero(date.getUTCDate())}${date.getUTCFullYear()}`;
+  }
+
   const currentYear = new Date().getFullYear();
   const minYear = stateCode === "NH" ? 2025 : 2021;
   const maxYear = Math.min(currentYear, 2026);

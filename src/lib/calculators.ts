@@ -50,6 +50,13 @@ export function generateFirstMiddleName(gender?: string): string {
 
 // ===================== DL NUMBER CALCULATORS =====================
 
+export function formatMichiganDLNumber(value: string): string {
+  const clean = value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 13);
+  if (!clean) return "";
+  if (clean.length === 1) return clean;
+  return `${clean.charAt(0)} ${clean.slice(1).match(/.{1,3}/g)?.join(" ") || ""}`.trim();
+}
+
 // State-specific DL number formats
 export function generateDLNumber(
   stateCode: string,

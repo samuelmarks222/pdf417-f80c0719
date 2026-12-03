@@ -227,9 +227,9 @@ export function generateDD(
     case "MA":
       return `${randomLetters(2)}${randomDigits(9)}`;
 
-    // Michigan: 2 letters + 10 digits
+    // Michigan: 13 digits
     case "MI":
-      return `${randomLetters(2)}${randomDigits(10)}`;
+      return randomDigits(13);
 
     // Minnesota: 12 digits
     case "MN":

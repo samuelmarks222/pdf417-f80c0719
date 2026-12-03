@@ -28,6 +28,7 @@ import {
   generateMiddleName,
   generateLastName,
   generateFirstMiddleName,
+  formatMichiganDLNumber,
   calculateIssueDate,
   calculateExpiryDate,
 } from "@/lib/calculators";
@@ -176,7 +177,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       return;
     }
     setCalculationWarning("");
-    updateField("licenseNumber", generateDLNumber(
+    const licenseNumber = generateDLNumber(
       data.stateCode,
       data.lastName,
       data.revisionId,
@@ -184,7 +185,11 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       revision?.fields.dateFormat,
       data.firstName.trim() || data.firstMiddleName.split(",", 1)[0].trim(),
       data.middleName.trim() || data.firstMiddleName.split(",", 2)[1]?.trim(),
-    ));
+    );
+    updateField(
+      "licenseNumber",
+      data.stateCode === "MI" ? formatMichiganDLNumber(licenseNumber) : licenseNumber,
+    );
   };
   const handleCalcFirstName = () => updateField("firstName", generateFirstName(data.gender));
   const handleCalcMiddleName = () => updateField("middleName", generateMiddleName(data.gender));
@@ -460,7 +465,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       </div>
 
       {/* Form fields - matching pdf417.pro exact layout */}
-      <div className="space-y-6 rounded-md border border-slate-300 bg-slate-50 p-6 sm:p-8 lg:p-10">
+      <div className="space-y-6 rounded-md border border-slate-300 bg-slate-50 p-6 sm:p-8 lg:p-10 [&_input]:text-[9px] [&_label]:text-[9px] [&_[role=combobox]]:text-[9px]">
         <div ref={requiredFieldsNoticeRef} className="rounded-lg border border-amber-400 bg-amber-50 px-5 py-4 text-lg leading-relaxed text-amber-950" role="status">
           <p className="font-semibold">Before creating, fill in the required name and birth date details.</p>
           <p className="mt-1">
@@ -483,7 +488,14 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
             </Label>
             <Input
               value={data.licenseNumber}
-              onChange={(e) => updateField("licenseNumber", data.stateCode === "AB" ? formatAlbertaLicense(e.target.value) : e.target.value.toUpperCase())}
+              onChange={(e) => updateField(
+                "licenseNumber",
+                data.stateCode === "AB"
+                  ? formatAlbertaLicense(e.target.value)
+                  : data.stateCode === "MI"
+                    ? formatMichiganDLNumber(e.target.value)
+                    : e.target.value.toUpperCase(),
+              )}
               placeholder={data.stateCode === "AB" ? "165785-754" : data.stateCode === "AR" ? "935713596" : "D1234567"}
               className="h-9 text-sm mt-1"
             />
@@ -632,7 +644,20 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
               <Label className="text-xs flex items-center">
                 DD <InfoIcon text={ddDescription} /> <CalcIcon onClick={handleGenerateDD} tooltip={calculatorTooltip(ddDescription, "DD")} />
               </Label>
-              <Input value={data.documentDiscriminator} onChange={(e) => updateField("documentDiscriminator", data.stateCode === "AB" ? formatAlbertaDD(e.target.value) : e.target.value)} placeholder={data.stateCode === "AB" ? "0571-54946" : "Click calculator"} className="h-9 text-[11px] mt-1" />
+              <Input
+                value={data.documentDiscriminator}
+                onChange={(e) => updateField(
+                  "documentDiscriminator",
+                  data.stateCode === "AB"
+                    ? formatAlbertaDD(e.target.value)
+                    : data.stateCode === "MI"
+                      ? e.target.value.replace(/\D/g, "").slice(0, 13)
+                      : e.target.value,
+                )}
+                placeholder={data.stateCode === "AB" ? "0571-54946" : data.stateCode === "MI" ? "1234567890123" : "Click calculator"}
+                maxLength={data.stateCode === "MI" ? 13 : undefined}
+                className="h-9 text-[9px] mt-1"
+              />
             </div>
           )}
           {fields?.hasICN && (
@@ -707,7 +732,20 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
           {fields?.hasDD && fields?.ddInDetailsRow && (
             <div>
               <Label className="text-xs flex items-center">DD <InfoIcon text={ddDescription} /> <CalcIcon onClick={handleGenerateDD} tooltip={calculatorTooltip(ddDescription, "DD")} /></Label>
-              <Input value={data.documentDiscriminator} onChange={(e) => updateField("documentDiscriminator", data.stateCode === "AB" ? formatAlbertaDD(e.target.value) : e.target.value)} placeholder="0571-54946" className="h-9 text-[11px] mt-1" />
+              <Input
+                value={data.documentDiscriminator}
+                onChange={(e) => updateField(
+                  "documentDiscriminator",
+                  data.stateCode === "AB"
+                    ? formatAlbertaDD(e.target.value)
+                    : data.stateCode === "MI"
+                      ? e.target.value.replace(/\D/g, "").slice(0, 13)
+                      : e.target.value,
+                )}
+                placeholder={data.stateCode === "MI" ? "1234567890123" : "0571-54946"}
+                maxLength={data.stateCode === "MI" ? 13 : undefined}
+                className="h-9 text-[9px] mt-1"
+              />
             </div>
           )}
           {fields?.hasRestrictions && (

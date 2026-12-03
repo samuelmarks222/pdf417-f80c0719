@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { generateDD, generateICN, generateWashingtonAuditInfo } from "@/lib/documentGenerators";
 import { DEFAULT_AAMVA_DATA, generateRandomData } from "@/lib/aamvaData";
-import { generateDLNumber } from "@/lib/calculators";
+import { formatMichiganDLNumber, generateDLNumber } from "@/lib/calculators";
 import { STATE_CONFIGS } from "@/lib/stateConfigs";
 import { getCalculatorPrerequisiteError, getMissingBarcodeFields } from "@/lib/generatorValidation";
 
@@ -234,6 +234,14 @@ describe("Ohio identifiers", () => {
 });
 
 describe("Michigan identifiers", () => {
+  it("formats the DL number with a letter and three-digit groups", () => {
+    expect(formatMichiganDLNumber("M650630020719")).toBe("M 650 630 020 719");
+  });
+
+  it("uses 13 random digits for the DD", () => {
+    expect(generateDD("MI")).toMatch(/^\d{13}$/);
+  });
+
   it("combines the name and birth-date parts into a 13-character DL number", () => {
     expect(generateDLNumber("MI", "Smith", "MI_2024", "05011990", "MMDDYYYY", "John", "Lee"))
       .toBe("S530429518334");

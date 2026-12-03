@@ -214,7 +214,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   };
 
   const handleCalcIssueDate = () => {
-    const issueDate = calculateIssueDate(data.stateCode);
+    const issueDate = calculateIssueDate(data.stateCode, data.revisionId);
     onChange({
       ...data,
       issueDate,

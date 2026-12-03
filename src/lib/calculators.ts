@@ -248,8 +248,13 @@ export function generateDLNumber(
 // ===================== DATE CALCULATORS =====================
 
 // Generate a random issue date between 2021 and current year
-export function calculateIssueDate(stateCode?: string): string {
+export function calculateIssueDate(stateCode?: string, revisionId?: string): string {
   if (stateCode === "MI") {
+    if (revisionId === "MI_2011") {
+      const year = randomNum(2021, 2022);
+      return `${padZero(randomNum(1, 12))}${padZero(randomNum(1, 28))}${year}`;
+    }
+
     const earliestDate = Date.UTC(2024, 0, 3);
     const today = new Date();
     const latestDate = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());

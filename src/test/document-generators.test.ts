@@ -242,21 +242,22 @@ describe("Michigan identifiers", () => {
     expect(generateDD("MI")).toMatch(/^\d{13}$/);
   });
 
-  it("generates issue dates after January 2, 2024 for both revisions", () => {
+  it("generates issue dates in the selected Michigan revision's date range", () => {
     for (const revisionId of ["MI_2011", "MI_2024"]) {
       const generatedDates = [
-        calculateIssueDate("MI"),
+        calculateIssueDate("MI", revisionId),
         generateRandomData("MI", revisionId).issueDate,
       ];
 
       for (const value of generatedDates) {
         expect(value).toMatch(/^\d{8}$/);
-        const date = Date.UTC(
-          Number(value.slice(4, 8)),
-          Number(value.slice(0, 2)) - 1,
-          Number(value.slice(2, 4)),
-        );
-        expect(date).toBeGreaterThan(Date.UTC(2024, 0, 2));
+        const year = Number(value.slice(4, 8));
+        if (revisionId === "MI_2011") {
+          expect(year).toBeLessThan(2023);
+        } else {
+          const date = Date.UTC(year, Number(value.slice(0, 2)) - 1, Number(value.slice(2, 4)));
+          expect(date).toBeGreaterThan(Date.UTC(2024, 0, 2));
+        }
       }
     }
   });

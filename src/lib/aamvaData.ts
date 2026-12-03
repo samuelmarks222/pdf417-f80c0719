@@ -302,7 +302,7 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
       ? formatMichiganDLNumber(generateDLNumber(stateCode, lastName, revisionId, `${birthMonth}${birthDay}${birthYear}`, "MMDDYYYY", firstName, middleName))
     : generateLicenseNumber(stateCode, revisionId);
   const issueDate = stateCode === "MI"
-    ? calculateIssueDate(stateCode)
+    ? calculateIssueDate(stateCode, revisionId)
     : usesCanadianDateOrder ? `${issueYear}${issueMonth}${issueDay}` : `${issueMonth}${issueDay}${issueYear}`;
   const dateOfBirth = usesCanadianDateOrder ? `${birthYear}${birthMonth}${birthDay}` : `${birthMonth}${birthDay}${birthYear}`;
   const expirationDate = calculateExpiryDate(issueDate, stateCode, dateOfBirth);

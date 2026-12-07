@@ -187,14 +187,14 @@ const Index = () => {
             </div>
           )}
           {/* Form */}
-          <div className="mx-auto w-full max-w-4xl">
+          <div className="mx-auto w-full max-w-6xl">
             <p className="mb-1 text-center text-xs text-muted-foreground sm:text-right">
               Form details are saved in this browser and restored after refresh.
             </p>
             <StateForm data={formData} onChange={handleFormChange} onCreate={handleCreate} />
           </div>
 
-          <div className="mx-auto mt-6 w-full max-w-4xl">
+          <div className="mx-auto mt-6 w-full max-w-6xl">
             {/* Barcode Preview - below form like pdf417.pro */}
             <BarcodePreview
               data={encodedData}

@@ -101,10 +101,27 @@
     @apply rounded-2xl border border-border/80 bg-card shadow-[0_8px_28px_rgba(39,70,61,0.04)];
   }
 
-  .state-form-auto-grid {
+  .state-form-standard-grid,
+  .state-form-address-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
+  }
+
+  @media (min-width: 640px) {
+    .state-form-standard-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .state-form-address-grid {
+      grid-template-columns:
+        minmax(0, 1.9fr)
+        minmax(0, 1.2fr)
+        minmax(0, 1.2fr)
+        minmax(0, 1.1fr)
+        minmax(0, 0.9fr)
+        minmax(0, 1fr);
+    }
   }
 
   .scanner-badge {

@@ -480,7 +480,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         )}
 
         {/* Row 1: DL Number | First name | Last name | Middle name */}
-        <div className="state-form-auto-grid">
+        <div className="state-form-standard-grid">
           <div>
             <Label className="text-xs flex items-center">
               DL Number <InfoIcon text={dlNumberDescription} /> <CalcIcon onClick={handleCalcDLNumber} tooltip={calculatorTooltip(dlNumberDescription, "number")} />
@@ -551,26 +551,26 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {/* Row 2: Address | City | Zip code | DL Class | Sex | Donor */}
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-12">
-          <div className="col-span-2 lg:col-span-3">
+        <div className="state-form-address-grid">
+          <div className="col-span-2 sm:col-span-1">
             <Label className="text-xs">Address</Label>
             <Input value={data.streetAddress} onChange={(e) => updateField("streetAddress", e.target.value.toUpperCase())} placeholder="516 Anson Ct" className="h-9 text-sm mt-1" />
           </div>
-          <div className="col-span-1 lg:col-span-2">
+          <div>
             <Label className="text-xs">City</Label>
             <Input value={data.city} onChange={(e) => updateField("city", e.target.value.toUpperCase())} placeholder="Ronhert Park" className="h-9 text-sm mt-1" />
           </div>
-          <div className="col-span-1 lg:col-span-2">
+          <div>
             <Label className="text-xs">Zip code</Label>
             <Input value={data.postalCode} onChange={(e) => updateField("postalCode", isCanadian ? e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g, "").slice(0, 7) : e.target.value.replace(/\D/g, "").slice(0, 9))} placeholder={isCanadian ? "A1A 1A1" : "875420000"} maxLength={isCanadian ? 7 : 9} className="h-9 text-sm mt-1" />
           </div>
           {fields?.hasDLClass && (
-            <div className="col-span-1 lg:col-span-1">
+            <div>
               <Label className="text-xs">DL Class</Label>
               <Input value={data.dlClass} onChange={(e) => updateField("dlClass", e.target.value.toUpperCase())} placeholder="C" maxLength={5} className="h-9 text-sm mt-1" />
             </div>
           )}
-          <div className="col-span-1 lg:col-span-2">
+          <div>
             <Label className="text-xs">Sex</Label>
             <Select value={data.gender} onValueChange={(v) => updateField("gender", v)}>
               <SelectTrigger className="h-9 text-sm mt-1">
@@ -584,7 +584,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
             </Select>
           </div>
           {fields?.hasDonor && (
-            <div className="col-span-1 lg:col-span-2">
+            <div>
               <Label className="text-xs">Donor (Y/N)</Label>
               <Select value={data.donor} onValueChange={(v) => updateField("donor", v)}>
                 <SelectTrigger className="h-9 text-sm mt-1" aria-label="Donor">
@@ -617,7 +617,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {/* Row 3: Birth date | Issue date | Expiry date | DD | ICN */}
-        <div className={`grid grid-cols-2 gap-2 sm:grid-cols-3 ${data.stateCode === "MI" ? "lg:grid-cols-6" : fields?.ddInDetailsRow || data.stateCode === "HI" ? "lg:grid-cols-3" : "lg:grid-cols-5"}`}>
+        <div className={`grid grid-cols-2 gap-2 ${data.stateCode === "MI" ? "sm:grid-cols-6" : fields?.ddInDetailsRow || data.stateCode === "HI" ? "sm:grid-cols-3" : "sm:grid-cols-5"}`}>
           <div>
             <Label className="text-xs flex items-center">
               Birth date <InfoIcon text={`${fields?.dateFormat === "YYYYMMDD" ? "YYYYMMDD" : "MMDDYYYY"} format`} /> <CalcIcon onClick={handleCalcBirthDate} />
@@ -725,7 +725,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         )}
 
         {/* Row 4: Restrictions | Endorsement | Height | Weight */}
-        <div className="state-form-auto-grid">
+        <div className="state-form-standard-grid">
           {fields?.hasDD && fields?.ddInDetailsRow && (
             <div>
               <Label className="text-xs flex items-center">DD <InfoIcon text={ddDescription} /> <CalcIcon onClick={handleGenerateDD} tooltip={calculatorTooltip(ddDescription, "DD")} /></Label>
@@ -791,7 +791,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {/* Row 5: Eye/Hair Colors - 4 cols like pdf417.pro */}
-        <div className="state-form-auto-grid">
+        <div className="state-form-standard-grid">
           {fields?.hasWeight && fields?.weightInAppearanceRow && (
             <div>
               <Label className="text-xs">Weight ({fields?.weightUnit === "kg" ? "kg." : "lb."})</Label>
@@ -886,7 +886,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
 
         {/* Row 6: Race, Name Suffix, Revision Date, Safe Driver (conditional) */}
         {(fields?.hasRace || fields?.hasNameSuffix || fields?.hasSafeDriver || fields?.hasRevisionDate) && (
-          <div className="state-form-auto-grid">
+          <div className="state-form-standard-grid">
             {fields?.hasRace && (
               <div>
                 <Label className="text-xs">Race (ANSI D-20)</Label>

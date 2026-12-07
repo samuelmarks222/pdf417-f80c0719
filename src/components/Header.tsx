@@ -35,7 +35,7 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[#dfe4e4] bg-[#f8faf9] text-[#202427] shadow-sm">
+    <header className="sticky top-0 z-40 w-full border-b border-[#d8e7df] bg-[#f0f7f4] text-[#202427] shadow-sm">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-3 sm:gap-5 sm:px-6">
         <Link to="/" aria-label={`${settings.site_name} home`} className="flex min-w-0 shrink items-center gap-2.5">
           {settings.logo_url ? (

@@ -88,21 +88,27 @@
 @layer components {
   .state-form-controls label {
     font-size: 18px;
-    line-height: 1.35;
+    line-height: 1.2;
   }
 
   .state-form-controls input,
   .state-form-controls [role="combobox"] {
-    height: 3rem;
-    font-size: 18px;
+    height: 2.25rem;
+    font-size: 16px;
   }
 
   .surface-panel {
     @apply rounded-2xl border border-border/80 bg-card shadow-[0_8px_28px_rgba(39,70,61,0.04)];
   }
 
+  .state-form-auto-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 0.5rem;
+  }
+
   .scanner-badge {
-    @apply inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-full border;
+    @apply inline-flex items-center gap-1 px-2 py-1 text-[10px] font-medium rounded-full border;
   }
 
   .scanner-badge-green {

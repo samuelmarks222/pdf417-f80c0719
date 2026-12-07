@@ -155,7 +155,7 @@ const Index = () => {
     <div className="min-h-screen flex flex-col bg-background">
       <Header />
       
-      <main className="flex-1 bg-white py-8 sm:py-10">
+      <main className="flex-1 bg-white py-3 sm:py-4">
         <div className="container max-w-screen-2xl max-sm:!px-0">
           <div className="hidden">
             <div>
@@ -187,7 +187,7 @@ const Index = () => {
             </div>
           )}
           {/* Form */}
-          <p className="mb-2 text-center text-xs text-muted-foreground sm:text-right">
+          <p className="mb-1 text-center text-xs text-muted-foreground sm:text-right">
             Form details are saved in this browser and restored after refresh.
           </p>
           <StateForm data={formData} onChange={handleFormChange} onCreate={handleCreate} />

@@ -344,11 +344,11 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     const button = (
       <button
         onClick={onClick}
-        className="ml-2 inline-flex h-8 w-8 shrink-0 items-center justify-center text-black transition-colors hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+        className="ml-1 inline-flex h-5 w-5 shrink-0 items-center justify-center text-black transition-colors hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
         type="button"
         aria-label="Calculate"
       >
-        <svg className="h-6 w-6" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
+        <svg className="h-3.5 w-3.5" viewBox="0 0 512 512" fill="currentColor" aria-hidden="true">
           <path
             fillRule="evenodd"
             d="M152 0h208c53 0 96 43 96 96v320c0 53-43 96-96 96H152c-53 0-96-43-96-96V96c0-53 43-96 96-96Zm-15 38c-22 0-40 18-40 40v356c0 22 18 40 40 40h238c22 0 40-18 40-40V78c0-22-18-40-40-40H137Z"
@@ -394,11 +394,11 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
 
   return (
     <div className="state-form-controls overflow-visible font-mono">
-      <div className="bg-white px-4 pb-7 pt-7 text-center sm:px-6">
+      <div className="bg-white px-4 pb-3 pt-3 text-center sm:px-6 lg:pb-2 lg:pt-2">
         {/* State & revision selector row */}
-        <div className="mb-4 flex flex-wrap items-center justify-center gap-3">
+        <div className="mb-1 flex flex-wrap items-center justify-center gap-2">
           <Select value={data.stateCode} onValueChange={handleStateChange}>
-            <SelectTrigger className="w-[200px]">
+            <SelectTrigger className="h-9 w-[200px]">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="max-h-[300px]">
@@ -411,7 +411,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
           </Select>
           {stateConfig && stateConfig.revisions.length > 1 && (
             <Select value={data.revisionId} onValueChange={handleRevisionChange}>
-              <SelectTrigger className="w-[200px]">
+              <SelectTrigger className="h-9 w-[200px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -428,11 +428,11 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {/* State name heading */}
-        <h2 className="text-3xl font-medium tracking-tight text-slate-800 sm:text-4xl">{stateConfig?.name || "Select State"}</h2>
+        <h2 className="text-lg font-medium tracking-tight text-slate-800 sm:text-xl">{stateConfig?.name || "Select State"}</h2>
         
         {/* Revision info with gold star */}
         {revision && revision.displayRevision !== false && revision.revisionDate && (
-          <p className="mt-2 text-base text-slate-700">
+          <p className="mt-0.5 text-xs text-slate-700">
             Rev. {revision.revisionDate} ({revision.aamvaVersion}{revision.jurisdictionVersion})
             {revision.realIdCompliant && (
               <span
@@ -448,7 +448,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         )}
 
         {/* Scanner badges - exactly like pdf417.pro */}
-        <div className="mt-3 mb-2 flex flex-wrap items-center justify-center gap-2">
+        <div className="mt-1 mb-0 flex flex-wrap items-center justify-center gap-1">
           {scanners.map((s) => (
             <span
               key={s.name}
@@ -465,10 +465,9 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       </div>
 
       {/* Form fields - matching pdf417.pro exact layout */}
-      <div className="space-y-6 rounded-md border border-slate-300 bg-slate-50 p-6 sm:p-8 lg:p-10 [&_input]:text-[16px] [&_label]:text-[16px] [&_[role=combobox]]:text-[16px]">
-        <div ref={requiredFieldsNoticeRef} className="rounded-lg border border-amber-400 bg-amber-50 px-5 py-4 text-lg leading-relaxed text-amber-950" role="status">
-          <p className="font-semibold">Before creating, fill in the required name and birth date details.</p>
-          <p className="mt-1">
+      <div className="space-y-3 rounded-md border border-slate-300 bg-slate-50 p-3 sm:p-4 lg:space-y-2 lg:p-4 [&_input]:text-[16px] [&_label]:text-[16px] [&_[role=combobox]]:text-[16px]">
+        <div ref={requiredFieldsNoticeRef} className="rounded-lg border border-amber-400 bg-amber-50 px-3 py-1.5 text-sm leading-5 text-amber-950" role="status">
+          <p>
             {missingBarcodeFields.length > 0
               ? `Still needed: ${missingBarcodeFields.join(", ")}.`
               : "Required details are complete."}
@@ -481,7 +480,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         )}
 
         {/* Row 1: DL Number | First name | Last name | Middle name */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="state-form-auto-grid">
           <div>
             <Label className="text-xs flex items-center">
               DL Number <InfoIcon text={dlNumberDescription} /> <CalcIcon onClick={handleCalcDLNumber} tooltip={calculatorTooltip(dlNumberDescription, "number")} />
@@ -508,7 +507,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
                 </Label>
                 <Input value={data.lastName} onChange={(e) => updateField("lastName", e.target.value.toUpperCase())} placeholder="Doe" className="h-9 text-sm mt-1" />
               </div>
-              <div className="col-span-1 sm:col-span-2">
+              <div>
                 <Label className="text-xs flex items-center">
                   First & Middle name <CalcIcon onClick={handleCalcFirstMiddleName} />
                 </Label>
@@ -552,7 +551,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {/* Row 2: Address | City | Zip code | DL Class | Sex | Donor */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-12">
+        <div className="grid grid-cols-2 gap-2 lg:grid-cols-12">
           <div className="col-span-2 lg:col-span-3">
             <Label className="text-xs">Address</Label>
             <Input value={data.streetAddress} onChange={(e) => updateField("streetAddress", e.target.value.toUpperCase())} placeholder="516 Anson Ct" className="h-9 text-sm mt-1" />
@@ -596,9 +595,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
                   <SelectItem value="Y">Yes</SelectItem>
                 </SelectContent>
               </Select>
-              <p className="mt-1 text-[11px] text-muted-foreground">
-                Select <strong>Yes</strong> for organ donor, <strong>No</strong> otherwise. The underlying value stored is Y or N.
-              </p>
+              <p className="mt-1 text-[10px] text-muted-foreground">Yes = Y · No = N</p>
             </div>
           )}
           <div className="hidden">
@@ -620,7 +617,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {/* Row 3: Birth date | Issue date | Expiry date | DD | ICN */}
-        <div className={`grid grid-cols-2 gap-3 sm:grid-cols-3 ${data.stateCode === "MI" ? "lg:grid-cols-6" : fields?.ddInDetailsRow || data.stateCode === "HI" ? "lg:grid-cols-3" : "lg:grid-cols-5"}`}>
+        <div className={`grid grid-cols-2 gap-2 sm:grid-cols-3 ${data.stateCode === "MI" ? "lg:grid-cols-6" : fields?.ddInDetailsRow || data.stateCode === "HI" ? "lg:grid-cols-3" : "lg:grid-cols-5"}`}>
           <div>
             <Label className="text-xs flex items-center">
               Birth date <InfoIcon text={`${fields?.dateFormat === "YYYYMMDD" ? "YYYYMMDD" : "MMDDYYYY"} format`} /> <CalcIcon onClick={handleCalcBirthDate} />
@@ -690,7 +687,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {data.stateCode === "NJ" && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div>
               <Label className="text-xs flex items-center">
                 Option 1 <InfoIcon text="Used with the issue date to calculate New Jersey DD." />
@@ -728,7 +725,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         )}
 
         {/* Row 4: Restrictions | Endorsement | Height | Weight */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="state-form-auto-grid">
           {fields?.hasDD && fields?.ddInDetailsRow && (
             <div>
               <Label className="text-xs flex items-center">DD <InfoIcon text={ddDescription} /> <CalcIcon onClick={handleGenerateDD} tooltip={calculatorTooltip(ddDescription, "DD")} /></Label>
@@ -794,7 +791,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {/* Row 5: Eye/Hair Colors - 4 cols like pdf417.pro */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="state-form-auto-grid">
           {fields?.hasWeight && fields?.weightInAppearanceRow && (
             <div>
               <Label className="text-xs">Weight ({fields?.weightUnit === "kg" ? "kg." : "lb."})</Label>
@@ -889,7 +886,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
 
         {/* Row 6: Race, Name Suffix, Revision Date, Safe Driver (conditional) */}
         {(fields?.hasRace || fields?.hasNameSuffix || fields?.hasSafeDriver || fields?.hasRevisionDate) && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="state-form-auto-grid">
             {fields?.hasRace && (
               <div>
                 <Label className="text-xs">Race (ANSI D-20)</Label>
@@ -953,7 +950,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         )}
 
         {/* Create button - centered like pdf417.pro */}
-        <div className="flex justify-center pt-4 pb-2">
+        <div className="flex justify-center pt-1 pb-0">
           <Button type="button" onClick={handleCreate} className="h-11 rounded-full px-10 text-sm font-semibold shadow-md shadow-primary/20">
             Create
           </Button>

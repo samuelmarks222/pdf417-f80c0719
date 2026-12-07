@@ -194,8 +194,8 @@ const Index = () => {
             <StateForm data={formData} onChange={handleFormChange} onCreate={handleCreate} />
           </div>
 
-          {/* Barcode Preview - below form like pdf417.pro */}
-          <div className="mt-6">
+          <div className="mx-auto mt-6 w-full max-w-4xl">
+            {/* Barcode Preview - below form like pdf417.pro */}
             <BarcodePreview
               data={encodedData}
               code128Text={code128Text}
@@ -204,47 +204,46 @@ const Index = () => {
               isAdmin={Boolean(profile?.is_admin)}
               createRequest={createRequest}
             />
-          </div>
-
-          {/* Raw Data Toggle */}
-          <div className="mt-5 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm font-semibold">Raw barcode data</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">Inspect the encoded payload if needed.</p>
+            {/* Raw Data Toggle */}
+            <div className="mt-5 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold">Raw barcode data</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">Inspect the encoded payload if needed.</p>
+                </div>
+                <button
+                  onClick={() => setShowRawData(!showRawData)}
+                  className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-primary hover:border-primary/40 hover:bg-primary/5"
+                >
+                  {showRawData ? "Hide" : "Show"}
+                </button>
               </div>
-              <button 
-                onClick={() => setShowRawData(!showRawData)}
-                className="rounded-full border border-border px-3 py-1.5 text-xs font-semibold text-primary hover:border-primary/40 hover:bg-primary/5"
-              >
-                {showRawData ? "Hide" : "Show"}
-              </button>
+
+              {showRawData && (
+                <pre className="mt-4 max-h-48 overflow-x-auto overflow-y-auto rounded-xl border border-border bg-muted/60 p-4 text-[11px] leading-5 text-muted-foreground">
+                  {encodedData.split("\n").map((line, i) => (
+                    <div key={i}>{line || " "}</div>
+                  ))}
+                </pre>
+              )}
             </div>
-            
-            {showRawData && (
-              <pre className="mt-4 max-h-48 overflow-x-auto overflow-y-auto rounded-xl border border-border bg-muted/60 p-4 text-[11px] leading-5 text-muted-foreground">
-                {encodedData.split("\n").map((line, i) => (
-                  <div key={i}>{line || " "}</div>
-                ))}
-              </pre>
-            )}
-          </div>
 
-          {/* Need help section - matches pdf417.pro */}
-          <div className="mt-8 rounded-2xl border border-border/80 bg-card px-5 py-6 text-center shadow-sm sm:px-8">
-            <h3 className="text-lg font-bold">Need a hand?</h3>
-            <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
-              Fill in the fields and click the "Create" button and your barcode will appear.
-              All barcodes are generated in accordance with official AAMVA documentation.
-            </p>
-          </div>
+            {/* Need help section - matches pdf417.pro */}
+            <div className="mt-8 rounded-2xl border border-border/80 bg-card px-5 py-6 text-center shadow-sm sm:px-8">
+              <h3 className="text-lg font-bold">Need a hand?</h3>
+              <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
+                Fill in the fields and click the "Create" button and your barcode will appear.
+                All barcodes are generated in accordance with official AAMVA documentation.
+              </p>
+            </div>
 
-          {/* Legal Disclaimer */}
-          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-center">
-            <p className="text-xs leading-5 text-amber-900">
-              <strong>⚠️ Disclaimer:</strong> This tool is for <strong>educational and testing purposes only</strong>. 
-              Do not use generated barcodes for fraudulent identification or any illegal activity.
-            </p>
+            {/* Legal Disclaimer */}
+            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-center">
+              <p className="text-xs leading-5 text-amber-900">
+                <strong>⚠️ Disclaimer:</strong> This tool is for <strong>educational and testing purposes only</strong>.
+                Do not use generated barcodes for fraudulent identification or any illegal activity.
+              </p>
+            </div>
           </div>
         </div>
       </main>

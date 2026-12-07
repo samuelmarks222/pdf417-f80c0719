@@ -3,7 +3,7 @@ import { MessageCircle } from "lucide-react";
 export function SiteSupportChat() {
   return (
     <a
-      href="https://t.me/PDF417_PRO"
+      href="https://t.me/barcodegenerator1"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Contact site support on Telegram"

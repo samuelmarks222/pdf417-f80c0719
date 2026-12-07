@@ -708,7 +708,7 @@ function CryptoPaidConfirmation({
         Share payment ID <code className="break-all font-semibold text-slate-900">{paymentId}</code>. Credits are added after an admin verifies your payment.
       </p>
       <a
-        href="https://t.me/PDF417_PRO"
+        href="https://t.me/barcodegenerator1"
         target="_blank"
         rel="noopener noreferrer"
         className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"

@@ -21,15 +21,15 @@ function removeMeta(attribute: "name" | "property", key: string) {
 
 const routeMetadata: Record<string, { title: string; description: string; keywords: string; robots: string }> = {
   "/generator": {
-    title: "PDF417 Barcode Generator | AAMVA & U.S. State Formats",
-    description: "Create PDF417 barcode previews for AAMVA and U.S. state formats, review structured fields, and export PNG images for educational and testing workflows.",
-    keywords: "PDF417 generator, AAMVA PDF417 generator, state barcode generator, driver license barcode testing, PDF417 PNG",
+    title: "PDF417 Barcode Generator for USA & Canada | PDF417.LIVE",
+    description: "Use the online PDF417 barcode generator for USA and Canada formats. Choose an available state or provincial format, preview the barcode, and download a PNG.",
+    keywords: "PDF417 barcode generator, USA barcode generator, Canada barcode generator, state barcode formats, provincial barcode formats",
     robots: "index,follow",
   },
   "/states": {
-    title: "U.S. State PDF417 Barcode Formats | AAMVA Revisions",
-    description: "Browse available U.S. state, District of Columbia, Canadian province, and territory PDF417 formats before opening the barcode generator.",
-    keywords: "state PDF417 formats, AAMVA state barcode formats, U.S. driver license barcode formats, PDF417 revisions",
+    title: "USA & Canada PDF417 Barcode Formats | PDF417.LIVE",
+    description: "Browse available U.S. state, District of Columbia, Canadian province, and territory formats before opening the online PDF417 barcode generator.",
+    keywords: "USA PDF417 formats, Canada PDF417 formats, state barcode formats, Canadian provincial barcode formats, PDF417 revisions",
     robots: "index,follow",
   },
   "/features": {
@@ -104,9 +104,9 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     const pageDescription = location.pathname === "/" ? settings.meta_description : metadata.description;
     const pageKeywords = location.pathname === "/" ? settings.meta_keywords : metadata.keywords;
     const pageRobots = location.pathname === "/" ? settings.meta_robots : metadata.robots;
-    const socialTitle = location.pathname === "/" ? "PDF417.LIVE – Online US Driver's License Barcode Generator" : pageTitle;
+    const socialTitle = location.pathname === "/" ? "PDF417 Barcode Generator for USA & Canada | PDF417.LIVE" : pageTitle;
     const socialDescription = location.pathname === "/"
-      ? "Create PDF417 barcode images online with PDF417.LIVE. A simple and convenient platform for generating standardized PDF417 AAMVA barcode formats."
+      ? "Create PDF417 barcode previews for USA and Canada formats, explore state and provincial options, and download PNGs."
       : pageDescription;
 
     document.title = pageTitle;
@@ -122,9 +122,9 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     if (settings.og_image_url) setMeta("property", "og:image", settings.og_image_url);
     else removeMeta("property", "og:image");
     setMeta("name", "twitter:card", settings.og_image_url ? "summary_large_image" : "summary");
-    setMeta("name", "twitter:title", location.pathname === "/" ? "PDF417.LIVE – PDF417 Barcode Generator USA" : pageTitle);
+    setMeta("name", "twitter:title", location.pathname === "/" ? "PDF417 Barcode Generator for USA & Canada | PDF417.LIVE" : pageTitle);
     setMeta("name", "twitter:description", location.pathname === "/"
-      ? "Generate PDF417 barcode images online with a simple and convenient platform."
+      ? "Create PDF417 barcode previews for USA and Canada formats, then download PNGs."
       : pageDescription);
     if (settings.twitter_handle) setMeta("name", "twitter:site", settings.twitter_handle);
     else removeMeta("name", "twitter:site");

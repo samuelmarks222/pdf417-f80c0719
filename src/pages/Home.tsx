@@ -268,10 +268,10 @@ const Home = () => {
             </h2>
             <div className="mt-5 space-y-4 text-base leading-7 text-[#596761]">
               <p>
-                PDF417.LIVE is an online PDF417 barcode generator for structured AAMVA and U.S. state-format data. Choose a state format, enter test values, and review a barcode preview before exporting a PNG image.
+                PDF417.LIVE is an online PDF417 barcode generator for USA and Canada workflows. Choose an available U.S. state or Canadian provincial format, enter test values, and review a barcode preview before exporting a PNG image.
               </p>
               <p>
-                Use the free Code 128 generator for quick barcode projects, or use the PDF417 workspace when you need a state-aware form and a clear preview workflow. Browse the available formats to compare revisions and field requirements before you begin.
+                Looking for a USA barcode generator or a Canada barcode generator? Use the PDF417 workspace for available state and provincial formats, or create Code 128 barcodes for free. Browse formats to compare revisions and field requirements before you begin.
               </p>
               <p className="text-sm text-[#6f7b75]">
                 This service is intended for educational, software testing, and development workflows. Generated barcodes are not official identification and must not be used to misrepresent identity or create fraudulent documents.
@@ -303,7 +303,7 @@ const Home = () => {
             <div className="mt-8 grid gap-4 md:grid-cols-3 max-sm:-mx-4">
               <Faq title="How do I create a PDF417?" text="Choose an available U.S. state format, fill out its fields, generate a preview, and download the image when it is ready." link="/generator" linkText="Open generator" />
               <Faq title="Can I use Code 128?" text="Yes. Code 128 generation is free. PDF417 generations use credits, which you can review in your account." link="/account" linkText="View credits" />
-              <Faq title="Which U.S. formats are available?" text="Browse the available state formats and revisions before opening the barcode generator." link="/states" linkText="Browse U.S. formats" />
+              <Faq title="Which USA and Canada formats are available?" text="Browse available U.S. states, the District of Columbia, and Canadian province and territory formats before opening the generator." link="/states" linkText="Browse formats" />
             </div>
 
             <p className="mx-auto mt-10 max-w-4xl rounded-xl border border-[#f1d9a8] bg-[#fff8e9] px-4 py-3 text-center text-xs leading-5 text-[#735b32]">

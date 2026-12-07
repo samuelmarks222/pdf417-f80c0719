@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as bwipjs from "bwip-js";
 import { Button } from "@/components/ui/button";
-import { Barcode, Download, Sparkles } from "lucide-react";
+import { Barcode, ChevronDown, Download, Sparkles } from "lucide-react";
 import { renderPdf417 } from "@/lib/pdf417Renderer";
 
 interface BarcodePreviewProps {
@@ -142,7 +142,7 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
   }, [code128Text]);
 
   return (
-    <div className="grid items-stretch gap-5 lg:grid-cols-2">
+    <div className="space-y-3">
       <section className="surface-panel flex min-w-0 flex-col overflow-hidden">
         <div className="flex flex-col items-start gap-3 border-b border-border/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
@@ -159,35 +159,30 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
           </span>
         </div>
 
-        <div className="flex flex-1 flex-col p-4 sm:p-5">
-          <div className="relative flex min-h-[220px] w-full flex-1 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/45 p-5 sm:min-h-[240px]">
+        <div className="flex flex-col p-3 sm:p-4">
+          <div className="relative flex min-h-[88px] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/45 p-3 sm:min-h-[100px]">
             <canvas
               ref={canvasRef}
-              className={generated ? "block h-auto w-full max-w-none" : "hidden"}
+              className={generated ? "block h-auto w-full max-w-[675px]" : "hidden"}
               width={600}
               height={200}
               style={{ imageRendering: "pixelated" }}
             />
             {!generated && (
-              <div className="max-w-xs text-center">
-                <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white text-primary shadow-sm ring-1 ring-border/70">
-                  <Barcode className="h-6 w-6" />
-                </span>
-                <p className="mt-4 text-sm font-semibold text-foreground">Your preview will appear here</p>
-                <p className="mt-1.5 text-xs leading-5 text-muted-foreground">
-                  Complete the state fields above, then create your PDF417 barcode.
-                </p>
+              <div className="text-center">
+                <p className="text-sm font-semibold text-foreground">Your PDF417 preview will appear here</p>
+                <p className="mt-1 text-xs text-muted-foreground">Complete the form above and select Create.</p>
                 {error && <p role="alert" className="mt-3 text-xs font-medium text-destructive">{error}</p>}
               </div>
             )}
           </div>
 
-          {generated && <div className="mt-4 flex flex-wrap justify-end gap-2"><Button size="sm" onClick={() => downloadBarcode("png")} className="gap-2 rounded-full"><Download className="h-3.5 w-3.5" />PNG</Button><Button variant="outline" size="sm" onClick={() => downloadBarcode("jpeg")} className="gap-2 rounded-full">JPEG</Button></div>}
+          {generated && <div className="mt-3 flex flex-wrap justify-end gap-2"><Button size="sm" onClick={() => downloadBarcode("png")} className="gap-2 rounded-full"><Download className="h-3.5 w-3.5" />PNG</Button><Button variant="outline" size="sm" onClick={() => downloadBarcode("jpeg")} className="gap-2 rounded-full">JPEG</Button></div>}
         </div>
       </section>
 
-      <section className="surface-panel flex min-w-0 flex-col overflow-hidden">
-        <div className="flex flex-col items-start gap-3 border-b border-border/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <details className="surface-panel group overflow-hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700">
               <Barcode className="h-5 w-5" />
@@ -197,31 +192,31 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
               <p className="mt-0.5 text-xs text-muted-foreground">Custom text format · no credits required</p>
             </div>
           </div>
-          <span className="shrink-0 rounded-full bg-emerald-100 px-3 py-1.5 text-[11px] font-semibold text-emerald-800">Always free</span>
-        </div>
+          <div className="flex shrink-0 items-center gap-3">
+            <span className="hidden rounded-full bg-emerald-100 px-3 py-1.5 text-[11px] font-semibold text-emerald-800 sm:inline-flex">Always free</span>
+            <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
+          </div>
+        </summary>
+        <div className="border-t border-border/70 p-3 sm:p-4">
 
-        <div className="flex flex-1 flex-col p-4 sm:p-5">
-          <div className="relative flex min-h-[220px] w-full flex-1 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/45 p-5 sm:min-h-[240px]">
+          <div className="relative flex min-h-[88px] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/45 p-3 sm:min-h-[100px]">
             <canvas
               ref={canvasRef2}
-              className={generated2 ? "block h-auto max-h-40 w-full max-w-[500px] rounded-lg bg-white object-contain" : "hidden"}
+              className={generated2 ? "block h-auto max-h-32 w-full max-w-[500px] rounded-lg bg-white object-contain" : "hidden"}
               width={500}
               height={120}
               style={{ imageRendering: "pixelated" }}
             />
             {!generated2 && (
-              <div className="max-w-xs text-center">
-                <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-white text-violet-700 shadow-sm ring-1 ring-border/70">
-                  <Barcode className="h-6 w-6" />
-                </span>
-                <p className="mt-4 text-sm font-semibold text-foreground">Create a custom barcode</p>
-                <p className="mt-1.5 text-xs leading-5 text-muted-foreground">Enter your text below to prepare a Code 128 preview.</p>
+              <div className="text-center">
+                <p className="text-sm font-semibold text-foreground">Create a custom Code 128 barcode</p>
+                <p className="mt-1 text-xs text-muted-foreground">Enter text below to preview it.</p>
                 {error && <p role="alert" className="mt-3 text-xs font-medium text-destructive">{error}</p>}
               </div>
             )}
           </div>
 
-          <div className="mt-4">
+          <div className="mt-3">
             <label htmlFor="code128-text" className="mb-2 block text-xs font-semibold text-foreground">Text to encode</label>
             <textarea id="code128-text" value={code128Text} onChange={(e) => onCode128TextChange?.(e.target.value)} placeholder="Type or paste your text here…" className="min-h-20 w-full resize-y rounded-xl border border-input bg-card px-3.5 py-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus:border-primary focus:ring-4 focus:ring-primary/10" rows={2} />
           </div>
@@ -238,7 +233,7 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
             )}
           </div>
         </div>
-      </section>
+      </details>
     </div>
   );
 }

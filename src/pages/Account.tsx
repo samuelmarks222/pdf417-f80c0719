@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/useAuth";
 import { useSiteSettings } from "@/contexts/useSiteSettings";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { toast } from "sonner";
-import { ArrowRight, Check, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, Check, Copy, MessageCircle, ShieldCheck } from "lucide-react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import bitcoinLogo from "cryptocurrency-icons/svg/color/btc.svg";
 import litecoinLogo from "cryptocurrency-icons/svg/color/ltc.svg";
@@ -46,6 +46,17 @@ interface CreditRow {
   reason: string | null;
   created_at: string;
 }
+
+interface BarcodeHistoryRow {
+  generation_id: string;
+  format: "pdf417" | "code128";
+  state_code: string | null;
+  revision_id: string | null;
+  barcode_data: string | null;
+  created_at: string;
+}
+
+const BARCODE_HISTORY_PAGE_SIZE = 20;
 
 const currency = (amount: number) => new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -283,8 +294,8 @@ const Account = () => {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Your workspace</p>
-            <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Credits &amp; payments</h1>
-            <p className="mt-2 text-sm text-muted-foreground">Manage your balance, choose a package, and keep track of every transaction.</p>
+            <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Your profile</h1>
+            <p className="mt-2 text-sm text-muted-foreground">View your saved barcodes, credit balance, and account activity.</p>
           </div>
           {profile?.is_admin && (
             <Button asChild size="sm" variant="outline" className="rounded-full">
@@ -295,8 +306,10 @@ const Account = () => {
             </Button>
           )}
           {user && (
-            <div className="min-w-44 rounded-2xl bg-nav-background px-5 py-4 text-right text-nav-foreground-active shadow-lg shadow-slate-900/10">
-              <p className="text-xs font-medium text-nav-foreground">Available balance</p>
+            <div className="min-w-56 max-w-full rounded-2xl bg-nav-background px-5 py-4 text-right text-nav-foreground-active shadow-lg shadow-slate-900/10">
+              <p className="truncate text-sm font-semibold">{profile?.display_name || "Signed-in profile"}</p>
+              <p className="mt-1 truncate text-xs text-nav-foreground">{profile?.email || user.email}</p>
+              <p className="mt-3 text-xs font-medium text-nav-foreground">Available balance</p>
               <p className="mt-1 text-3xl font-bold tracking-tight">{profile?.credit_balance ?? "—"} <span className="text-sm font-medium text-nav-foreground">credits</span></p>
             </div>
           )}
@@ -333,6 +346,8 @@ const Account = () => {
           </>
         ) : (
           <>
+            <BarcodeHistory userId={user.id} />
+
             <section className="surface-panel mb-8 overflow-hidden max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0">
               <div className="relative overflow-hidden border-b border-border/70 bg-gradient-to-br from-primary/[0.08] via-card to-amber-400/[0.06] px-5 py-6 sm:px-7 sm:py-7">
                 <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full bg-primary/[0.07] blur-3xl" />
@@ -676,6 +691,135 @@ const Account = () => {
     </PageShell>
   );
 };
+
+function BarcodeHistory({ userId }: { userId: string }) {
+  const [entries, setEntries] = useState<BarcodeHistoryRow[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(0);
+  const [retryToken, setRetryToken] = useState(0);
+  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [historyError, setHistoryError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadHistory = async () => {
+      setLoadingHistory(true);
+      setHistoryError(null);
+      try {
+        if (!supabase) throw new Error("Barcode history is unavailable because Supabase is not configured.");
+        const start = page * BARCODE_HISTORY_PAGE_SIZE;
+        const { data, count, error } = await supabase
+          .from("user_barcode_history")
+          .select("generation_id,format,state_code,revision_id,barcode_data,created_at", { count: "exact" })
+          .eq("user_id", userId)
+          .order("created_at", { ascending: false })
+          .range(start, start + BARCODE_HISTORY_PAGE_SIZE - 1);
+        if (error) throw error;
+        if (cancelled) return;
+
+        const pageEntries = (data ?? []) as BarcodeHistoryRow[];
+        setEntries((current) => page === 0 ? pageEntries : [...current, ...pageEntries]);
+        setTotal(count ?? start + pageEntries.length);
+      } catch (error) {
+        if (cancelled) return;
+        const message = error instanceof Error ? error.message : "Could not load saved barcodes.";
+        setHistoryError(message);
+        toast.error(`Could not load saved barcodes: ${message}`);
+      } finally {
+        if (!cancelled) setLoadingHistory(false);
+      }
+    };
+
+    void loadHistory();
+    return () => {
+      cancelled = true;
+    };
+  }, [page, retryToken, userId]);
+
+  const copyBarcodeData = async (data: string) => {
+    try {
+      await navigator.clipboard.writeText(data);
+      toast.success("Barcode data copied.");
+    } catch (error) {
+      console.error("Could not copy saved barcode data:", error);
+      toast.error("Could not copy barcode data. Check your browser clipboard permissions.");
+    }
+  };
+
+  return (
+    <section className="surface-panel mb-8 p-5 sm:p-6 max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0">
+      <div className="mb-5">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Your codes</p>
+        <h2 className="mt-1 text-xl font-bold">Generated barcode history</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          {historyError && entries.length === 0
+            ? "Your saved-code history could not be loaded."
+            : `${total} ${total === 1 ? "barcode" : "barcodes"} saved. Your barcode data is private to your account.`}
+        </p>
+      </div>
+
+      {historyError && (
+        <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm">
+          <p className="text-destructive">{historyError}</p>
+          <Button size="sm" variant="outline" onClick={() => setRetryToken((current) => current + 1)}>Retry</Button>
+        </div>
+      )}
+
+      {entries.length === 0 && historyError ? null : entries.length === 0 && loadingHistory ? (
+        <p className="text-sm text-muted-foreground">Loading saved barcodes…</p>
+      ) : entries.length === 0 ? (
+        <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+          No barcodes saved yet. Generate a barcode while signed in and it will appear here.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {entries.map((entry) => {
+            const barcodeData = entry.barcode_data;
+            return (
+              <article key={entry.generation_id} className="rounded-xl border border-border/70 bg-card p-4 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-semibold">
+                      {entry.format === "code128" ? "Code 128" : `PDF417${entry.state_code ? ` · ${entry.state_code}` : ""}`}
+                    </h3>
+                    {entry.revision_id && <p className="mt-1 text-xs text-muted-foreground">Revision: {entry.revision_id}</p>}
+                  </div>
+                  <time className="text-xs text-muted-foreground" dateTime={entry.created_at}>
+                    {new Date(entry.created_at).toLocaleString()}
+                  </time>
+                </div>
+
+                {barcodeData ? (
+                  <details className="mt-3 border-t border-border/60 pt-3">
+                    <summary className="cursor-pointer text-sm font-medium text-primary">View saved data</summary>
+                    <div className="mt-3 space-y-3">
+                      <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-muted/40 p-3 text-xs">{barcodeData}</pre>
+                      <Button size="sm" variant="outline" onClick={() => void copyBarcodeData(barcodeData)}>
+                        <Copy className="mr-2 h-4 w-4" />
+                        Copy data
+                      </Button>
+                    </div>
+                  </details>
+                ) : (
+                  <p className="mt-3 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+                    This barcode was created before profile history was available, so its original data cannot be recovered.
+                  </p>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {loadingHistory && entries.length > 0 && <p className="mt-4 text-center text-sm text-muted-foreground">Loading more barcodes…</p>}
+      {!loadingHistory && entries.length < total && (
+        <div className="mt-5 text-center">
+          <Button variant="outline" onClick={() => setPage((current) => current + 1)}>Load more barcodes</Button>
+        </div>
+      )}
+    </section>
+  );
+}
 
 function CryptoPaidConfirmation({
   paymentId,

@@ -8,12 +8,20 @@ interface BarcodePreviewProps {
   data: string;
   code128Text?: string;
   onCode128TextChange?: (value: string) => void;
-  onGenerate?: (generationId: string, dataDigest: string) => Promise<boolean>;
+  onGenerate?: GenerationRecorder;
+  onSaveCode128?: GenerationRecorder;
   isAdmin?: boolean;
   createRequest?: number;
 }
 
-export function BarcodePreview({ data, code128Text = "", onCode128TextChange, onGenerate, isAdmin = false, createRequest = 0 }: BarcodePreviewProps) {
+type GenerationRecorder = (
+  generationId: string,
+  dataDigest: string,
+  barcodeData: string,
+  format: "pdf417" | "code128",
+) => Promise<boolean>;
+
+export function BarcodePreview({ data, code128Text = "", onCode128TextChange, onGenerate, onSaveCode128, isAdmin = false, createRequest = 0 }: BarcodePreviewProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvasRef2 = useRef<HTMLCanvasElement>(null);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -21,8 +29,8 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
   const [generated, setGenerated] = useState(false);
   const [generated2, setGenerated2] = useState(false);
 
-  const chargeForGeneration = async (format: "pdf417" | "code128", text: string) => {
-    if (!onGenerate) {
+  const recordGeneration = async (format: "pdf417" | "code128", text: string, handler?: GenerationRecorder) => {
+    if (!handler) {
       return false;
     }
 
@@ -31,7 +39,7 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
     const dataDigest = [...new Uint8Array(digestBuffer)]
       .map((byte) => byte.toString(16).padStart(2, "0"))
       .join("");
-    return onGenerate(crypto.randomUUID(), dataDigest);
+    return handler(crypto.randomUUID(), dataDigest, text, format);
   };
 
   const generateBarcode = async () => {
@@ -48,7 +56,7 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
       renderPdf417(output, data);
 
       if (!canvasRef.current.getContext("2d")) throw new Error("Could not display generated barcode.");
-      const canPublish = await chargeForGeneration("pdf417", data);
+      const canPublish = await recordGeneration("pdf417", data, onGenerate);
       if (!canPublish) return;
 
       canvasRef.current.width = output.width;
@@ -101,6 +109,15 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
         bcid: "code128",
         text: code128Text,
       });
+
+      if (onSaveCode128) {
+        try {
+          await recordGeneration("code128", code128Text, onSaveCode128);
+        } catch (historyError) {
+          console.error("Could not save Code 128 history:", historyError);
+          setError("Code 128 was created, but its history could not be saved to your profile.");
+        }
+      }
 
       if (!canvasRef2.current.getContext("2d")) throw new Error("Could not display generated barcode.");
       canvasRef2.current.width = output.width;

@@ -122,7 +122,12 @@ const Index = () => {
     setCreateRequest((request) => request + 1);
   };
 
-  const handleGenerate = useCallback(async (generationId: string, dataDigest: string) => {
+  const handleGenerate = useCallback(async (
+    generationId: string,
+    dataDigest: string,
+    barcodeData: string,
+    format: "pdf417" | "code128",
+  ) => {
     if (!isSupabaseConfigured || !supabase) {
       toast.error("Credits are not configured. Sign-in and credit services are unavailable.");
       return false;
@@ -132,15 +137,19 @@ const Index = () => {
       return false;
     }
 
-    const { error } = await supabase.rpc("consume_barcode_credit", {
+    const { error } = await supabase.rpc("record_barcode_generation", {
       p_generation_id: generationId,
       p_data_digest: dataDigest,
+      p_barcode_data: barcodeData,
+      p_format: format,
+      p_state_code: format === "pdf417" ? formData.stateCode : null,
+      p_revision_id: format === "pdf417" ? formData.revisionId : null,
     });
     if (error) {
-      if (error.message.toLowerCase().includes("insufficient credits")) {
+      if (format === "pdf417" && error.message.toLowerCase().includes("insufficient credits")) {
         toast.error("You need more credits to generate a barcode.");
       } else {
-        toast.error(`Barcode credit could not be charged: ${error.message}`);
+        toast.error(`Barcode could not be saved to your profile: ${error.message}`);
       }
       return false;
     }
@@ -149,7 +158,7 @@ const Index = () => {
       toast.error(error instanceof Error ? error.message : "Could not refresh the credit balance.");
     });
     return true;
-  }, [user, refreshProfile]);
+  }, [user, refreshProfile, formData.stateCode, formData.revisionId]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -189,7 +198,7 @@ const Index = () => {
           {/* Form */}
           <div className="mx-auto w-full max-w-6xl">
             <p className="mb-1 text-center text-xs text-muted-foreground sm:text-right">
-              Form details are saved in this browser and restored after refresh.
+              Form details are saved and restored in this browser. Signed-in barcode data is also saved to your private Profile history.
             </p>
             <StateForm data={formData} onChange={handleFormChange} onCreate={handleCreate} />
           </div>
@@ -201,6 +210,7 @@ const Index = () => {
               code128Text={code128Text}
               onCode128TextChange={setCode128Text}
               onGenerate={handleGenerate}
+              onSaveCode128={user ? handleGenerate : undefined}
               isAdmin={Boolean(profile?.is_admin)}
               createRequest={createRequest}
             />

@@ -50,7 +50,7 @@ export function Header() {
 
         <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
           {navItems.map((item) => navLink(item.path, item.label))}
-          {navLink("/account", "Credits")}
+          {navLink("/account", "Profile")}
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
@@ -91,7 +91,7 @@ export function Header() {
       </div>
       <nav aria-label="Mobile navigation" className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-center gap-1 border-t border-[#dfe4e4] px-2 py-2 md:hidden">
         {navItems.map((item) => navLink(item.path, item.label))}
-        {navLink("/account", "Credits")}
+        {navLink("/account", "Profile")}
       </nav>
     </header>
   );

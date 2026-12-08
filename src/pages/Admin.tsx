@@ -4,6 +4,17 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useAuth } from "@/contexts/useAuth";
 import type { SiteSettings } from "@/contexts/site-settings-context";
 import { useSiteSettings } from "@/contexts/useSiteSettings";
@@ -90,6 +101,7 @@ const Admin = () => {
   const [adjustment, setAdjustment] = useState("");
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
 
   const loadData = useCallback(async () => {
     if (!supabase || !profile?.is_admin) return;
@@ -175,6 +187,24 @@ const Admin = () => {
       await loadData();
     } catch (error) {
       toast.error(`Could not clear stale pending payments: ${error instanceof Error ? error.message : "Unexpected error."}`);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const cancelAllPendingPayments = async () => {
+    if (!supabase) return;
+    setSaving(true);
+    try {
+      const { data, error } = await supabase.rpc("admin_cancel_pending_credit_payments");
+      if (error) throw error;
+
+      const cancelledCount = Number(data ?? 0);
+      toast.success(`${cancelledCount} pending payment${cancelledCount === 1 ? "" : "s"} marked as cancelled. Records were kept.`);
+      setCancelDialogOpen(false);
+      await loadData();
+    } catch (error) {
+      toast.error(`Could not cancel pending payments: ${error instanceof Error ? error.message : "Unexpected error."}`);
     } finally {
       setSaving(false);
     }
@@ -361,6 +391,32 @@ const Admin = () => {
                   <Button variant="outline" disabled={saving} onClick={expireStalePayments}>
                     {saving ? "Working…" : "Clear pending older than 3 hours"}
                   </Button>
+                  <AlertDialog open={cancelDialogOpen} onOpenChange={setCancelDialogOpen}>
+                    <AlertDialogTrigger asChild>
+                      <Button variant="destructive" disabled={saving}>Cancel all pending</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Cancel every pending payment?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This marks all currently pending payments as cancelled, including manual crypto payments with submitted transaction hashes. It does not reverse or refund external payments; all records are kept for review.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel disabled={saving}>Go back</AlertDialogCancel>
+                        <AlertDialogAction
+                          disabled={saving}
+                          className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                          onClick={(event) => {
+                            event.preventDefault();
+                            void cancelAllPendingPayments();
+                          }}
+                        >
+                          {saving ? "Cancelling…" : "Cancel all pending payments"}
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                   <select value={providerFilter} onChange={(event) => setProviderFilter(event.target.value)} className="h-10 rounded border border-input bg-white px-3 text-sm">
                     <option value="">All providers</option><option value="sasapay">SasaPay</option><option value="manual_crypto">Manual crypto</option><option value="plisio">Plisio (legacy)</option><option value="legacy">Legacy provider</option>
                   </select>
@@ -370,7 +426,7 @@ const Admin = () => {
                   </select>
                 </div>
               </div>
-              <p className="mb-4 text-xs text-muted-foreground">This marks unpaid requests expired for every user and keeps their records for audit. Crypto payments with a submitted transaction hash are left pending for verification.</p>
+              <p className="mb-4 text-xs text-muted-foreground">The first action expires unpaid requests older than 3 hours, except crypto requests with submitted hashes. “Cancel all pending” marks every pending request cancelled, including those hashes; it does not reverse external payments.</p>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[980px] text-left text-xs">
                   <thead className="border-b border-border text-muted-foreground"><tr><th className="pb-2 pr-3">Created</th><th className="pb-2 pr-3">User</th><th className="pb-2 pr-3">Provider</th><th className="pb-2 pr-3">Reference</th><th className="pb-2 pr-3">Amount</th><th className="pb-2 pr-3">Status</th><th className="pb-2 pr-3">Verification error</th><th className="pb-2">Verify</th></tr></thead>

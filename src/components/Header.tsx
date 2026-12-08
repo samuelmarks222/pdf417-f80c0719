@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 
 const navItems = [
   { path: "/generator", label: "Generator" },
-  { path: "/states", label: "State formats" },
+  { path: "/states", label: "Select State" },
 ];
 
 export function Header() {

@@ -192,6 +192,7 @@ export function generateDD(
 
     // Florida: random letter + two digits + issue date (YYMMDD) + four digits
     case "FL":
+      if (!isValidIssueDate(issueDate)) return "";
       return `${randomLetter()}${randomDigits(2)}${shortYear}${month}${day}${randomDigits(4)}`;
 
     // Georgia 2019: 11 digits + fixed 00 + five digits

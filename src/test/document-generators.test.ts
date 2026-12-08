@@ -88,6 +88,31 @@ describe("Florida ICN", () => {
 
   it("uses a letter, two digits, the issue date in YYMMDD format, and four digits for the DD", () => {
     expect(generateDD("FL", "08262020")).toMatch(/^[A-Z]\d{2}200826\d{4}$/);
+    expect(generateDD("FL")).toBe("");
+    expect(generateDD("FL", "02302020")).toBe("");
+  });
+
+  it("uses the generated issue date in Florida random data", () => {
+    const data = generateRandomData("FL");
+    const issueDate = data.issueDate ?? "";
+    const issueDateYYMMDD = `${issueDate.slice(6, 8)}${issueDate.slice(0, 4)}`;
+
+    expect(data.documentDiscriminator).toMatch(new RegExp(`^[A-Z]\\d{2}${issueDateYYMMDD}\\d{4}$`));
+  });
+
+  it("requires a valid issue date and matching DD for Florida", () => {
+    const florida = {
+      ...DEFAULT_AAMVA_DATA,
+      stateCode: "FL",
+      issueDate: "08262020",
+      documentDiscriminator: "A122008261234",
+    };
+
+    expect(getCalculatorPrerequisiteError("dd", { ...florida, issueDate: "" }))
+      .toBe("DD calculation error. Incorrect issue date!");
+    expect(getMissingBarcodeFields(florida)).not.toContain("Valid DD matching issue date");
+    expect(getMissingBarcodeFields({ ...florida, issueDate: "08272020" }))
+      .toContain("Valid DD matching issue date");
   });
 });
 

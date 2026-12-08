@@ -69,6 +69,10 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       onChange({ ...data, issueDate: value, auditInfo: generateColoradoAuditInfo(value) });
       return;
     }
+    if (data.stateCode === "FL" && field === "issueDate") {
+      onChange({ ...data, issueDate: value, documentDiscriminator: "" });
+      return;
+    }
     if (hasWashingtonAuditFormat && ["issueDate", "licenseNumber", "auditInfo"].includes(field)) {
       const nextData = { ...data, [field]: value, documentDiscriminator: "" };
       if (field === "issueDate") nextData.auditInfo = "";
@@ -236,6 +240,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       expirationDate: calculateExpiryDate(issueDate, data.stateCode, data.dateOfBirth),
       ...(hasWashingtonAuditFormat ? { auditInfo: "", documentDiscriminator: "" } : {}),
       ...(hasColoradoAuditFormat ? { auditInfo: generateColoradoAuditInfo(issueDate) } : {}),
+      ...(data.stateCode === "FL" ? { documentDiscriminator: "" } : {}),
       ...(data.stateCode === "MO" ? { documentDiscriminator: "", inventoryControlNumber: "" } : {}),
       ...(data.stateCode === "NJ" ? { documentDiscriminator: "" } : {}),
     });

@@ -38,7 +38,7 @@ export function getCalculatorPrerequisiteError(
   }
 
   if (field === "dd") {
-    if (["AK", "CA", "CT", "DE", "HI", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
+    if (["AK", "CA", "CT", "DE", "FL", "HI", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
       return "DD calculation error. Incorrect issue date!";
     }
     if (data.stateCode === "MO" && !isValidGeneratorDate(data.issueDate, dateFormat)) {
@@ -155,6 +155,18 @@ export function getMissingBarcodeFields(data: AAMVAData, dateFormat: DateFormat 
   if (data.stateCode === "CO") {
     if (!/^\d{7}$/.test(data.documentDiscriminator)) missing.push("Valid 7-digit DD");
     if (!isValidColoradoAuditInfo(data.auditInfo, data.issueDate)) missing.push("Valid Colorado audit info");
+  }
+  if (data.stateCode === "FL") {
+    if (!isValidGeneratorDate(data.issueDate, dateFormat)) {
+      missing.push(`Valid issue date (${dateFormat})`);
+    } else {
+      const issueDateYYMMDD = dateFormat === "YYYYMMDD"
+        ? `${data.issueDate.slice(2, 4)}${data.issueDate.slice(4, 8)}`
+        : `${data.issueDate.slice(6, 8)}${data.issueDate.slice(0, 4)}`;
+      if (!new RegExp(`^[A-Z]\\d{2}${issueDateYYMMDD}\\d{4}$`).test(data.documentDiscriminator)) {
+        missing.push("Valid DD matching issue date");
+      }
+    }
   }
   if (data.stateCode === "WA" && isWashingtonAuditRevision(data.revisionId)) {
     if (!isValidGeneratorDate(data.issueDate, dateFormat)) missing.push(`Valid issue date (${dateFormat})`);

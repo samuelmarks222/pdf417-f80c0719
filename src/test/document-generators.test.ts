@@ -129,8 +129,8 @@ describe("Connecticut identifiers", () => {
     expect(generateDLNumber("CT", undefined, "CT", "")).toBe("");
   });
 
-  it("uses the issue date, fixed DD code, and two alphanumeric characters", () => {
-    expect(generateDD("CT", "08262020")).toMatch(/^200826\d{6}01MV[A-Z0-9]{2}$/);
+  it("uses the issue date, fixed DD code, a random letter, and a random digit", () => {
+    expect(generateDD("CT", "08262020")).toMatch(/^200826\d{6}01MV[A-Z]\d$/);
   });
 
   it("builds the ICN from the DL number and fixed Connecticut code", () => {
@@ -144,7 +144,7 @@ describe("Connecticut identifiers", () => {
     const birthMonth = Number(data.dateOfBirth?.slice(0, 2)) + (birthYear % 2 === 0 ? 12 : 0);
 
     expect(data.licenseNumber).toMatch(new RegExp(`^${String(birthMonth).padStart(2, "0")}\\d{7}$`));
-    expect(data.documentDiscriminator).toMatch(/^\d{6}\d{6}01MV[A-Z0-9]{2}$/);
+    expect(data.documentDiscriminator).toMatch(/^\d{6}\d{6}01MV[A-Z]\d$/);
     expect(data.inventoryControlNumber).toBe(`${data.licenseNumber}CT3ENV01`);
   });
 });

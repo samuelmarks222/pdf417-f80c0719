@@ -329,7 +329,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     : hasWashingtonAuditFormat
       ? "Document number + audit information"
     : data.stateCode === "CT"
-      ? "YYMMDD (issue date) + 6 digits + 01MV + 2 characters"
+      ? "YYMMDD (issue date) + 6 digits + 01MV + 1 random letter + 1 random digit"
     : data.stateCode === "DE"
       ? "L + issue date (YYYYMMDD) + 6 digits + letter"
     : data.stateCode === "HI"

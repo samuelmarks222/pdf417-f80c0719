@@ -178,9 +178,9 @@ export function generateDD(
     case "CO":
       return randomDigits(7);
 
-    // Connecticut: YYMMDD + six digits + fixed 01MV + two alphanumeric characters
+    // Connecticut: YYMMDD + six digits + fixed 01MV + random letter and digit
     case "CT":
-      return `${shortYear}${month}${day}${randomDigits(6)}01MV${randomAlphanumeric(2)}`;
+      return `${shortYear}${month}${day}${randomDigits(6)}01MV${randomLetter()}${randomDigits(1)}`;
 
     // Delaware: L + YYYYMMDD + six digits + one letter
     case "DE":

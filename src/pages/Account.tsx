@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/useAuth";
 import { useSiteSettings } from "@/contexts/useSiteSettings";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { toast } from "sonner";
-import { ArrowRight, Check, Copy, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, Barcode, Check, Copy, CreditCard, Mail, MessageCircle, ShieldCheck } from "lucide-react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import bitcoinLogo from "cryptocurrency-icons/svg/color/btc.svg";
 import litecoinLogo from "cryptocurrency-icons/svg/color/ltc.svg";
@@ -160,6 +160,13 @@ const Account = () => {
   const configuredCryptoAssets = cryptoAssets.filter((asset) => siteSettings[asset.setting].trim());
   const selectedCryptoAsset = configuredCryptoAssets.find((asset) => asset.value === cryptoAsset)?.value
     ?? configuredCryptoAssets[0]?.value;
+  const profileDisplayName = profile?.display_name?.trim() || user?.email?.split("@")[0] || "Account profile";
+  const profileInitials = profileDisplayName
+    .split(/[\s._-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("") || "U";
   const activeCryptoPayment = payments.find((payment) => payment.id === activeCryptoPaymentId && payment.provider === "manual_crypto");
   const checkoutComplete = activeCryptoPayment?.status === "successful";
   const currentCheckoutStep = !selectedPackageDetails ? 1 : checkoutComplete ? 3 : 2;
@@ -291,29 +298,85 @@ const Account = () => {
   return (
     <PageShell>
       <main className="container max-w-6xl flex-1 py-8 sm:py-12">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+        <div className="mb-7">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Your workspace</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Account center</p>
             <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Your profile</h1>
-            <p className="mt-2 text-sm text-muted-foreground">View your saved barcodes, credit balance, and account activity.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Manage your account, credits, and saved barcode history.</p>
           </div>
-          {profile?.is_admin && (
-            <Button asChild size="sm" variant="outline" className="rounded-full">
-              <Link to="/admin">
-                <ShieldCheck className="mr-2 h-4 w-4" />
-                Admin dashboard
-              </Link>
-            </Button>
-          )}
-          {user && (
-            <div className="min-w-56 max-w-full rounded-2xl bg-nav-background px-5 py-4 text-right text-nav-foreground-active shadow-lg shadow-slate-900/10">
-              <p className="truncate text-sm font-semibold">{profile?.display_name || "Signed-in profile"}</p>
-              <p className="mt-1 truncate text-xs text-nav-foreground">{profile?.email || user.email}</p>
-              <p className="mt-3 text-xs font-medium text-nav-foreground">Available balance</p>
-              <p className="mt-1 text-3xl font-bold tracking-tight">{profile?.credit_balance ?? "—"} <span className="text-sm font-medium text-nav-foreground">credits</span></p>
-            </div>
-          )}
         </div>
+
+        {user && (
+          <section className="surface-panel relative mb-8 overflow-hidden p-5 sm:p-7">
+            <div className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-primary/[0.06] blur-3xl" />
+            <div className="relative grid gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(260px,0.65fr)] lg:items-stretch">
+              <div className="flex min-w-0 flex-col justify-between gap-6">
+                <div className="flex min-w-0 items-center gap-4 sm:gap-5">
+                  <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-primary/15 bg-primary text-xl font-bold tracking-wide text-primary-foreground shadow-[0_8px_18px_rgba(18,73,62,0.18)] sm:h-[4.5rem] sm:w-[4.5rem]">
+                    {profileInitials}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Account profile</p>
+                      <span className="inline-flex items-center gap-1 rounded-full border border-primary/15 bg-primary/[0.06] px-2 py-0.5 text-[10px] font-semibold text-primary">
+                        <Check className="h-3 w-3" />
+                        Active
+                      </span>
+                    </div>
+                    <h2 className="truncate text-xl font-bold tracking-tight sm:text-2xl">{profileDisplayName}</h2>
+                    <p className="mt-1 flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                      <Mail className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{profile?.email || user.email || "Signed-in account"}</span>
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    to="/generator"
+                    className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-[0_4px_10px_rgba(18,73,62,0.16)] transition hover:-translate-y-0.5 hover:shadow-[0_7px_16px_rgba(18,73,62,0.2)]"
+                  >
+                    <Barcode className="h-4 w-4" />
+                    Open generator
+                  </Link>
+                  {profile?.is_admin && (
+                    <Button asChild size="sm" variant="outline" className="h-10 rounded-xl">
+                      <Link to="/admin">
+                        <ShieldCheck className="mr-2 h-4 w-4" />
+                        Admin dashboard
+                      </Link>
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-2xl border border-primary/10 bg-primary/[0.035] p-5 sm:p-6">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-10 w-10 place-items-center rounded-xl border border-primary/10 bg-card text-primary shadow-sm">
+                    <CreditCard className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-muted-foreground">Available balance</p>
+                    <p className="text-sm font-semibold text-foreground">Credit wallet</p>
+                  </div>
+                </div>
+                <div className="mt-4 flex items-end justify-between gap-3">
+                  <p className="text-4xl font-bold tracking-tight text-foreground">{profile?.credit_balance ?? "—"}</p>
+                  <span className="pb-1 text-sm font-medium text-muted-foreground">credits</span>
+                </div>
+                <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                  {profile?.is_admin ? "PDF417 generation is free for administrator accounts." : "One credit is used for each PDF417 barcode."}
+                </p>
+                <a
+                  href="#credit-package-selection"
+                  className="mt-4 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-primary/15 bg-card px-4 text-sm font-semibold text-primary shadow-sm transition hover:border-primary/30 hover:bg-primary/[0.04]"
+                >
+                  Browse credit packages
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+          </section>
+        )}
 
         {!isSupabaseConfigured ? (
           <SetupNotice />
@@ -747,76 +810,126 @@ function BarcodeHistory({ userId }: { userId: string }) {
   };
 
   return (
-    <section className="surface-panel mb-8 p-5 sm:p-6 max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0">
-      <div className="mb-5">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Your codes</p>
-        <h2 className="mt-1 text-xl font-bold">Generated barcode history</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {historyError && entries.length === 0
-            ? "Your saved-code history could not be loaded."
-            : `${total} ${total === 1 ? "barcode" : "barcodes"} saved. Your barcode data is private to your account.`}
-        </p>
-      </div>
-
-      {historyError && (
-        <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm">
-          <p className="text-destructive">{historyError}</p>
-          <Button size="sm" variant="outline" onClick={() => setRetryToken((current) => current + 1)}>Retry</Button>
+    <section className="surface-panel mb-8 overflow-hidden max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border/70 bg-gradient-to-br from-primary/[0.045] via-card to-card px-5 py-5 sm:px-7">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-primary/10 bg-primary/[0.08] text-primary shadow-sm">
+            <Barcode className="h-6 w-6" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">Your library</p>
+            <h2 className="mt-0.5 text-lg font-bold tracking-tight sm:text-xl">Generated barcode history</h2>
+            <p className="mt-1 text-xs text-muted-foreground">Your saved codes, organized by format and date.</p>
+          </div>
         </div>
-      )}
+        <div className="inline-flex shrink-0 items-center gap-2 rounded-full border border-border/80 bg-card px-3.5 py-2 text-sm shadow-sm">
+          <span className="font-semibold text-foreground">{total}</span>
+          <span className="text-muted-foreground">{total === 1 ? "saved code" : "saved codes"}</span>
+        </div>
+      </header>
 
-      {entries.length === 0 && historyError ? null : entries.length === 0 && loadingHistory ? (
-        <p className="text-sm text-muted-foreground">Loading saved barcodes…</p>
-      ) : entries.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-          No barcodes saved yet. Generate a barcode while signed in and it will appear here.
-        </p>
-      ) : (
-        <div className="space-y-3">
-          {entries.map((entry) => {
-            const barcodeData = entry.barcode_data;
-            return (
-              <article key={entry.generation_id} className="rounded-xl border border-border/70 bg-card p-4 shadow-sm">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-semibold">
-                      {entry.format === "code128" ? "Code 128" : `PDF417${entry.state_code ? ` · ${entry.state_code}` : ""}`}
-                    </h3>
-                    {entry.revision_id && <p className="mt-1 text-xs text-muted-foreground">Revision: {entry.revision_id}</p>}
-                  </div>
-                  <time className="text-xs text-muted-foreground" dateTime={entry.created_at}>
-                    {new Date(entry.created_at).toLocaleString()}
-                  </time>
-                </div>
+      <div className="space-y-4 p-5 sm:p-7">
+        <div className="flex items-start gap-3 rounded-xl border border-primary/10 bg-primary/[0.035] px-4 py-3">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <p className="text-xs leading-5 text-muted-foreground">
+            <span className="font-semibold text-foreground">Private to your account.</span> Only you can access these saved barcode payloads.
+          </p>
+        </div>
 
-                {barcodeData ? (
-                  <details className="mt-3 border-t border-border/60 pt-3">
-                    <summary className="cursor-pointer text-sm font-medium text-primary">View saved data</summary>
-                    <div className="mt-3 space-y-3">
-                      <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded-lg border border-border bg-muted/40 p-3 text-xs">{barcodeData}</pre>
-                      <Button size="sm" variant="outline" onClick={() => void copyBarcodeData(barcodeData)}>
-                        <Copy className="mr-2 h-4 w-4" />
-                        Copy data
-                      </Button>
+        {historyError && (
+          <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 p-4 text-sm">
+            <p className="text-destructive">{historyError}</p>
+            <Button size="sm" variant="outline" onClick={() => setRetryToken((current) => current + 1)}>Retry</Button>
+          </div>
+        )}
+
+        {entries.length === 0 && historyError ? null : entries.length === 0 && loadingHistory ? (
+          <div className="space-y-3" aria-label="Loading saved barcodes">
+            {[0, 1, 2].map((item) => <div key={item} className="h-[4.5rem] animate-pulse rounded-xl border border-border/60 bg-muted/30" />)}
+          </div>
+        ) : entries.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-border bg-muted/[0.16] px-5 py-10 text-center sm:py-12">
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl border border-border bg-card text-muted-foreground shadow-sm">
+              <Barcode className="h-7 w-7" />
+            </div>
+            <h3 className="mt-4 text-base font-semibold">Your library is ready</h3>
+            <p className="mx-auto mt-1.5 max-w-sm text-sm leading-6 text-muted-foreground">
+              Barcodes you create while signed in will be saved here for quick reference.
+            </p>
+            <Link
+              to="/generator"
+              className="mt-5 inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+            >
+              Create a barcode
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {entries.map((entry) => {
+              const barcodeData = entry.barcode_data;
+              return (
+                <article key={entry.generation_id} className="group rounded-xl border border-border/70 bg-card p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-md sm:p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-primary/10 bg-primary/[0.06] text-primary">
+                        <Barcode className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-semibold">{entry.format === "code128" ? "Code 128" : "PDF417"}</h3>
+                          {entry.state_code && (
+                            <span className="rounded-md border border-border bg-muted/40 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                              {entry.state_code}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {entry.revision_id ? `Revision ${entry.revision_id} · ` : ""}
+                          <time dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString()}</time>
+                        </p>
+                      </div>
                     </div>
-                  </details>
-                ) : (
-                  <p className="mt-3 border-t border-border/60 pt-3 text-xs text-muted-foreground">
-                    This barcode was created before profile history was available, so its original data cannot be recovered.
-                  </p>
-                )}
-              </article>
-            );
-          })}
-        </div>
-      )}
+                    <span className="rounded-full border border-primary/10 bg-primary/[0.045] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                      {entry.format}
+                    </span>
+                  </div>
 
-      {loadingHistory && entries.length > 0 && <p className="mt-4 text-center text-sm text-muted-foreground">Loading more barcodes…</p>}
-      {!loadingHistory && entries.length < total && (
-        <div className="mt-5 text-center">
-          <Button variant="outline" onClick={() => setPage((current) => current + 1)}>Load more barcodes</Button>
-        </div>
-      )}
+                  {barcodeData ? (
+                    <details className="mt-4 border-t border-border/60 pt-3.5">
+                      <summary className="inline-flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-primary transition hover:text-primary/75">
+                        <span className="grid h-6 w-6 place-items-center rounded-lg border border-primary/10 bg-primary/[0.05]">
+                          <Barcode className="h-3.5 w-3.5" />
+                        </span>
+                        View encoded data
+                      </summary>
+                      <div className="mt-3 space-y-3">
+                        <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded-xl border border-border bg-muted/30 p-3.5 text-xs leading-5 text-foreground">{barcodeData}</pre>
+                        <Button size="sm" variant="outline" onClick={() => void copyBarcodeData(barcodeData)}>
+                          <Copy className="mr-2 h-4 w-4" />
+                          Copy data
+                        </Button>
+                      </div>
+                    </details>
+                  ) : (
+                    <p className="mt-4 flex items-start gap-2 border-t border-border/60 pt-3 text-xs leading-5 text-muted-foreground">
+                      <span className="mt-0.5 shrink-0 text-primary"><ShieldCheck className="h-3.5 w-3.5" /></span>
+                      Original data wasn’t retained for this older barcode.
+                    </p>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        {loadingHistory && entries.length > 0 && <p className="text-center text-xs text-muted-foreground">Loading more barcodes…</p>}
+        {!loadingHistory && entries.length < total && (
+          <div className="pt-1 text-center">
+            <Button variant="outline" className="rounded-xl" onClick={() => setPage((current) => current + 1)}>Load more barcodes</Button>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

@@ -92,6 +92,25 @@ export function isValidWashingtonAuditInfo(auditInfo: string, revisionId?: strin
     : revisionId === "WA_2019" && /^[A-Z]\d{12}$/.test(auditInfo);
 }
 
+function getColoradoAuditDate(issueDate?: string): string {
+  if (!isValidIssueDate(issueDate)) return "";
+  const { month, day, year } = parseDateParts(issueDate);
+  const nextDate = new Date(0);
+  nextDate.setUTCFullYear(Number(year), Number(month) - 1, Number(day) + 1);
+  return `${padZero(nextDate.getUTCMonth() + 1)}${padZero(nextDate.getUTCDate())}${String(nextDate.getUTCFullYear()).slice(-2)}`;
+}
+
+export function generateColoradoAuditInfo(issueDate?: string): string {
+  const auditDate = getColoradoAuditDate(issueDate);
+  return auditDate ? `CODL_0_${auditDate}_${randomDigits(5)}` : "";
+}
+
+export function isValidColoradoAuditInfo(auditInfo: string, issueDate?: string): boolean {
+  const auditDate = getColoradoAuditDate(issueDate);
+  const match = /^CODL_0_(\d{6})_\d{5}$/.exec(auditInfo);
+  return Boolean(auditDate && match?.[1] === auditDate);
+}
+
 // ===================== DOCUMENT DISCRIMINATOR (DD / DCF) =====================
 // Based on real barcode calibration sheets from state DMVs and AAMVA CDS specs
 
@@ -155,9 +174,9 @@ export function generateDD(
           : shortYear
       }`;
 
-    // Colorado: nnnnnnnnnn (10 digits)
+    // Colorado: seven random digits
     case "CO":
-      return randomDigits(10);
+      return randomDigits(7);
 
     // Connecticut: YYMMDD + six digits + fixed 01MV + two alphanumeric characters
     case "CT":

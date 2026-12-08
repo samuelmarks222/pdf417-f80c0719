@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { generateDD, generateICN, generateWashingtonAuditInfo } from "@/lib/documentGenerators";
+import {
+  generateColoradoAuditInfo,
+  generateDD,
+  generateICN,
+  generateWashingtonAuditInfo,
+  isValidColoradoAuditInfo,
+} from "@/lib/documentGenerators";
 import { DEFAULT_AAMVA_DATA, generateRandomData } from "@/lib/aamvaData";
 import { calculateIssueDate, formatMichiganDLNumber, generateDLNumber } from "@/lib/calculators";
 import { STATE_CONFIGS } from "@/lib/stateConfigs";
@@ -26,6 +32,44 @@ describe("Alabama ICN and DL class", () => {
 
   it("sets the generated DL class to NONE", () => {
     expect(generateRandomData("AL").dlClass).toBe("NONE");
+  });
+});
+
+describe("Colorado identifiers", () => {
+  it("generates a seven-digit DD", () => {
+    expect(generateDD("CO")).toMatch(/^\d{7}$/);
+  });
+
+  it("formats audit info with the issue date plus one day and five random digits", () => {
+    const auditInfo = generateColoradoAuditInfo("08262020");
+
+    expect(auditInfo).toMatch(/^CODL_0_082720_\d{5}$/);
+    expect(isValidColoradoAuditInfo(auditInfo, "08262020")).toBe(true);
+    expect(isValidColoradoAuditInfo(auditInfo, "08272020")).toBe(false);
+    expect(generateColoradoAuditInfo("02282020")).toMatch(/^CODL_0_022920_\d{5}$/);
+  });
+
+  it("generates Colorado data without an ICN and with matching DD and audit info", () => {
+    const data = generateRandomData("CO", "CO_2022");
+
+    expect(data.documentDiscriminator).toMatch(/^\d{7}$/);
+    expect(data.inventoryControlNumber).toBe("");
+    expect(isValidColoradoAuditInfo(data.auditInfo ?? "", data.issueDate)).toBe(true);
+  });
+
+  it("shows audit info and race while omitting the ICN for both revisions", () => {
+    const colorado = STATE_CONFIGS.find((state) => state.code === "CO");
+
+    expect(colorado?.revisions.map(({ fields }) => [
+      fields.hasAuditInfo,
+      fields.hasICN,
+      fields.hasRace,
+      fields.ddInDetailsRow,
+      fields.raceInDetailsRow,
+    ])).toEqual([
+      [true, false, true, true, true],
+      [true, false, true, true, true],
+    ]);
   });
 });
 

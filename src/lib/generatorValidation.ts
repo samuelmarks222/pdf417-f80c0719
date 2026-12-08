@@ -1,6 +1,6 @@
 import { AAMVAData } from "./aamvaData";
 import { isWashingtonAuditRevision, StateFieldConfig } from "./stateConfigs";
-import { generateICN, isValidWashingtonAuditInfo } from "./documentGenerators";
+import { generateICN, isValidColoradoAuditInfo, isValidWashingtonAuditInfo } from "./documentGenerators";
 
 type DateFormat = StateFieldConfig["dateFormat"];
 
@@ -63,6 +63,9 @@ export function getCalculatorPrerequisiteError(
 
   if (field === "auditInfo" && data.stateCode === "WA" && isWashingtonAuditRevision(data.revisionId) &&
       !isValidGeneratorDate(data.issueDate, dateFormat)) {
+    return "Audit info calculation error. Incorrect issue date!";
+  }
+  if (field === "auditInfo" && data.stateCode === "CO" && !isValidGeneratorDate(data.issueDate, dateFormat)) {
     return "Audit info calculation error. Incorrect issue date!";
   }
 
@@ -148,6 +151,10 @@ export function getMissingBarcodeFields(data: AAMVAData, dateFormat: DateFormat 
         !/^[A-Z0-9]{4}01$/.test(data.inventoryControlNumber.slice(data.licenseNumber.length + 2))) {
       missing.push("Valid ICN");
     }
+  }
+  if (data.stateCode === "CO") {
+    if (!/^\d{7}$/.test(data.documentDiscriminator)) missing.push("Valid 7-digit DD");
+    if (!isValidColoradoAuditInfo(data.auditInfo, data.issueDate)) missing.push("Valid Colorado audit info");
   }
   if (data.stateCode === "WA" && isWashingtonAuditRevision(data.revisionId)) {
     if (!isValidGeneratorDate(data.issueDate, dateFormat)) missing.push(`Valid issue date (${dateFormat})`);

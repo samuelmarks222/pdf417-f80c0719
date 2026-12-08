@@ -18,7 +18,7 @@ import {
   inchesToCm,
   lbsToKg,
 } from "@/lib/aamvaData";
-import { generateDD, generateICN, generateWashingtonAuditInfo } from "@/lib/documentGenerators";
+import { generateColoradoAuditInfo, generateDD, generateICN, generateWashingtonAuditInfo } from "@/lib/documentGenerators";
 import { STATE_CONFIGS, StateConfig, StateRevision, getStateConfig, isWashingtonAuditRevision } from "@/lib/stateConfigs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { getCalculatorPrerequisiteError, getMissingBarcodeFields } from "@/lib/generatorValidation";
@@ -49,6 +49,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   const calculationWarningRef = useRef<HTMLDivElement>(null);
   const requiredFieldsNoticeRef = useRef<HTMLDivElement>(null);
   const hasWashingtonAuditFormat = data.stateCode === "WA" && isWashingtonAuditRevision(data.revisionId);
+  const hasColoradoAuditFormat = data.stateCode === "CO";
 
   useEffect(() => {
     const config = getStateConfig(data.stateCode);
@@ -64,6 +65,10 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
 
   const updateField = (field: keyof AAMVAData, value: string) => {
     setCalculationWarning("");
+    if (hasColoradoAuditFormat && field === "issueDate") {
+      onChange({ ...data, issueDate: value, auditInfo: generateColoradoAuditInfo(value) });
+      return;
+    }
     if (hasWashingtonAuditFormat && ["issueDate", "licenseNumber", "auditInfo"].includes(field)) {
       const nextData = { ...data, [field]: value, documentDiscriminator: "" };
       if (field === "issueDate") nextData.auditInfo = "";
@@ -111,6 +116,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         ...stateDefaults,
         stateCode,
         revisionId: rev.id,
+        ...(stateCode === "CO" ? { race: "" } : {}),
         revisionDate: rev.fields.hasRevisionDate && rev.fields.revisionDates ? "" : revDateClean,
       });
     }
@@ -196,6 +202,15 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
   const handleCalcLastName = () => updateField("lastName", generateLastName());
   const handleCalcFirstMiddleName = () => updateField("firstMiddleName", generateFirstMiddleName(data.gender));
   const handleCalcAuditInfo = () => {
+    if (hasColoradoAuditFormat) {
+      const prerequisiteError = getCalculatorPrerequisiteError("auditInfo", data, revision?.fields.dateFormat);
+      if (prerequisiteError) {
+        setCalculationWarning(prerequisiteError);
+        return;
+      }
+      updateField("auditInfo", generateColoradoAuditInfo(data.issueDate));
+      return;
+    }
     if (hasWashingtonAuditFormat) {
       const prerequisiteError = getCalculatorPrerequisiteError("auditInfo", data, revision?.fields.dateFormat);
       if (prerequisiteError) {
@@ -220,6 +235,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       issueDate,
       expirationDate: calculateExpiryDate(issueDate, data.stateCode, data.dateOfBirth),
       ...(hasWashingtonAuditFormat ? { auditInfo: "", documentDiscriminator: "" } : {}),
+      ...(hasColoradoAuditFormat ? { auditInfo: generateColoradoAuditInfo(issueDate) } : {}),
       ...(data.stateCode === "MO" ? { documentDiscriminator: "", inventoryControlNumber: "" } : {}),
       ...(data.stateCode === "NJ" ? { documentDiscriminator: "" } : {}),
     });
@@ -249,9 +265,11 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     onCreate?.();
   };
   const isCanadian = stateConfig?.country === "Canada";
-  const auditInfoDescription = data.revisionId === "WA_2025"
-    ? "P + date of issue (MMDDYY) + 6 random digits"
-    : "Random letter + date of issue (MMDDYY) + 6 random digits";
+  const auditInfoDescription = hasColoradoAuditFormat
+    ? "CODL_0_ + issue date plus 1 day (MMDDYY) + 5 random digits"
+    : data.revisionId === "WA_2025"
+      ? "P + date of issue (MMDDYY) + 6 random digits"
+      : "Random letter + date of issue (MMDDYY) + 6 random digits";
   const icnDescription = data.stateCode === "NJ"
     ? "First letter of last name + 13 letters/digits + 8M01"
     : data.stateCode === "MO"
@@ -617,7 +635,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {/* Row 3: Birth date | Issue date | Expiry date | DD | ICN */}
-        <div className={`grid grid-cols-2 gap-2 ${data.stateCode === "MI" ? "sm:grid-cols-6" : fields?.ddInDetailsRow || data.stateCode === "HI" ? "sm:grid-cols-3" : "sm:grid-cols-5"}`}>
+        <div className={`grid grid-cols-2 gap-2 ${data.stateCode === "CO" ? "sm:grid-cols-4" : data.stateCode === "MI" ? "sm:grid-cols-6" : fields?.ddInDetailsRow || data.stateCode === "HI" ? "sm:grid-cols-3" : "sm:grid-cols-5"}`}>
           <div>
             <Label className="text-xs flex items-center">
               Birth date <InfoIcon text={`${fields?.dateFormat === "YYYYMMDD" ? "YYYYMMDD" : "MMDDYYYY"} format`} /> <CalcIcon onClick={handleCalcBirthDate} />
@@ -669,17 +687,24 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
             <div>
               <Label className="text-xs flex items-center">
                 Audit info
-                <InfoIcon text={hasWashingtonAuditFormat ? auditInfoDescription : "Louisiana audit information"} />
+                <InfoIcon text={hasWashingtonAuditFormat || hasColoradoAuditFormat ? auditInfoDescription : "Louisiana audit information"} />
                 <CalcIcon
                   onClick={handleCalcAuditInfo}
-                  tooltip={hasWashingtonAuditFormat ? calculatorTooltip(auditInfoDescription, "data") : undefined}
+                  tooltip={hasWashingtonAuditFormat || hasColoradoAuditFormat ? calculatorTooltip(auditInfoDescription, "data") : undefined}
                 />
               </Label>
               <Input
                 value={data.auditInfo}
-                onChange={(e) => updateField("auditInfo", hasWashingtonAuditFormat ? e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 13) : e.target.value.replace(/\D/g, "").slice(0, 4))}
-                placeholder={hasWashingtonAuditFormat ? `${data.revisionId === "WA_2025" ? "P" : "R"}MMDDYY######` : "4174"}
-                maxLength={hasWashingtonAuditFormat ? 13 : 4}
+                onChange={(e) => updateField(
+                  "auditInfo",
+                  hasColoradoAuditFormat
+                    ? e.target.value.toUpperCase().replace(/[^A-Z0-9_]/g, "").slice(0, 19)
+                    : hasWashingtonAuditFormat
+                      ? e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 13)
+                      : e.target.value.replace(/\D/g, "").slice(0, 4),
+                )}
+                placeholder={hasColoradoAuditFormat ? "CODL_0_MMDDYY_#####" : hasWashingtonAuditFormat ? `${data.revisionId === "WA_2025" ? "P" : "R"}MMDDYY######` : "4174"}
+                maxLength={hasColoradoAuditFormat ? 19 : hasWashingtonAuditFormat ? 13 : 4}
                 className="h-9 text-[11px] mt-1"
               />
             </div>
@@ -743,6 +768,21 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
                 maxLength={data.stateCode === "MI" ? 13 : undefined}
                 className="h-9 text-[9px] mt-1"
               />
+            </div>
+          )}
+          {fields?.hasRace && fields?.raceInDetailsRow && (
+            <div>
+              <Label className="text-xs">Race (ANSI D-20)</Label>
+              <Select value={data.race} onValueChange={(v) => updateField("race", v)}>
+                <SelectTrigger className="h-9 text-xs mt-1">
+                  <SelectValue placeholder="== Select ==" />
+                </SelectTrigger>
+                <SelectContent>
+                  {RACE_OPTIONS.map((r) => (
+                    <SelectItem key={r.code} value={r.code}>{r.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           )}
           {fields?.hasRestrictions && (
@@ -885,9 +925,9 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
         </div>
 
         {/* Row 6: Race, Name Suffix, Revision Date, Safe Driver (conditional) */}
-        {(fields?.hasRace || fields?.hasNameSuffix || fields?.hasSafeDriver || fields?.hasRevisionDate) && (
+        {((fields?.hasRace && !fields?.raceInDetailsRow) || fields?.hasNameSuffix || fields?.hasSafeDriver || fields?.hasRevisionDate) && (
           <div className="state-form-standard-grid">
-            {fields?.hasRace && (
+            {fields?.hasRace && !fields?.raceInDetailsRow && (
               <div>
                 <Label className="text-xs">Race (ANSI D-20)</Label>
                 <Select value={data.race} onValueChange={(v) => updateField("race", v)}>

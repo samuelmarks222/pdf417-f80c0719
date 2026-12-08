@@ -41,6 +41,7 @@ export interface StateFieldConfig {
   ddInDetailsRow?: boolean;
   weightInAppearanceRow?: boolean;
   eyeInDetailsRow?: boolean;
+  raceInDetailsRow?: boolean;
   revisionDates?: string[];
 }
 
@@ -202,7 +203,7 @@ export const STATE_CONFIGS: StateConfig[] = [
         aamvaVersion: "08",
         jurisdictionVersion: "00",
         realIdCompliant: true,
-        fields: { ...defaultFields, hasHairColor: true },
+        fields: { ...defaultFields, hasICN: false, hasAuditInfo: true, hasRace: true, hasHairColor: true, ddInDetailsRow: true, raceInDetailsRow: true },
       },
       {
         id: "CO_2022",
@@ -212,7 +213,7 @@ export const STATE_CONFIGS: StateConfig[] = [
         aamvaVersion: "10",
         jurisdictionVersion: "01",
         realIdCompliant: true,
-        fields: { ...defaultFields, hasHairColor: true },
+        fields: { ...defaultFields, hasICN: false, hasAuditInfo: true, hasRace: true, hasHairColor: true, ddInDetailsRow: true, raceInDetailsRow: true },
       },
     ],
   },

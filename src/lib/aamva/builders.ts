@@ -143,6 +143,9 @@ export function buildDlSubfile({ data, fullStateName }: BuildDlSubfileArgs): str
   if (hairColor) {
     elements.push(`DAZ${sanitizeUpper(hairColor, 3)}`);
   }
+  if (fields?.hasRace && data.race) {
+    elements.push(`DAY${sanitizeUpper(data.race, 2)}`);
+  }
 
   // Address
   elements.push(`DAG${sanitizeUpper(data.streetAddress || FALLBACKS.STREET, 80)}`);
@@ -163,7 +166,9 @@ export function buildDlSubfile({ data, fullStateName }: BuildDlSubfileArgs): str
   elements.push(`DDA${allowedCompliance.includes(compliance) ? compliance : AAMVA_REAL_ID_COMPLIANCE}`);
   elements.push(`DDB${revisionDate}`);
   elements.push(`DCI${sanitizeUpper(fullStateName, 40)}`);
-  elements.push(`DCK${inventoryControlNumber}`);
+  if (stateCode !== "CO") {
+    elements.push(`DCK${inventoryControlNumber}`);
+  }
 
   if (dlClass) {
     elements.push(`DCA${dlClass}`);

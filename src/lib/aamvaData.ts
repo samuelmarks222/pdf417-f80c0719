@@ -1,5 +1,5 @@
 // AAMVA Driver License/ID Data Structure
-import { generateDD, generateICN, generateWashingtonAuditInfo } from "./documentGenerators";
+import { generateColoradoAuditInfo, generateDD, generateICN, generateWashingtonAuditInfo } from "./documentGenerators";
 import { getStateConfig, isWashingtonAuditRevision } from "./stateConfigs";
 import { calculateExpiryDate, calculateIssueDate, formatMichiganDLNumber, generateDLNumber } from "./calculators";
 
@@ -309,10 +309,12 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
   const option1 = "";
   const auditInfo = stateCode === "LA"
     ? "4174"
+    : stateCode === "CO"
+      ? generateColoradoAuditInfo(issueDate)
     : stateCode === "WA" && isWashingtonAuditRevision(revisionId)
       ? generateWashingtonAuditInfo(issueDate, revisionId)
       : "";
-  const inventoryControlNumber = generateICN(
+  const inventoryControlNumber = stateCode === "CO" ? "" : generateICN(
     stateCode,
     licenseNumber,
     issueDate,
@@ -345,6 +347,7 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
     expirationDate,
     documentDiscriminator,
     inventoryControlNumber,
+    ...(stateCode === "CO" ? { race: "" } : {}),
     option1,
     option2: "",
     option3: "",

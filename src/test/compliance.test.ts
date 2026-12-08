@@ -114,3 +114,18 @@ describe("North Carolina hair-color field", () => {
     expect(encoded).toContain("DAZBLK");
   });
 });
+
+describe("Colorado race and ICN fields", () => {
+  it("encodes a selected race and omits DCK when the Colorado format has no ICN", () => {
+    const encoded = encodeAAMVA({
+      ...base,
+      stateCode: "CO",
+      revisionId: "CO_2022",
+      race: "W",
+      inventoryControlNumber: "",
+    }, "636020", "10", "01");
+
+    expect(encoded).toContain("DAYW");
+    expect(encoded).not.toContain("DCK");
+  });
+});

@@ -85,6 +85,10 @@ describe("Florida ICN", () => {
   it("uses the fixed 0100 prefix followed by 12 random digits", () => {
     expect(generateICN("FL", "H655435851100", "04112020")).toMatch(/^0100\d{12}$/);
   });
+
+  it("uses a letter, two digits, the issue date in YYMMDD format, and four digits for the DD", () => {
+    expect(generateDD("FL", "08262020")).toMatch(/^[A-Z]\d{2}200826\d{4}$/);
+  });
 });
 
 describe("Alaska DD and ICN", () => {

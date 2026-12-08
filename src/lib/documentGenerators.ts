@@ -190,9 +190,9 @@ export function generateDD(
     case "DC":
       return randomDigits(10);
 
-    // Florida: Letter + 12 digits (per FL HSMV calibration sheet: Q931611290000)
+    // Florida: random letter + two digits + issue date (YYMMDD) + four digits
     case "FL":
-      return `${randomLetter()}${randomDigits(12)}`;
+      return `${randomLetter()}${randomDigits(2)}${shortYear}${month}${day}${randomDigits(4)}`;
 
     // Georgia 2019: 11 digits + fixed 00 + five digits
     case "GA":

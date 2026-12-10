@@ -314,8 +314,3 @@ header nav a[aria-current="page"] {
 header nav a:hover {
   box-shadow: var(--elevation-2), 0 0 10px hsl(var(--ring) / 0.12);
 }
-
-.barcode-preview-frame,
-.barcode-preview-frame:hover {
-  box-shadow: none;
-}

@@ -319,3 +319,12 @@ header nav a:hover {
 .state-form-fields[class~="rounded-md"][class~="border"][class~="bg-slate-50"]:hover {
   box-shadow: none;
 }
+
+#barcode-preview textarea,
+#barcode-preview textarea:hover,
+#barcode-preview textarea:focus,
+#barcode-preview button,
+#barcode-preview button:hover,
+#barcode-preview button:active {
+  box-shadow: none;
+}

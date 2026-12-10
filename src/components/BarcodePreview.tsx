@@ -159,7 +159,7 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
   }, [code128Text]);
 
   return (
-    <div>
+    <div id="barcode-preview">
       <section className="flex min-w-0 flex-col overflow-hidden">
         <div className="flex flex-col items-start gap-3 border-b border-border/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex min-w-0 items-center gap-3">

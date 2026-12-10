@@ -198,7 +198,7 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
         </div>
       </section>
 
-      <details className="surface-panel group overflow-hidden">
+      <details open className="surface-panel group mx-auto w-full max-w-4xl overflow-hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700">

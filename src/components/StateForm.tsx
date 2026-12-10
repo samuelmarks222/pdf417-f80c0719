@@ -916,11 +916,15 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
           )}
           {fields?.hasIssuingOffice && (
             <div>
-              <Label className="text-xs flex items-center">Issuing Office <InfoIcon text="Louisiana issuing office; starts with 0" /> <CalcIcon onClick={handleCalcIssuingOffice} /></Label>
-              <Input value={data.issuingOffice} onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, "");
-                updateField("issuingOffice", `0${digits.replace(/^0/, "")}`.slice(0, 3));
-              }} placeholder="033" maxLength={3} className="h-9 text-sm mt-1" />
+              <Label className="text-xs flex items-center">Issuing Office <InfoIcon text="Enter the 3-digit Louisiana issuing office number, or use the calculator to generate one" /> <CalcIcon onClick={handleCalcIssuingOffice} /></Label>
+              <Input
+                value={data.issuingOffice}
+                onChange={(e) => updateField("issuingOffice", e.target.value.replace(/\D/g, "").slice(0, 3))}
+                placeholder="033"
+                maxLength={3}
+                inputMode="numeric"
+                className="h-9 text-sm mt-1"
+              />
             </div>
           )}
           {fields?.hasParish && (

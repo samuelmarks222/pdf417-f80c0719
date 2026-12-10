@@ -159,8 +159,8 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
   }, [code128Text]);
 
   return (
-    <div className="space-y-3">
-      <section className="surface-panel flex min-w-0 flex-col overflow-hidden">
+    <div>
+      <section className="flex min-w-0 flex-col overflow-hidden">
         <div className="flex flex-col items-start gap-3 border-b border-border/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
@@ -198,7 +198,7 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
         </div>
       </section>
 
-      <details open className="surface-panel group mx-auto w-full max-w-4xl overflow-hidden">
+      <details open className="group mx-auto w-full max-w-4xl overflow-hidden border-t border-border/70">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-100 text-violet-700">

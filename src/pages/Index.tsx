@@ -203,7 +203,7 @@ const Index = () => {
             <StateForm data={formData} onChange={handleFormChange} onCreate={handleCreate} />
           </div>
 
-          <div className="mx-auto mt-6 w-full max-w-6xl">
+          <div className="surface-panel mx-auto mt-6 w-full max-w-6xl overflow-hidden">
             {/* Barcode Preview - below form like pdf417.pro */}
             <BarcodePreview
               data={encodedData}
@@ -215,7 +215,7 @@ const Index = () => {
               createRequest={createRequest}
             />
             {/* Raw Data Toggle */}
-            <div className="mt-5 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
+            <div className="border-t border-border/70 p-4 sm:p-5">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-semibold">Raw barcode data</p>
@@ -239,7 +239,7 @@ const Index = () => {
             </div>
 
             {/* Need help section - matches pdf417.pro */}
-            <div className="mt-8 rounded-2xl border border-border/80 bg-card px-5 py-6 text-center shadow-sm sm:px-8">
+            <div className="border-t border-border/70 px-5 py-6 text-center sm:px-8">
               <h3 className="text-lg font-bold">Need a hand?</h3>
               <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
                 Fill in the fields and click the "Create" button and your barcode will appear.
@@ -248,7 +248,7 @@ const Index = () => {
             </div>
 
             {/* Legal Disclaimer */}
-            <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-center">
+            <div className="border-t border-border/70 p-4 text-center">
               <p className="text-xs leading-5 text-amber-900">
                 <strong>⚠️ Disclaimer:</strong> This tool is for <strong>educational and testing purposes only</strong>.
                 Do not use generated barcodes for fraudulent identification or any illegal activity.

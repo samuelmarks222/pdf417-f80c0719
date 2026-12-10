@@ -203,7 +203,7 @@ const Index = () => {
             <StateForm data={formData} onChange={handleFormChange} onCreate={handleCreate} />
           </div>
 
-          <div className="surface-panel mx-auto mt-6 w-full max-w-6xl overflow-hidden">
+          <div className="mx-auto mt-6 w-full max-w-6xl overflow-hidden">
             {/* Barcode Preview - below form like pdf417.pro */}
             <BarcodePreview
               data={encodedData}

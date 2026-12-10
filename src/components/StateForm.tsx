@@ -490,7 +490,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       </div>
 
       {/* Form fields - matching pdf417.pro exact layout */}
-      <div className="space-y-3 rounded-md border border-slate-300 bg-slate-50 p-3 sm:p-4 lg:space-y-2 lg:p-4 [&_input]:text-[16px] [&_label]:text-[16px] [&_[role=combobox]]:text-[16px]">
+      <div className="state-form-fields space-y-3 rounded-md border border-slate-300 bg-slate-50 p-3 sm:p-4 lg:space-y-2 lg:p-4 [&_input]:text-[16px] [&_label]:text-[16px] [&_[role=combobox]]:text-[16px]">
         <div ref={requiredFieldsNoticeRef} className="rounded-lg border border-amber-400 bg-amber-50 px-3 py-1.5 text-sm leading-5 text-amber-950" role="status">
           <p>
             {missingBarcodeFields.length > 0

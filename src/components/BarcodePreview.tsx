@@ -177,7 +177,7 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
         </div>
 
         <div className="flex flex-col p-3 sm:p-4">
-          <div className="relative flex min-h-[88px] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/45 p-3 sm:min-h-[100px]">
+          <div className="barcode-preview-frame relative flex min-h-[88px] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/45 p-3 sm:min-h-[100px]">
             <canvas
               ref={canvasRef}
               className={generated ? "block h-auto w-full max-w-[675px]" : "hidden"}
@@ -216,7 +216,7 @@ export function BarcodePreview({ data, code128Text = "", onCode128TextChange, on
         </summary>
         <div className="border-t border-border/70 p-3 sm:p-4">
 
-          <div className="relative flex min-h-[88px] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/45 p-3 sm:min-h-[100px]">
+          <div className="barcode-preview-frame relative flex min-h-[88px] w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/45 p-3 sm:min-h-[100px]">
             <canvas
               ref={canvasRef2}
               className={generated2 ? "block h-auto max-h-32 w-full max-w-[500px] rounded-lg bg-white object-contain" : "hidden"}

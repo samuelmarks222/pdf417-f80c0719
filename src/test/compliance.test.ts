@@ -75,7 +75,7 @@ describe("DDA compliance type", () => {
 });
 
 describe("Donor and veteran indicators", () => {
-  it.each(["WA_2019", "WA_2025"])("omits donor and veteran indicators from Washington %s barcodes", (revisionId) => {
+  it.each(["WA_2019", "WA_2025"])("preserves organ donor and omits veteran indicator for Washington %s", (revisionId) => {
     const encoded = encodeAAMVA(
       { ...base, stateCode: "WA", revisionId, donor: "N" },
       "636045",
@@ -83,7 +83,7 @@ describe("Donor and veteran indicators", () => {
       revisionId === "WA_2025" ? "01" : "00",
     );
 
-    expect(encoded).not.toContain("DDK");
+    expect(encoded).toContain("DDK0");
     expect(encoded).not.toContain("DDL");
   });
 

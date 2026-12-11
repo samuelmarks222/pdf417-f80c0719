@@ -74,6 +74,27 @@ describe("DDA compliance type", () => {
   });
 });
 
+describe("Donor and veteran indicators", () => {
+  it("encodes Washington donor status as DDK without setting the veteran indicator", () => {
+    const encoded = encodeAAMVA({
+      ...base,
+      stateCode: "WA",
+      revisionId: "WA_2025",
+      donor: "N",
+    }, "636045", "09", "01");
+
+    expect(encoded).toContain("DDK0");
+    expect(encoded).not.toContain("DDL");
+  });
+
+  it("encodes a selected donor status in DDK and does not emit DDL", () => {
+    const encoded = encodeAAMVA({ ...base, donor: "Y" }, IIN, "09", "01");
+
+    expect(encoded).toContain("DDK1");
+    expect(encoded).not.toContain("DDL");
+  });
+});
+
 describe("New Jersey jurisdiction-specific fields", () => {
   it("encodes Option 2 and Option 3 as ZVA and ZVB after standard fields", () => {
     const encoded = encodeAAMVA({
@@ -83,7 +104,7 @@ describe("New Jersey jurisdiction-specific fields", () => {
       option3: "24.00",
     }, "636036", "04", "02");
 
-    expect(encoded.indexOf("ZVAREN")).toBeGreaterThan(encoded.indexOf("DDL0"));
+    expect(encoded.indexOf("ZVAREN")).toBeGreaterThan(encoded.indexOf("DDK0"));
     expect(encoded.indexOf("ZVB24.00")).toBeGreaterThan(encoded.indexOf("ZVAREN"));
   });
 

@@ -116,6 +116,55 @@ describe("Florida ICN", () => {
   });
 });
 
+describe("Kentucky identifiers", () => {
+  it("uses the last-name initial followed by eight digits for the DL number", () => {
+    expect(generateDLNumber("KY", "Doe")).toMatch(/^D\d{8}$/);
+    expect(generateDLNumber("KY", "")).toBe("");
+  });
+
+  it("uses the fixed ICN prefix followed by eleven digits", () => {
+    expect(generateICN("KY")).toMatch(/^04601\d{11}$/);
+  });
+
+  it("uses the issue date, eight random digits, a space, and the fixed DD suffix", () => {
+    expect(generateDD("KY", "01222022")).toMatch(/^20220122\d{8} 01111$/);
+    expect(generateDD("KY")).toBe("");
+    expect(generateDD("KY", "02302022")).toBe("");
+  });
+
+  it("generates related Kentucky identifiers from the same surname and issue date", () => {
+    const data = generateRandomData("KY", "KY_2018");
+    const issueDate = data.issueDate ?? "";
+    const issueDateYYYYMMDD = `${issueDate.slice(4, 8)}${issueDate.slice(0, 4)}`;
+
+    expect(data.licenseNumber).toMatch(new RegExp(`^${data.lastName?.[0]}\\d{8}$`));
+    expect(data.inventoryControlNumber).toMatch(/^04601\d{11}$/);
+    expect(data.documentDiscriminator).toMatch(new RegExp(`^${issueDateYYYYMMDD}\\d{8} 01111$`));
+  });
+
+  it("requires the surname for DL calculation and validates the displayed formats", () => {
+    const kentucky = {
+      ...DEFAULT_AAMVA_DATA,
+      stateCode: "KY",
+      lastName: "Doe",
+      issueDate: "01222022",
+      licenseNumber: "D12345678",
+      inventoryControlNumber: "0460112345678901",
+      documentDiscriminator: "2022012288217092 01111",
+    };
+
+    expect(getCalculatorPrerequisiteError("dlNumber", { ...kentucky, lastName: "" }))
+      .toBe("DL number calculation error. Incorrect Last name!");
+    expect(getCalculatorPrerequisiteError("dd", { ...kentucky, issueDate: "" }))
+      .toBe("DD calculation error. Incorrect issue date!");
+    expect(getMissingBarcodeFields(kentucky)).not.toContain("Valid DL number matching last name");
+    expect(getMissingBarcodeFields(kentucky)).not.toContain("Valid ICN");
+    expect(getMissingBarcodeFields(kentucky)).not.toContain("Valid DD matching issue date");
+    expect(getMissingBarcodeFields({ ...kentucky, documentDiscriminator: "2022012388217092 01111" }))
+      .toContain("Valid DD matching issue date");
+  });
+});
+
 describe("Alaska DD and ICN", () => {
   it("embeds the issue date in YYMMDD format in the DD", () => {
     expect(generateDD("AK", "08262020")).toMatch(/^\d{7} \d{3}200826[A-Z]{3}-[01]$/);

@@ -123,7 +123,7 @@ export function generateDD(
   revisionId?: string,
   auditInfo?: string,
 ): string {
-  if (["AK", "CA", "CT", "DE", "HI", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
+  if (["AK", "CA", "CT", "DE", "HI", "KY", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
   if (stateCode === "YT" && !licenseNumber?.trim()) return "";
   if (stateCode === "WA" && isWashingtonAuditRevision(revisionId)) {
     if (!isValidIssueDate(issueDate) || !/^WDL[A-Z0-9]{8}B$/.test(licenseNumber || "") ||
@@ -225,9 +225,9 @@ export function generateDD(
     case "KS":
       return randomDigits(10);
 
-    // Kentucky: 2 letters + 8 digits
+    // Kentucky: issue date (YYYYMMDD) + eight random digits + fixed suffix
     case "KY":
-      return `${randomLetters(2)}${randomDigits(8)}`;
+      return `${year}${month}${day}${randomDigits(8)} 01111`;
 
     // Louisiana: 8 digits starting with 0
     case "LA":
@@ -496,9 +496,9 @@ export function generateICN(
     case "KS":
       return randomDigits(18);
 
-    // Kentucky: 18 alphanumeric
+    // Kentucky: fixed 04601 prefix + 11 random digits
     case "KY":
-      return `${randomLetters(2)}${randomDigits(16)}`;
+      return `04601${randomDigits(11)}`;
 
     // Maine: 18 digits
     case "ME":

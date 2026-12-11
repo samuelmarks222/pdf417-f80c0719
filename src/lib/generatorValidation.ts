@@ -36,9 +36,12 @@ export function getCalculatorPrerequisiteError(
   if (field === "dlNumber" && data.stateCode === "NJ" && !data.lastName.trim()) {
     return "DL number calculation error. Incorrect Last name!";
   }
+  if (field === "dlNumber" && data.stateCode === "KY" && !/^[A-Z]/i.test(data.lastName.trim())) {
+    return "DL number calculation error. Incorrect Last name!";
+  }
 
   if (field === "dd") {
-    if (["AK", "CA", "CT", "DE", "FL", "HI", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
+    if (["AK", "CA", "CT", "DE", "FL", "HI", "KY", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
       return "DD calculation error. Incorrect issue date!";
     }
     if (data.stateCode === "MO" && !isValidGeneratorDate(data.issueDate, dateFormat)) {
@@ -164,6 +167,23 @@ export function getMissingBarcodeFields(data: AAMVAData, dateFormat: DateFormat 
         ? `${data.issueDate.slice(2, 4)}${data.issueDate.slice(4, 8)}`
         : `${data.issueDate.slice(6, 8)}${data.issueDate.slice(0, 4)}`;
       if (!new RegExp(`^[A-Z]\\d{2}${issueDateYYMMDD}\\d{4}$`).test(data.documentDiscriminator)) {
+        missing.push("Valid DD matching issue date");
+      }
+    }
+  }
+  if (data.stateCode === "KY") {
+    if (!/^[A-Z]\d{8}$/i.test(data.licenseNumber) ||
+        data.licenseNumber[0].toUpperCase() !== data.lastName.trim()[0]?.toUpperCase()) {
+      missing.push("Valid DL number matching last name");
+    }
+    if (!/^04601\d{11}$/.test(data.inventoryControlNumber)) missing.push("Valid ICN");
+    if (!isValidGeneratorDate(data.issueDate, dateFormat)) {
+      missing.push(`Valid issue date (${dateFormat})`);
+    } else {
+      const issueDateYYYYMMDD = dateFormat === "YYYYMMDD"
+        ? data.issueDate
+        : `${data.issueDate.slice(4, 8)}${data.issueDate.slice(0, 4)}`;
+      if (!new RegExp(`^${issueDateYYYYMMDD}\\d{8} 01111$`).test(data.documentDiscriminator)) {
         missing.push("Valid DD matching issue date");
       }
     }

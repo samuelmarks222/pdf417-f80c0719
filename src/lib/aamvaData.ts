@@ -244,7 +244,7 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
   const cities = citiesByState[stateCode] || citiesByState.default;
   
   // State-specific license number formats
-  const generateLicenseNumber = (state: string, revision?: string): string => {
+  const generateLicenseNumber = (state: string, revision?: string, surname?: string): string => {
     switch (state) {
       case "CA":
         return `D${randomNum(1000000, 9999999)}`;
@@ -270,6 +270,8 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
         return `${randomNum(10000000, 99999999)}`;
       case "CT":
         return `${padZero(Number(birthMonth) + (birthYear % 2 === 0 ? 12 : 0), 2)}${String(randomNum(0, 9999999)).padStart(7, "0")}`;
+      case "KY":
+        return `${surname?.trim().charAt(0).toUpperCase() || "A"}${randomNum(0, 99999999).toString().padStart(8, "0")}`;
       case "DE":
         return `${randomNum(1000000, 9999999)}`;
       case "GA":
@@ -300,7 +302,7 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
     ? `${lastName.charAt(0)}${randomNum(0, 99999999999999).toString().padStart(14, "0")}`
     : stateCode === "MI"
       ? formatMichiganDLNumber(generateDLNumber(stateCode, lastName, revisionId, `${birthMonth}${birthDay}${birthYear}`, "MMDDYYYY", firstName, middleName))
-    : generateLicenseNumber(stateCode, revisionId);
+    : generateLicenseNumber(stateCode, revisionId, lastName);
   const issueDate = stateCode === "MI"
     ? calculateIssueDate(stateCode, revisionId)
     : usesCanadianDateOrder ? `${issueYear}${issueMonth}${issueDay}` : `${issueMonth}${issueDay}${issueYear}`;

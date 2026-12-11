@@ -110,8 +110,10 @@ export function generateDLNumber(
       return `${letter}${randomNum(10, 99)}-${randomNum(10, 99)}-${randomNum(1000, 9999)}`;
     }
     case "KY": {
-      const letter = String.fromCharCode(65 + randomNum(0, 25));
-      return `${letter}${randomNum(10, 99)}-${randomNum(100, 999)}-${randomNum(100, 999)}`;
+      const initial = lastName?.trim().charAt(0).toUpperCase();
+      return initial && /^[A-Z]$/.test(initial)
+        ? `${initial}${randomNum(0, 99999999).toString().padStart(8, "0")}`
+        : "";
     }
     case "LA": return `0${randomNum(10000000, 99999999)}`;
     case "ME": return `${randomNum(1000000, 9999999)}`;

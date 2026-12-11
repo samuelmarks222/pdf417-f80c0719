@@ -69,8 +69,12 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       onChange({ ...data, issueDate: value, auditInfo: generateColoradoAuditInfo(value) });
       return;
     }
-    if (data.stateCode === "FL" && field === "issueDate") {
+    if (["FL", "KY"].includes(data.stateCode) && field === "issueDate") {
       onChange({ ...data, issueDate: value, documentDiscriminator: "" });
+      return;
+    }
+    if (data.stateCode === "KY" && field === "lastName") {
+      onChange({ ...data, lastName: value, licenseNumber: "" });
       return;
     }
     if (hasWashingtonAuditFormat && ["issueDate", "licenseNumber", "auditInfo"].includes(field)) {
@@ -240,7 +244,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       expirationDate: calculateExpiryDate(issueDate, data.stateCode, data.dateOfBirth),
       ...(hasWashingtonAuditFormat ? { auditInfo: "", documentDiscriminator: "" } : {}),
       ...(hasColoradoAuditFormat ? { auditInfo: generateColoradoAuditInfo(issueDate) } : {}),
-      ...(data.stateCode === "FL" ? { documentDiscriminator: "" } : {}),
+      ...(["FL", "KY"].includes(data.stateCode) ? { documentDiscriminator: "" } : {}),
       ...(data.stateCode === "MO" ? { documentDiscriminator: "", inventoryControlNumber: "" } : {}),
       ...(data.stateCode === "NJ" ? { documentDiscriminator: "" } : {}),
     });
@@ -277,6 +281,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       : "Random letter + date of issue (MMDDYY) + 6 random digits";
   const icnDescription = data.stateCode === "NJ"
     ? "First letter of last name + 13 letters/digits + 8M01"
+    : data.stateCode === "KY"
+      ? "'04601' + 11 random digits"
     : data.stateCode === "MO"
       ? "Issue year (YY) + day of year plus 1 (3 digits) + DL number + '0101'"
     : data.stateCode === "NC"
@@ -308,6 +314,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
               : "Inventory Control Number";
   const dlNumberDescription = data.stateCode === "NJ"
     ? "First letter of last name + 14 digits"
+    : data.stateCode === "KY"
+      ? "First letter of last name + 8 random digits"
     : data.stateCode === "MO"
       ? "1 letter + 9 digits"
     : data.stateCode === "NC"
@@ -327,6 +335,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     : "State-specific format";
   const ddDescription = data.stateCode === "NJ"
     ? "Option 1 + issue year (YYYY) + day of year + 0000 + 4 digits"
+    : data.stateCode === "KY"
+      ? "Issue date (YYYYMMDD) + 8 random digits + ' 01111'"
     : data.stateCode === "MO"
       ? "Issue year (YY) + '14' + 4 digits + '00' + 2 digits"
     : data.stateCode === "NC"

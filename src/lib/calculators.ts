@@ -324,10 +324,29 @@ export function calculateExpiryDate(issueDate: string, stateCode: string, dateOf
   const issueMonth = parseInt(isCanadianDate ? issueDate.substring(4, 6) : issueDate.substring(0, 2));
   const issueDay = parseInt(isCanadianDate ? issueDate.substring(6, 8) : issueDate.substring(2, 4));
   const issueYear = parseInt(isCanadianDate ? issueDate.substring(0, 4) : issueDate.substring(4, 8));
+  const issue = new Date(issueYear, issueMonth - 1, issueDay);
+
+  if (stateCode === "KY") {
+    if (!dateOfBirth || dateOfBirth.length !== 8) return "";
+
+    const dobMonth = parseInt(dateOfBirth.substring(0, 2));
+    const dobDay = parseInt(dateOfBirth.substring(2, 4));
+    const dobYear = parseInt(dateOfBirth.substring(4, 8));
+    const isValidDate = (year: number, month: number, day: number) => {
+      const date = new Date(year, month - 1, day);
+      return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+    };
+    if (!isValidDate(issueYear, issueMonth, issueDay) || !isValidDate(dobYear, dobMonth, dobDay)) return "";
+
+    const expiryYear = issueYear + 4;
+    const expiryMonth = dobMonth % 12;
+    const expiry = new Date(expiryYear, expiryMonth, dobDay);
+    if (expiry.getMonth() !== expiryMonth) expiry.setDate(0);
+    return formatCalculatedDate(expiry, false);
+  }
 
   const suppliedRule = EXPIRATION_RULES[stateCode];
   const rule = suppliedRule || (isCanadianDate ? { anchor: "birthday" as const, years: 5 } : { anchor: "issue-date" as const, years: 5 });
-  const issue = new Date(issueYear, issueMonth - 1, issueDay);
   if (!dateOfBirth || dateOfBirth.length !== 8) {
     return formatCalculatedDate(addYears(issue, rule.years || 5), isCanadianDate);
   }

@@ -7,7 +7,7 @@ import {
   isValidColoradoAuditInfo,
 } from "@/lib/documentGenerators";
 import { DEFAULT_AAMVA_DATA, generateRandomData } from "@/lib/aamvaData";
-import { calculateIssueDate, formatMichiganDLNumber, generateDLNumber } from "@/lib/calculators";
+import { calculateExpiryDate, calculateIssueDate, formatMichiganDLNumber, generateDLNumber } from "@/lib/calculators";
 import { STATE_CONFIGS } from "@/lib/stateConfigs";
 import { getCalculatorPrerequisiteError, getMissingBarcodeFields } from "@/lib/generatorValidation";
 
@@ -117,6 +117,13 @@ describe("Florida ICN", () => {
 });
 
 describe("Kentucky identifiers", () => {
+  it("calculates expiry from the month after birth and four years after issue", () => {
+    expect(calculateExpiryDate("03162023", "KY", "04301992")).toBe("05302027");
+    expect(calculateExpiryDate("03162023", "KY", "12311992")).toBe("01312027");
+    expect(calculateExpiryDate("03162023", "KY", "01311992")).toBe("02282027");
+    expect(calculateExpiryDate("03162023", "KY", "02301992")).toBe("");
+  });
+
   it("uses the last-name initial followed by eight digits for the DL number", () => {
     expect(generateDLNumber("KY", "Doe")).toMatch(/^D\d{8}$/);
     expect(generateDLNumber("KY", "")).toBe("");
@@ -140,6 +147,7 @@ describe("Kentucky identifiers", () => {
     expect(data.licenseNumber).toMatch(new RegExp(`^${data.lastName?.[0]}\\d{8}$`));
     expect(data.inventoryControlNumber).toMatch(/^04601\d{11}$/);
     expect(data.documentDiscriminator).toMatch(new RegExp(`^${issueDateYYYYMMDD}\\d{8} 01111$`));
+    expect(data.expirationDate).toBe(calculateExpiryDate(issueDate, "KY", data.dateOfBirth));
   });
 
   it("requires the surname for DL calculation and validates the displayed formats", () => {

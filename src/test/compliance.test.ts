@@ -75,15 +75,15 @@ describe("DDA compliance type", () => {
 });
 
 describe("Donor and veteran indicators", () => {
-  it("encodes Washington donor status as DDK without setting the veteran indicator", () => {
-    const encoded = encodeAAMVA({
-      ...base,
-      stateCode: "WA",
-      revisionId: "WA_2025",
-      donor: "N",
-    }, "636045", "09", "01");
+  it.each(["WA_2019", "WA_2025"])("omits donor and veteran indicators from Washington %s barcodes", (revisionId) => {
+    const encoded = encodeAAMVA(
+      { ...base, stateCode: "WA", revisionId, donor: "N" },
+      "636045",
+      "09",
+      revisionId === "WA_2025" ? "01" : "00",
+    );
 
-    expect(encoded).toContain("DDK0");
+    expect(encoded).not.toContain("DDK");
     expect(encoded).not.toContain("DDL");
   });
 

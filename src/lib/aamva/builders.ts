@@ -176,7 +176,9 @@ export function buildDlSubfile({ data, fullStateName }: BuildDlSubfileArgs): str
 
   elements.push(`DCB${restrictions !== "" ? restrictions : "NONE"}`);
   elements.push(`DCD${endorsement !== "" ? endorsement : "NONE"}`);
-  elements.push(`DDK${donor}`);
+  if (stateCode !== "WA") {
+    elements.push(`DDK${donor}`);
+  }
 
   if (stateCode === "NJ") {
     elements.push(`ZVA${sanitizeAamvaCode(data.option2?.trim() || "REN", 40)}`);

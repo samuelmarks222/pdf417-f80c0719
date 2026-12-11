@@ -69,7 +69,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       onChange({ ...data, issueDate: value, auditInfo: generateColoradoAuditInfo(value) });
       return;
     }
-    if (["FL", "KY"].includes(data.stateCode) && field === "issueDate") {
+    if (["FL", "IL", "KY"].includes(data.stateCode) && field === "issueDate") {
       onChange({
         ...data,
         issueDate: value,
@@ -90,8 +90,17 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       onChange({ ...data, expirationDate: value });
       return;
     }
-    if (data.stateCode === "KY" && field === "lastName") {
-      onChange({ ...data, lastName: value, licenseNumber: "" });
+    if (["IL", "KY"].includes(data.stateCode) && field === "lastName") {
+      onChange({
+        ...data,
+        lastName: value,
+        licenseNumber: "",
+        ...(data.stateCode === "IL" ? { inventoryControlNumber: "" } : {}),
+      });
+      return;
+    }
+    if (data.stateCode === "IL" && field === "licenseNumber") {
+      onChange({ ...data, licenseNumber: value, inventoryControlNumber: "" });
       return;
     }
     if (hasWashingtonAuditFormat && ["issueDate", "licenseNumber", "auditInfo"].includes(field)) {
@@ -261,7 +270,7 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       expirationDate: calculateExpiryDate(issueDate, data.stateCode, data.dateOfBirth),
       ...(hasWashingtonAuditFormat ? { auditInfo: "", documentDiscriminator: "" } : {}),
       ...(hasColoradoAuditFormat ? { auditInfo: generateColoradoAuditInfo(issueDate) } : {}),
-      ...(["FL", "KY"].includes(data.stateCode) ? { documentDiscriminator: "" } : {}),
+      ...(["FL", "IL", "KY"].includes(data.stateCode) ? { documentDiscriminator: "" } : {}),
       ...(data.stateCode === "MO" ? { documentDiscriminator: "", inventoryControlNumber: "" } : {}),
       ...(data.stateCode === "NJ" ? { documentDiscriminator: "" } : {}),
     });
@@ -298,6 +307,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       : "Random letter + date of issue (MMDDYY) + 6 random digits";
   const icnDescription = data.stateCode === "NJ"
     ? "First letter of last name + 13 letters/digits + 8M01"
+    : data.stateCode === "IL"
+      ? "First 12 characters of DL number + 6 random letters/digits + 01"
     : data.stateCode === "KY"
       ? "'04601' + 11 random digits"
     : data.stateCode === "MO"
@@ -331,6 +342,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
               : "Inventory Control Number";
   const dlNumberDescription = data.stateCode === "NJ"
     ? "First letter of last name + 14 digits"
+    : data.stateCode === "IL"
+      ? "First letter of last name + 11 random digits"
     : data.stateCode === "KY"
       ? "First letter of last name + 8 random digits"
     : data.stateCode === "MO"
@@ -352,6 +365,8 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
     : "State-specific format";
   const ddDescription = data.stateCode === "NJ"
     ? "Option 1 + issue year (YYYY) + day of year + 0000 + 4 digits"
+    : data.stateCode === "IL"
+      ? "Issue date (YYYYMMDD) + 3 random digits + 2 random letters + 4 random digits"
     : data.stateCode === "KY"
       ? "Issue date (YYYYMMDD) + 8 random digits + ' 01111'"
     : data.stateCode === "MO"

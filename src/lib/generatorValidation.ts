@@ -39,9 +39,12 @@ export function getCalculatorPrerequisiteError(
   if (field === "dlNumber" && data.stateCode === "KY" && !/^[A-Z]/i.test(data.lastName.trim())) {
     return "DL number calculation error. Incorrect Last name!";
   }
+  if (field === "dlNumber" && data.stateCode === "IL" && !/^[A-Z]/i.test(data.lastName.trim())) {
+    return "DL number calculation error. Last Name is not specified!";
+  }
 
   if (field === "dd") {
-    if (["AK", "CA", "CT", "DE", "FL", "HI", "KY", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
+    if (["AK", "CA", "CT", "DE", "FL", "HI", "IL", "KY", "NJ"].includes(data.stateCode) && !isValidGeneratorDate(data.issueDate, dateFormat)) {
       return "DD calculation error. Incorrect issue date!";
     }
     if (data.stateCode === "MO" && !isValidGeneratorDate(data.issueDate, dateFormat)) {
@@ -97,6 +100,9 @@ export function getCalculatorPrerequisiteError(
       return "ICN calculation error. Incorrect Last name!";
     }
     if (data.stateCode === "CT" && !data.licenseNumber.trim()) {
+      return "ICN calculation error. Incorrect DL Number!";
+    }
+    if (data.stateCode === "IL" && !/^[A-Z0-9]{12}$/i.test(data.licenseNumber.replace(/[^A-Z0-9]/gi, ""))) {
       return "ICN calculation error. Incorrect DL Number!";
     }
   }
@@ -186,6 +192,26 @@ export function getMissingBarcodeFields(data: AAMVAData, dateFormat: DateFormat 
       if (!new RegExp(`^${issueDateYYYYMMDD}\\d{8} 01111$`).test(data.documentDiscriminator)) {
         missing.push("Valid DD matching issue date");
       }
+    }
+  }
+  if (data.stateCode === "IL") {
+    if (!/^[A-Z]\d{11}$/i.test(data.licenseNumber) ||
+        data.licenseNumber[0].toUpperCase() !== data.lastName.trim()[0]?.toUpperCase()) {
+      missing.push("Valid DL number matching last name");
+    }
+    if (!isValidGeneratorDate(data.issueDate, dateFormat)) {
+      missing.push(`Valid issue date (${dateFormat})`);
+    } else {
+      const issueDateYYYYMMDD = dateFormat === "YYYYMMDD"
+        ? data.issueDate
+        : `${data.issueDate.slice(4, 8)}${data.issueDate.slice(0, 4)}`;
+      if (!new RegExp(`^${issueDateYYYYMMDD}\\d{3}[A-Z]{2}\\d{4}$`).test(data.documentDiscriminator)) {
+        missing.push("Valid DD matching issue date");
+      }
+    }
+    const cleanLicenseNumber = data.licenseNumber.replace(/[^A-Z0-9]/gi, "");
+    if (!new RegExp(`^${cleanLicenseNumber}[A-Z0-9]{6}01$`, "i").test(data.inventoryControlNumber)) {
+      missing.push("Valid ICN matching DL number");
     }
   }
   if (data.stateCode === "WA" && isWashingtonAuditRevision(data.revisionId)) {

@@ -272,6 +272,8 @@ export function generateRandomData(stateCode: string, revisionId?: string): Part
         return `${padZero(Number(birthMonth) + (birthYear % 2 === 0 ? 12 : 0), 2)}${String(randomNum(0, 9999999)).padStart(7, "0")}`;
       case "KY":
         return `${surname?.trim().charAt(0).toUpperCase() || "A"}${randomNum(0, 99999999).toString().padStart(8, "0")}`;
+      case "IL":
+        return `${surname?.trim().charAt(0).toUpperCase() || "A"}${randomNum(0, 99999999999).toString().padStart(11, "0")}`;
       case "DE":
         return `${randomNum(1000000, 9999999)}`;
       case "GA":

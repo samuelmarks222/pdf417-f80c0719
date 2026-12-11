@@ -100,8 +100,10 @@ export function generateDLNumber(
       return `${letters}${randomNum(100000, 999999)}${String.fromCharCode(65 + randomNum(0, 25))}`;
     }
     case "IL": {
-      const letter = String.fromCharCode(65 + randomNum(0, 25));
-      return `${letter}${randomNum(100, 999)}-${randomNum(1000, 9999)}-${randomNum(1000, 9999)}`;
+      const initial = lastName?.trim().charAt(0).toUpperCase();
+      return initial && /^[A-Z]$/.test(initial)
+        ? `${initial}${randomNum(0, 99999999999).toString().padStart(11, "0")}`
+        : "";
     }
     case "IN": return `${randomNum(1000, 9999)}-${randomNum(10, 99)}-${randomNum(1000, 9999)}`;
     case "IA": return `${randomNum(100, 999)}${String.fromCharCode(65 + randomNum(0, 25))}${String.fromCharCode(65 + randomNum(0, 25))}${randomNum(1000, 9999)}`;

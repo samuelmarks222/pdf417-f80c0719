@@ -116,6 +116,58 @@ describe("Florida ICN", () => {
   });
 });
 
+describe("Illinois identifiers", () => {
+  it("uses the last-name initial and eleven random digits for DL number", () => {
+    expect(generateDLNumber("IL", "Doe")).toMatch(/^D\d{11}$/);
+    expect(generateDLNumber("IL", "")).toBe("");
+  });
+
+  it("includes the issue date in YYYYMMDD format followed by the required random groups in DD", () => {
+    expect(generateDD("IL", "08262021")).toMatch(/^20210826\d{3}[A-Z]{2}\d{4}$/);
+    expect(generateDD("IL", "02302021")).toBe("");
+  });
+
+  it("uses the DL number, six random alphanumerics, and 01 for ICN", () => {
+    expect(generateICN("IL", "D83877907578")).toMatch(/^D83877907578[A-Z0-9]{6}01$/);
+    expect(generateICN("IL", "D123")).toBe("");
+  });
+
+  it("generates matching DL, DD, and ICN values in random form data", () => {
+    const data = generateRandomData("IL", "IL");
+    const issueDateYYYYMMDD = `${data.issueDate.slice(4, 8)}${data.issueDate.slice(0, 4)}`;
+
+    expect(data.licenseNumber).toMatch(new RegExp(`^${data.lastName[0]}\\d{11}$`));
+    expect(data.documentDiscriminator).toMatch(new RegExp(`^${issueDateYYYYMMDD}\\d{3}[A-Z]{2}\\d{4}$`));
+    expect(data.inventoryControlNumber).toMatch(new RegExp(`^${data.licenseNumber}[A-Z0-9]{6}01$`));
+  });
+
+  it("validates the DL, issue-date DD, and ICN formats", () => {
+    const illinois = {
+      ...DEFAULT_AAMVA_DATA,
+      stateCode: "IL",
+      lastName: "Doe",
+      issueDate: "08262021",
+      licenseNumber: "D83877907578",
+      documentDiscriminator: "20210826494MG4931",
+      inventoryControlNumber: "D83877907578IL09TL01",
+    };
+
+    expect(getCalculatorPrerequisiteError("dlNumber", { ...illinois, lastName: "" }))
+      .toBe("DL number calculation error. Last Name is not specified!");
+    expect(getCalculatorPrerequisiteError("dd", { ...illinois, issueDate: "" }))
+      .toBe("DD calculation error. Incorrect issue date!");
+    expect(getCalculatorPrerequisiteError("icn", { ...illinois, licenseNumber: "" }))
+      .toBe("ICN calculation error. Incorrect DL Number!");
+    expect(getMissingBarcodeFields(illinois)).not.toContain("Valid DL number matching last name");
+    expect(getMissingBarcodeFields(illinois)).not.toContain("Valid DD matching issue date");
+    expect(getMissingBarcodeFields(illinois)).not.toContain("Valid ICN matching DL number");
+    expect(getMissingBarcodeFields({ ...illinois, documentDiscriminator: "20210827494MG4931" }))
+      .toContain("Valid DD matching issue date");
+    expect(getMissingBarcodeFields({ ...illinois, inventoryControlNumber: "D83877907578IL09TL02" }))
+      .toContain("Valid ICN matching DL number");
+  });
+});
+
 describe("Kentucky identifiers", () => {
   it("calculates expiry from the month after birth and four years after issue", () => {
     expect(calculateExpiryDate("03162023", "KY", "04301992")).toBe("05302027");

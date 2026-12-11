@@ -38,3 +38,30 @@ describe("Kentucky expiry date input", () => {
     expect(screen.getByDisplayValue("06012028")).toBeTruthy();
   });
 });
+
+describe("Illinois dependent identifiers", () => {
+  it("clears the ICN when the DL number changes", () => {
+    const onChange = vi.fn();
+    const data = {
+      ...DEFAULT_AAMVA_DATA,
+      stateCode: "IL",
+      revisionId: "IL",
+      licenseNumber: "D12345678901",
+      inventoryControlNumber: "D12345678901IL09TL01",
+    };
+
+    render(
+      <TooltipProvider>
+        <StateForm data={data} onChange={onChange} />
+      </TooltipProvider>,
+    );
+
+    fireEvent.change(screen.getByDisplayValue("D12345678901"), { target: { value: "D12345678902" } });
+
+    expect(onChange).toHaveBeenLastCalledWith({
+      ...data,
+      licenseNumber: "D12345678902",
+      inventoryControlNumber: "",
+    });
+  });
+});

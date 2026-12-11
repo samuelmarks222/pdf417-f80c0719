@@ -123,7 +123,7 @@ export function generateDD(
   revisionId?: string,
   auditInfo?: string,
 ): string {
-  if (["AK", "CA", "CT", "DE", "HI", "KY", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
+  if (["AK", "CA", "CT", "DE", "HI", "IL", "KY", "NJ"].includes(stateCode) && !isValidIssueDate(issueDate)) return "";
   if (stateCode === "YT" && !licenseNumber?.trim()) return "";
   if (stateCode === "WA" && isWashingtonAuditRevision(revisionId)) {
     if (!isValidIssueDate(issueDate) || !/^WDL[A-Z0-9]{8}B$/.test(licenseNumber || "") ||
@@ -209,9 +209,9 @@ export function generateDD(
     case "ID":
       return `${randomLetters(2)}${randomDigits(9)}`;
 
-    // Illinois: 4 letters + 8 digits
+    // Illinois: YYYYMMDD + three digits + two letters + four digits
     case "IL":
-      return `${randomLetters(4)}${randomDigits(8)}`;
+      return `${year}${month}${day}${randomDigits(3)}${randomLetters(2)}${randomDigits(4)}`;
 
     // Indiana: 10 digits
     case "IN":
@@ -399,8 +399,9 @@ export function generateICN(
 
   // Strip non-alphanumeric from DL number for embedding
   const cleanDL = (dlNumber || "").replace(/[^A-Z0-9]/gi, "");
-  if (["AL", "CA", "CT", "NE"].includes(stateCode) && !cleanDL) return "";
+  if (["AL", "CA", "CT", "IL", "NE"].includes(stateCode) && !cleanDL) return "";
   if (stateCode === "MO" && !/^[A-Z]\d{9}$/i.test(dlNumber || "")) return "";
+  if (stateCode === "IL" && !/^[A-Z0-9]{12}$/i.test(cleanDL)) return "";
 
   switch (stateCode) {
     // Alabama: document number + random digits + issue year + day of year + fixed 01 suffix
@@ -482,7 +483,7 @@ export function generateICN(
 
     // Illinois: 20 alphanumeric
     case "IL":
-      return `${randomLetters(4)}${randomDigits(16)}`;
+      return `${cleanDL}${randomAlphanumeric(6)}01`;
 
     // Indiana: 18 digits
     case "IN":

@@ -86,6 +86,10 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
       });
       return;
     }
+    if (data.stateCode === "KY" && field === "expirationDate") {
+      onChange({ ...data, expirationDate: value });
+      return;
+    }
     if (data.stateCode === "KY" && field === "lastName") {
       onChange({ ...data, lastName: value, licenseNumber: "" });
       return;
@@ -681,10 +685,10 @@ export function StateForm({ data, onChange, onCreate }: StateFormProps) {
           <div>
             <Label className="text-xs flex items-center">
               Expiry date <InfoIcon text={data.stateCode === "KY"
-                ? "MMDDYYYY; birth month + 1, same day; issue year + 4"
+                ? "Auto-calculated; editable. Enter MMDDYYYY to override."
                 : `${fields?.dateFormat === "YYYYMMDD" ? "YYYYMMDD" : "MMDDYYYY"}; auto-calculated`} /> <CalcIcon onClick={handleCalcExpiryDate} />
             </Label>
-            <Input value={data.expirationDate} onChange={(e) => updateField("expirationDate", e.target.value.replace(/\D/g, "").slice(0, 8))} placeholder={fields?.dateFormat === "YYYYMMDD" ? "20260708" : "01152026"} maxLength={8} className="h-9 text-sm mt-1" />
+            <Input value={data.expirationDate} onChange={(e) => updateField("expirationDate", e.target.value.replace(/\D/g, "").slice(0, 8))} placeholder={data.stateCode === "KY" ? "MMDDYYYY" : fields?.dateFormat === "YYYYMMDD" ? "20260708" : "01152026"} maxLength={8} className="h-9 text-sm mt-1" />
           </div>
           {fields?.hasDD && !fields?.ddInDetailsRow && (
             <div>

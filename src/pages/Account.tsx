@@ -8,7 +8,7 @@ import { useAuth } from "@/contexts/useAuth";
 import { useSiteSettings } from "@/contexts/useSiteSettings";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { toast } from "sonner";
-import { ArrowRight, Barcode, Check, Copy, CreditCard, Mail, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, Barcode, Check, Copy, CreditCard, Mail, MessageCircle, ShieldCheck, Smartphone } from "lucide-react";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import bitcoinLogo from "cryptocurrency-icons/svg/color/btc.svg";
 import litecoinLogo from "cryptocurrency-icons/svg/color/ltc.svg";
@@ -93,7 +93,10 @@ const Account = () => {
   const [transactions, setTransactions] = useState<CreditRow[]>([]);
   const [selectedPackage, setSelectedPackage] = useState("");
   const [activeCryptoPaymentId, setActiveCryptoPaymentId] = useState<string | null>(null);
-  const provider = "manual_crypto";
+  const [provider, setProvider] = useState<"manual_crypto" | "sasapay">("manual_crypto");
+  const [mpesaPhoneNumber, setMpesaPhoneNumber] = useState("");
+  const [activeSasapayPaymentId, setActiveSasapayPaymentId] = useState<string | null>(null);
+  const [sasapayMessage, setSasapayMessage] = useState("");
   const [cryptoAsset, setCryptoAsset] = useState<(typeof cryptoAssets)[number]["value"]>("BTC");
   const [revealedCryptoPaymentIds, setRevealedCryptoPaymentIds] = useState<Set<string>>(() => new Set());
   const [paidCryptoPaymentIds, setPaidCryptoPaymentIds] = useState<Set<string>>(() => new Set());
@@ -168,7 +171,10 @@ const Account = () => {
     .map((part) => part.charAt(0).toUpperCase())
     .join("") || "U";
   const activeCryptoPayment = payments.find((payment) => payment.id === activeCryptoPaymentId && payment.provider === "manual_crypto");
-  const checkoutComplete = activeCryptoPayment?.status === "successful";
+  const activeSasapayPayment = payments.find((payment) => payment.id === activeSasapayPaymentId && payment.provider === "sasapay");
+  const checkoutComplete = provider === "sasapay"
+    ? activeSasapayPayment?.status === "successful"
+    : activeCryptoPayment?.status === "successful";
   const currentCheckoutStep = !selectedPackageDetails ? 1 : checkoutComplete ? 3 : 2;
   const pendingCryptoPayment = payments.find((payment) =>
     payment.provider === "manual_crypto"
@@ -177,12 +183,19 @@ const Account = () => {
       && payment.package_id === selectedPackage
       && payment.provider_data.crypto_asset === selectedCryptoAsset
   );
+  const pendingSasapayPayment = payments.find((payment) =>
+    payment.provider === "sasapay"
+      && payment.status === "pending"
+      && !isStalePendingPayment(payment)
+      && payment.package_id === selectedPackage
+  );
   const displayedCryptoPayment = activeCryptoPayment
     ?? (pendingCryptoPayment && revealedCryptoPaymentIds.has(pendingCryptoPayment.id) ? pendingCryptoPayment : null);
 
   const selectPackage = (packageId: string) => {
     setSelectedPackage(packageId);
     setActiveCryptoPaymentId(null);
+    setActiveSasapayPaymentId(null);
   };
 
   const navigateCheckoutStep = (step: 1 | 2 | 3) => {
@@ -205,11 +218,20 @@ const Account = () => {
       toast.error("Choose an available credit package.");
       return;
     }
-    if (!selectedCryptoAsset) {
+    if (provider === "sasapay" && pendingSasapayPayment) {
+      setActiveSasapayPaymentId(pendingSasapayPayment.id);
+      setSasapayMessage("A payment request is already pending for this package. Check your phone to complete it.");
+      return;
+    }
+    if (provider === "sasapay" && !mpesaPhoneNumber.trim()) {
+      toast.error("Enter the M-Pesa phone number for the payment.");
+      return;
+    }
+    if (provider === "manual_crypto" && !selectedCryptoAsset) {
       toast.error("No crypto wallet is configured yet. Contact site support.");
       return;
     }
-    if (pendingCryptoPayment && !revealedCryptoPaymentIds.has(pendingCryptoPayment.id)) {
+    if (provider === "manual_crypto" && pendingCryptoPayment && !revealedCryptoPaymentIds.has(pendingCryptoPayment.id)) {
       setActiveCryptoPaymentId(pendingCryptoPayment.id);
       setRevealedCryptoPaymentIds((current) => new Set(current).add(pendingCryptoPayment.id));
       return;
@@ -218,7 +240,9 @@ const Account = () => {
     setSubmitting(true);
     try {
       const { data, error } = await supabase.functions.invoke("create-payment", {
-        body: { packageId: selectedPackage, provider, cryptoAsset: selectedCryptoAsset },
+        body: provider === "sasapay"
+          ? { packageId: selectedPackage, provider, phoneNumber: mpesaPhoneNumber }
+          : { packageId: selectedPackage, provider, cryptoAsset: selectedCryptoAsset },
       });
       if (error instanceof FunctionsHttpError) {
         const responseBody: unknown = await error.context.json().catch(() => null);
@@ -233,13 +257,17 @@ const Account = () => {
       }
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
-      if (typeof data?.paymentId !== "string") {
-        throw new Error("Payment was created, but its address could not be loaded. Check your payment history.");
-      }
+      if (typeof data?.paymentId !== "string") throw new Error("Payment was created, but its details could not be loaded. Check your payment history.");
 
-      setActiveCryptoPaymentId(data.paymentId);
-      setRevealedCryptoPaymentIds((current) => new Set(current).add(data.paymentId));
-      toast.success(`Crypto payment created for ${currency(Number(data.amount))}. Send the payment to the address shown below.`);
+      if (provider === "sasapay") {
+        setActiveSasapayPaymentId(data.paymentId);
+        setSasapayMessage(typeof data.message === "string" ? data.message : "Check your phone to complete the M-Pesa payment.");
+        toast.success(`${data.message ?? "M-Pesa payment request sent."} Amount: ${data.amount} ${data.currency}.`);
+      } else {
+        setActiveCryptoPaymentId(data.paymentId);
+        setRevealedCryptoPaymentIds((current) => new Set(current).add(data.paymentId));
+        toast.success(`Crypto payment created for ${currency(Number(data.amount))}. Send the payment to the address shown below.`);
+      }
       await refreshAccount();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not start payment.");
@@ -439,18 +467,64 @@ const Account = () => {
               </div>
 
               <div className="-mx-5 border-t border-border/70 bg-slate-50 p-0 sm:mx-0 sm:p-7">
+                <div className="mb-5 grid gap-3 sm:grid-cols-2" role="group" aria-label="Payment method">
+                  <button
+                    type="button"
+                    aria-pressed={provider === "manual_crypto"}
+                    onClick={() => {
+                      setProvider("manual_crypto");
+                    }}
+                    className={`flex min-h-20 items-center gap-3 rounded-xl border-2 bg-white p-4 text-left transition ${
+                      provider === "manual_crypto" ? "border-blue-600 bg-blue-50" : "border-slate-200 hover:border-blue-300"
+                    }`}
+                  >
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-blue-100 text-lg font-bold text-blue-700">₿</span>
+                    <span>
+                      <span className="block font-bold text-slate-900">Cryptocurrency</span>
+                      <span className="mt-1 block text-xs text-slate-500">Manual wallet payment</span>
+                    </span>
+                    {provider === "manual_crypto" && <Check className="ml-auto h-4 w-4 text-blue-700" />}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={provider === "sasapay"}
+                    onClick={() => {
+                      setProvider("sasapay");
+                      setActiveSasapayPaymentId(pendingSasapayPayment?.id ?? activeSasapayPaymentId);
+                      setSasapayMessage(pendingSasapayPayment
+                        ? "A payment request is already pending for this package. Check your phone to complete it."
+                        : "");
+                    }}
+                    className={`flex min-h-20 items-center gap-3 rounded-xl border-2 bg-white p-4 text-left transition ${
+                      provider === "sasapay" ? "border-emerald-600 bg-emerald-50" : "border-slate-200 hover:border-emerald-300"
+                    }`}
+                  >
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-emerald-100 text-emerald-700">
+                      <Smartphone className="h-5 w-5" />
+                    </span>
+                    <span>
+                      <span className="block font-bold text-slate-900">M-Pesa</span>
+                      <span className="mt-1 block text-xs text-slate-500">Mobile money · KES</span>
+                    </span>
+                    {provider === "sasapay" && <Check className="ml-auto h-4 w-4 text-emerald-700" />}
+                  </button>
+                </div>
                 <div id="crypto-checkout" className="grid min-w-0 grid-cols-1 overflow-hidden border-y border-slate-200 bg-white shadow-xl sm:rounded-3xl sm:border lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
                   <aside className="relative min-w-0 overflow-hidden bg-blue-600 p-6 text-white sm:p-8">
                     <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
                     <div className="absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-blue-400/40 blur-3xl" />
                     <div className="relative flex h-full flex-col">
                       <div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.16em] text-blue-100">
-                        <span>Crypto checkout</span>
+                        <span>{provider === "sasapay" ? "M-Pesa checkout" : "Crypto checkout"}</span>
                         <span>Step {currentCheckoutStep} of 3</span>
                       </div>
-                      <h3 className="mt-8 text-3xl font-bold tracking-tight">Pay with crypto</h3>
+                      <h3 className="mt-8 text-3xl font-bold tracking-tight">
+                        {provider === "sasapay" ? "Pay with M-Pesa" : "Pay with crypto"}
+                      </h3>
                       <p className="mt-3 max-w-sm text-sm leading-6 text-blue-100">
-                        Choose your coin and network, then send the exact amount to the address provided.
+                        {provider === "sasapay"
+                          ? "Enter your Kenyan phone number and approve the secure payment prompt on your phone."
+                          : "Choose your coin and network, then send the exact amount to the address provided."}
                       </p>
 
                       <div className="mt-8 rounded-2xl border border-white/20 bg-white/10 p-5 backdrop-blur-sm">
@@ -464,7 +538,7 @@ const Account = () => {
                           <p className="mt-4 text-sm text-blue-100">Choose a credit package above.</p>
                         )}
                         <div className="mt-5 flex items-end justify-between border-t border-white/20 pt-4">
-                          <span className="text-sm text-blue-100">Amount due</span>
+                          <span className="text-sm text-blue-100">Package price</span>
                           <span className="text-2xl font-bold">{selectedPackageDetails ? currency(Number(selectedPackageDetails.price_usd)) : "—"}</span>
                         </div>
                       </div>
@@ -499,7 +573,7 @@ const Account = () => {
                         <span className={`grid h-7 w-7 place-items-center rounded-full border-2 ${checkoutComplete ? "border-blue-600 bg-blue-600 text-white" : currentCheckoutStep === 2 ? "border-blue-600 bg-white text-blue-700" : "border-slate-200 bg-white text-slate-400"}`}>
                           {checkoutComplete ? <Check className="h-4 w-4" /> : "2"}
                         </span>
-                        <span>Crypto</span>
+                        <span>{provider === "sasapay" ? "M-Pesa" : "Crypto"}</span>
                       </button>
                       <span className={`h-px flex-1 ${checkoutComplete ? "bg-blue-300" : "bg-slate-200"}`} />
                       <button
@@ -518,12 +592,18 @@ const Account = () => {
 
                     <div>
                       <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">Payment</p>
-                      <h4 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">Select coin and network</h4>
+                      <h4 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+                        {provider === "sasapay" ? "Pay by M-Pesa" : "Select coin and network"}
+                      </h4>
                       <p className="mt-2 text-sm leading-6 text-slate-500">
-                        Make your payment with crypto. Check the network carefully before sending.
+                        {provider === "sasapay"
+                          ? "The amount is converted to KES. A payment prompt will be sent to your phone for approval."
+                          : "Make your payment with crypto. Check the network carefully before sending."}
                       </p>
                     </div>
 
+                    {provider === "manual_crypto" ? (
+                    <>
                     <p id="crypto-asset-label" className="mb-2 mt-7 block text-sm font-semibold text-slate-700">
                       Crypto and network
                     </p>
@@ -555,8 +635,55 @@ const Account = () => {
                     {!settingsLoading && configuredCryptoAssets.length === 0 && (
                       <p role="status" className="mt-2 text-sm text-amber-700">Crypto payments are not available until an admin adds a wallet address.</p>
                     )}
+                    </>
+                    ) : (
+                    <>
+                    <div className="mt-7">
+                      <label htmlFor="mpesa-phone" className="mb-2 block text-sm font-semibold text-slate-700">M-Pesa phone number</label>
+                      <Input
+                        id="mpesa-phone"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
+                        value={mpesaPhoneNumber}
+                        onChange={(event) => setMpesaPhoneNumber(event.target.value)}
+                        placeholder="0712 345 678"
+                        className="h-12 rounded-xl"
+                      />
+                      <p className="mt-2 text-xs text-slate-500">Use a Kenyan Safaricom M-Pesa number. Enter 07…, 01…, or +254… format.</p>
+                    </div>
+                    {activeSasapayPaymentId && (
+                      <div id={checkoutComplete ? "crypto-payment-complete" : "mpesa-payment-status"} className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <p className="font-bold text-slate-900">
+                            {checkoutComplete
+                              ? "Payment confirmed"
+                              : activeSasapayPayment?.status === "pending" || !activeSasapayPayment
+                              ? "M-Pesa request sent"
+                              : `M-Pesa payment ${activeSasapayPayment.status}`}
+                          </p>
+                          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${checkoutComplete ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}`}>
+                            {checkoutComplete ? "Complete" : activeSasapayPayment?.status ?? "Pending"}
+                          </span>
+                        </div>
+                        <p role="status" className="mt-3 text-sm text-slate-700">
+                          {checkoutComplete
+                            ? "Payment verified. Credits have been added to your balance."
+                            : activeSasapayPayment && activeSasapayPayment.status !== "pending"
+                            ? `This payment request is ${activeSasapayPayment.status}. You can request a new prompt.`
+                            : sasapayMessage || "Check your phone and approve the M-Pesa prompt to complete payment."}
+                        </p>
+                        {activeSasapayPayment && (
+                          <p className="mt-2 text-xs text-slate-500">
+                            Amount: {activeSasapayPayment.amount_due.toLocaleString()} {activeSasapayPayment.currency}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                    </>
+                    )}
 
-                    {displayedCryptoPayment && revealedCryptoPaymentIds.has(displayedCryptoPayment.id) && (
+                    {provider === "manual_crypto" && displayedCryptoPayment && revealedCryptoPaymentIds.has(displayedCryptoPayment.id) && (
                       <div id={checkoutComplete ? "crypto-payment-complete" : "crypto-payment-address"} className="mt-6 rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
                         <div className="flex flex-wrap items-start justify-between gap-3">
                           <div>
@@ -589,12 +716,20 @@ const Account = () => {
                     )}
 
                     <Button
-                      disabled={!selectedPackage || submitting || settingsLoading || !selectedCryptoAsset}
+                      disabled={!selectedPackage || submitting ||
+                        (provider === "manual_crypto" && (settingsLoading || !selectedCryptoAsset)) ||
+                        (provider === "sasapay" && !mpesaPhoneNumber.trim() && !pendingSasapayPayment)}
                       onClick={startCheckout}
-                      className="mt-6 h-12 w-full rounded-xl bg-blue-600 text-base font-bold text-white shadow-lg shadow-blue-600/20 hover:bg-blue-700"
+                      className={`mt-6 h-12 w-full rounded-xl text-base font-bold text-white shadow-lg ${
+                        provider === "sasapay"
+                          ? "bg-emerald-700 shadow-emerald-700/20 hover:bg-emerald-800"
+                          : "bg-blue-600 shadow-blue-600/20 hover:bg-blue-700"
+                      }`}
                     >
                       {submitting
-                        ? "Preparing payment…"
+                        ? provider === "sasapay" ? "Sending request…" : "Preparing payment…"
+                        : provider === "sasapay"
+                        ? pendingSasapayPayment ? "View pending M-Pesa request" : "Request M-Pesa payment"
                         : pendingCryptoPayment && revealedCryptoPaymentIds.has(pendingCryptoPayment.id)
                         ? "Create another payment address"
                         : "Show payment address"} <ArrowRight className="ml-2 h-4 w-4" />

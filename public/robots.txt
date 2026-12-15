@@ -12,5 +12,7 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /account
+Disallow: /admin
 
 Sitemap: https://pdf417.live/sitemap.xml

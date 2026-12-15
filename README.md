@@ -71,7 +71,7 @@ The existing Vite application uses Supabase for Google sign-in, user credit bala
 
    For an existing project, check `supabase migration list` and `supabase db push --dry-run` first. If a migration was already applied manually in the SQL Editor but is missing from the migration history, verify its schema and repair the history before pushing; do not blindly rerun an already-applied migration.
 
-4. Configure Edge Function secrets in the Supabase project (never in the frontend):
+4. If existing SasaPay payments still need callback verification, configure the legacy Edge Function secrets in Supabase (never in the frontend):
 
    ```sh
    supabase secrets set APP_ORIGIN=https://pdf417.live
@@ -79,10 +79,9 @@ The existing Vite application uses Supabase for Google sign-in, user credit bala
    supabase secrets set SASAPAY_CLIENT_ID=<rotated-SasaPay-client-id>
    supabase secrets set SASAPAY_CLIENT_SECRET=<rotated-SasaPay-client-secret>
    supabase secrets set SASAPAY_MERCHANT_CODE=<merchant-code>
-   supabase secrets set SASAPAY_KES_PER_USD=129
    ```
 
-   The package catalog is priced in USD. M-Pesa amounts are rounded up to whole KES using `SASAPAY_KES_PER_USD`; the configured rate above is 129 KES per USD. Set `SASAPAY_BASE_URL` to the production API host; the function adds `/api/v1` automatically if it is not already present. The default M-Pesa network code is `63902` (Safaricom); set optional `SASAPAY_NETWORK_CODE` if your merchant requires a different code. The default status path is `payments/transaction-status/`; if your merchant's active API documents a different path, set optional `SASAPAY_STATUS_PATH`. Admins configure receiving addresses in Admin → Website → Crypto payment wallets; each address can be changed there without redeploying, and a blank address disables that coin. Addresses are public to buyers, so use only wallets you control and ensure each matches the displayed coin/network: BTC on Bitcoin, LTC on Litecoin, ETH on Ethereum (ERC-20), USDT on Tron (TRC-20), and USDC on Ethereum (ERC-20). Buyers see instructions to contact the admin through the site's Telegram support chat after paying. Admins verify receipt (including network, recipient, amount, and confirmations for on-chain payments) before selecting "Approve & credit"; that action immediately grants the package credits. Plisio is no longer offered for new checkouts; keep `PLISIO_API_KEY` set only if you still need to process callbacks or reconcile older Plisio payments.
+   The Account page offers manual crypto only for new checkouts. Keep the SasaPay secrets only while pending or historical SasaPay payments may still need callback verification. Set `SASAPAY_BASE_URL` to the matching production API host; the function adds `/api/v1` automatically if it is not already present. The default status path is `payments/transaction-status/`; if your merchant's active API documents a different path, set optional `SASAPAY_STATUS_PATH`. Admins configure receiving addresses in Admin → Website → Crypto payment wallets; each address can be changed there without redeploying, and a blank address disables that coin. Addresses are public to buyers, so use only wallets you control and ensure each matches the displayed coin/network: BTC on Bitcoin, LTC on Litecoin, ETH on Ethereum (ERC-20), USDT on Tron (TRC-20), and USDC on Ethereum (ERC-20). Buyers see instructions to contact the admin through the site's Telegram support chat after paying. Admins verify receipt (including network, recipient, amount, and confirmations for on-chain payments) before selecting "Approve & credit"; that action immediately grants the package credits. Plisio is no longer offered for new checkouts; keep `PLISIO_API_KEY` set only if you still need to process callbacks or reconcile older Plisio payments.
 5. Deploy the Edge Functions:
 
    ```sh

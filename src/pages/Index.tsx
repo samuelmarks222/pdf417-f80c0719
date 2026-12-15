@@ -79,6 +79,34 @@ const Index = () => {
   }, [initialFormState.restoreError]);
 
   useEffect(() => {
+    document.title = "PDF417 Barcode Generator for USA & Canada | PDF417.LIVE";
+
+    let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!robotsMeta) {
+      robotsMeta = document.createElement("meta");
+      robotsMeta.name = "robots";
+      document.head.appendChild(robotsMeta);
+    }
+    robotsMeta.content = "index,follow";
+
+    let descriptionMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!descriptionMeta) {
+      descriptionMeta = document.createElement("meta");
+      descriptionMeta.name = "description";
+      document.head.appendChild(descriptionMeta);
+    }
+    descriptionMeta.content = "Use the PDF417.LIVE barcode generator for USA and Canada formats. Select a state or province, enter test data, preview the barcode, and download a PNG.";
+
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = "https://pdf417.live/generator";
+  }, []);
+
+  useEffect(() => {
     try {
       saveGeneratorFormData(formData);
       saveErrorShown.current = false;

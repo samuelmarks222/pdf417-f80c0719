@@ -24,6 +24,12 @@
       ]
     },
     {
+      "source": "/features",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "index, follow" }
+      ]
+    },
+    {
       "source": "/account",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }

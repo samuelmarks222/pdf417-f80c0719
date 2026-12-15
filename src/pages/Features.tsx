@@ -2,6 +2,7 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
 import { CheckCircle, Shield, Zap, Database, Shuffle, Code, Download, Smartphone } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const featuresList = [
   {
@@ -56,11 +57,15 @@ const Features = () => {
           <div className="mb-12 max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Barcode workspace</p>
             <h1 className="mb-4 mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">
-              All <span className="text-primary">Features</span>
+              PDF417 Barcode Generator Features
             </h1>
             <p className="max-w-2xl text-muted-foreground">
               Explore the tools available in this PDF417 and Code 128 barcode generator, including U.S. state formats, previews, and PNG downloads.
             </p>
+            <nav aria-label="Related pages" className="mt-5 flex flex-wrap gap-4 text-sm font-semibold">
+              <Link to="/generator" className="text-primary underline-offset-4 hover:underline">Open the barcode generator</Link>
+              <Link to="/states" className="text-primary underline-offset-4 hover:underline">Browse available state formats</Link>
+            </nav>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 max-sm:-mx-4">

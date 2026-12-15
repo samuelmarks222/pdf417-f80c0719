@@ -34,7 +34,7 @@ const routeMetadata: Record<string, { title: string; description: string; keywor
   },
   "/features": {
     title: "PDF417 Barcode Generator Features | Fields, Preview & PNG",
-    description: "PDF417.LIVE is a fast and easy-to-use online PDF417 barcode generator for US Driver’s Licenses, designed to create AAMVA-compliant PDF417 barcodes with accurate formatting and reliable results.",
+    description: "Explore PDF417 barcode generator features, including USA and Canada formats, barcode previews, test-data tools, and PNG downloads.",
     keywords: "PDF417 barcode features, AAMVA fields, barcode preview, Code 128 generator, PNG barcode export",
     robots: "index,follow",
   },

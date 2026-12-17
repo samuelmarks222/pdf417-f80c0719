@@ -3,6 +3,7 @@ import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
 import { CheckCircle, Shield, Zap, Database, Shuffle, Code, Download, Smartphone } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useEffect } from "react";
 
 const featuresList = [
   {
@@ -48,6 +49,34 @@ const featuresList = [
 ];
 
 const Features = () => {
+  useEffect(() => {
+    document.title = "PDF417 Barcode Generator Features | Fields, Preview & PNG";
+
+    let descriptionMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (!descriptionMeta) {
+      descriptionMeta = document.createElement("meta");
+      descriptionMeta.name = "description";
+      document.head.appendChild(descriptionMeta);
+    }
+    descriptionMeta.content = "Explore PDF417 barcode generator features, including USA and Canada formats, barcode previews, test-data tools, and PNG downloads.";
+
+    let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (!robotsMeta) {
+      robotsMeta = document.createElement("meta");
+      robotsMeta.name = "robots";
+      document.head.appendChild(robotsMeta);
+    }
+    robotsMeta.content = "index,follow";
+
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.rel = "canonical";
+      document.head.appendChild(canonical);
+    }
+    canonical.href = "https://pdf417.live/features";
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />

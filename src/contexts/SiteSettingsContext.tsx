@@ -94,18 +94,24 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   useEffect(() => {
-    const metadata = routeMetadata[location.pathname] ?? {
+    const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
+    const metadata = routeMetadata[normalizedPath] ?? {
       title: settings.meta_title || settings.site_name,
       description: settings.meta_description,
       keywords: settings.meta_keywords,
       robots: "noindex,nofollow",
     };
-    const pageTitle = location.pathname === "/" ? settings.meta_title || settings.site_name : metadata.title;
-    const pageDescription = location.pathname === "/" ? settings.meta_description : metadata.description;
-    const pageKeywords = location.pathname === "/" ? settings.meta_keywords : metadata.keywords;
-    const pageRobots = location.pathname === "/" ? settings.meta_robots : metadata.robots;
-    const socialTitle = location.pathname === "/" ? "PDF417 Barcode Generator for USA & Canada | PDF417.LIVE" : pageTitle;
-    const socialDescription = location.pathname === "/"
+    const isKnownPublicRoute =
+      normalizedPath === "/" ||
+      normalizedPath === "/generator" ||
+      normalizedPath === "/states" ||
+      normalizedPath === "/features";
+    const pageTitle = normalizedPath === "/" ? settings.meta_title || settings.site_name : metadata.title;
+    const pageDescription = normalizedPath === "/" ? settings.meta_description : metadata.description;
+    const pageKeywords = normalizedPath === "/" ? settings.meta_keywords : metadata.keywords;
+    const pageRobots = normalizedPath === "/" ? settings.meta_robots : metadata.robots;
+    const socialTitle = normalizedPath === "/" ? "PDF417 Barcode Generator for USA & Canada | PDF417.LIVE" : pageTitle;
+    const socialDescription = normalizedPath === "/"
       ? "Create PDF417 barcode previews for USA and Canada formats, explore state and provincial options, and download PNGs."
       : pageDescription;
 
@@ -118,7 +124,12 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     setMeta("property", "og:description", socialDescription);
     setMeta("property", "og:type", "website");
     setMeta("property", "og:site_name", settings.site_name);
-    setMeta("property", "og:url", new URL(location.pathname, `${settings.canonical_url.replace(/\/+$/, "")}/`).href);
+    const canonicalPath = isKnownPublicRoute
+      ? (normalizedPath === "/" ? "/" : normalizedPath)
+      : null;
+    setMeta("property", "og:url", canonicalPath
+      ? new URL(canonicalPath, `${settings.canonical_url.replace(/\/+$/, "")}/`).href
+      : `${settings.canonical_url.replace(/\/+$/, "")}/`);
     if (settings.og_image_url) setMeta("property", "og:image", settings.og_image_url);
     else removeMeta("property", "og:image");
     setMeta("name", "twitter:card", settings.og_image_url ? "summary_large_image" : "summary");
@@ -139,7 +150,11 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
       document.head.appendChild(canonical);
     }
     canonicalLinks.slice(1).forEach((link) => link.remove());
-    canonical.href = new URL(location.pathname, `${settings.canonical_url.replace(/\/+$/, "")}/`).href;
+    if (canonicalPath) {
+      canonical.href = new URL(canonicalPath, `${settings.canonical_url.replace(/\/+$/, "")}/`).href;
+    } else {
+      canonical.remove();
+    }
 
     const faviconUrl = settings.favicon_url || "/favicon.svg";
     const iconLinks = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]'));

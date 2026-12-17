@@ -5,6 +5,56 @@
       "has": [{ "type": "host", "value": "www.pdf417.live" }],
       "destination": "https://pdf417.live/:path*",
       "permanent": true
+    },
+    {
+      "source": "/live",
+      "destination": "https://pdf417.live/",
+      "permanent": true
+    },
+    {
+      "source": "/live/",
+      "destination": "https://pdf417.live/",
+      "permanent": true
+    },
+    {
+      "source": "/live/generator",
+      "destination": "https://pdf417.live/generator",
+      "permanent": true
+    },
+    {
+      "source": "/live/states",
+      "destination": "https://pdf417.live/states",
+      "permanent": true
+    },
+    {
+      "source": "/live/features",
+      "destination": "https://pdf417.live/features",
+      "permanent": true
+    },
+    {
+      "source": "/generator/",
+      "destination": "https://pdf417.live/generator",
+      "permanent": true
+    },
+    {
+      "source": "/states/",
+      "destination": "https://pdf417.live/states",
+      "permanent": true
+    },
+    {
+      "source": "/features/",
+      "destination": "https://pdf417.live/features",
+      "permanent": true
+    },
+    {
+      "source": "/account/",
+      "destination": "https://pdf417.live/account",
+      "permanent": true
+    },
+    {
+      "source": "/admin/",
+      "destination": "https://pdf417.live/admin",
+      "permanent": true
     }
   ],
   "rewrites": [

@@ -261,11 +261,11 @@ export function VcamSubscriptionPanel() {
   return (
     <section className="surface-panel overflow-hidden">
       <div className="border-b border-border/70 bg-gradient-to-br from-blue-50 via-card to-indigo-50 px-5 py-6 sm:px-7">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">VCAM PRO · Prepaid access</p>
-        <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Choose a plan and pay manually with crypto</h2>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">VCAM PRO plans</p>
+        <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Choose your access term</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
-          Select an access term and configured network. Payments are checked by an administrator; plans do not auto-renew.
-          A new plan extends any access period that is still active.
+          Plans include Android camera publishing, incoming stream playback, and access to the app's activation and download tools.
+          Approved renewals extend any access period that is still active.
         </p>
       </div>
 
@@ -316,9 +316,9 @@ export function VcamSubscriptionPanel() {
 
         <div id="vcam-plan-selection">
           <div className="mb-4">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">VCAM PRO access · Step 1</p>
-            <h3 className="mt-1 text-xl font-bold text-slate-950">Choose your prepaid plan</h3>
-            <p className="mt-1 text-sm text-slate-600">View plan pricing before signing in. Select one term to continue to checkout.</p>
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">Choose an access term · Step 1</p>
+            <h3 className="mt-1 text-xl font-bold text-slate-950">Select your plan</h3>
+            <p className="mt-1 text-sm text-slate-600">Compare the available terms, then select one to continue.</p>
           </div>
           <div role="group" aria-label="VCAM PRO prepaid plans" className="grid gap-3 sm:grid-cols-3">
             {plans.map((plan) => (
@@ -357,7 +357,7 @@ export function VcamSubscriptionPanel() {
             <div className="absolute -bottom-24 -left-20 h-64 w-64 rounded-full bg-blue-400/40 blur-3xl" />
             <div className="relative flex h-full flex-col">
               <div className="flex items-center justify-between text-xs font-bold uppercase tracking-[0.16em] text-blue-100">
-                <span>Manual crypto checkout</span>
+                <span>Plan summary</span>
                 <span>Step {checkoutStep} of 3</span>
               </div>
               <h3 className="mt-8 text-3xl font-bold tracking-tight">Pay with crypto</h3>
@@ -418,7 +418,7 @@ export function VcamSubscriptionPanel() {
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-blue-700">Payment</p>
               <h4 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">Select coin and network</h4>
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Use the same configured wallets and manual verification process as other site crypto payments. This purchase grants VCAM PRO access, not barcode credits.
+                Choose an available asset and network for this plan. Make sure the network matches the selected coin.
               </p>
             </div>
 

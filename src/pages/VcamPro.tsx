@@ -97,7 +97,7 @@ const VcamPro = () => {
               <div className="mt-7 flex flex-wrap gap-3">
                 <Button asChild size="lg" className="h-12 rounded-xl bg-cyan-300 px-5 font-bold text-slate-950 hover:bg-cyan-200">
                   <a href="#vcam-pro-access">
-                    View plans and payment
+                    View access plans
                     <ArrowDown className="ml-2 h-4 w-4" />
                   </a>
                 </Button>
@@ -108,7 +108,7 @@ const VcamPro = () => {
 
               <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-xs font-semibold text-blue-100/80">
                 <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-emerald-300" /> One-time prepaid plans</span>
-                <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-emerald-300" /> Manual crypto verification</span>
+                <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-emerald-300" /> Camera and stream controls</span>
                 <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-emerald-300" /> OBS workflows via RTMP</span>
                 <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-emerald-300" /> Secure APK downloads</span>
               </div>
@@ -168,10 +168,10 @@ const VcamPro = () => {
         <section id="vcam-pro-access" className="scroll-mt-24 border-t border-slate-200 bg-[#eef2fa] py-10 sm:py-14">
           <div className="container max-w-6xl">
             <div className="mx-auto mb-7 max-w-2xl text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">VCAM PRO access</p>
-              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Plans and manual crypto checkout</h2>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-700">VCAM PRO + OBS</p>
+              <h2 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">Connect your Android camera to an OBS workflow</h2>
               <p className="mt-3 text-sm leading-6 text-slate-600">
-                Choose a prepaid term and one of the configured crypto networks. An administrator verifies payment before access begins; plans do not auto-renew.
+                VCAM PRO sends camera video and microphone audio from Android to an RTMP endpoint. Configure OBS to receive that stream through a compatible RTMP server or ingest setup.
               </p>
             </div>
             <VcamSubscriptionPanel />

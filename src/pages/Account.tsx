@@ -2,7 +2,6 @@ import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { VcamSubscriptionPanel } from "@/components/VcamSubscriptionPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/useAuth";
@@ -393,7 +392,6 @@ const Account = () => {
                 Continue with Google
               </Button>
             </section>
-            <VcamSubscriptionPanel />
             <section className="surface-panel mt-8 p-5 sm:p-6 max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0">
               <div className="mb-5">
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Choose a package</p>
@@ -408,7 +406,6 @@ const Account = () => {
           </>
         ) : (
           <>
-            <VcamSubscriptionPanel />
             <BarcodeHistory userId={user.id} />
 
             <section className="surface-panel mb-8 overflow-hidden max-sm:-mx-4 max-sm:rounded-none max-sm:border-x-0">

@@ -10,6 +10,7 @@ import Features from "./pages/Features";
 import NotFound from "./pages/NotFound";
 import Account from "./pages/Account";
 import Admin from "./pages/Admin";
+import VcamPro from "./pages/VcamPro";
 import { AuthProvider } from "./contexts/AuthContext";
 import { SiteSettingsProvider } from "./contexts/SiteSettingsContext";
 import { SiteSupportChat } from "./components/SiteSupportChat";
@@ -30,6 +31,7 @@ const App = () => (
               <Route path="/states" element={<States />} />
               <Route path="/features" element={<Features />} />
               <Route path="/account" element={<Account />} />
+              <Route path="/vcam-pro" element={<VcamPro />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="*" element={<NotFound />} />
             </Routes>

@@ -98,7 +98,7 @@ The existing Vite application uses Supabase for Google sign-in, user credit bala
 
 ### VCAM PRO prepaid access
 
-The Account page offers VCAM PRO plans for **$100/1 month**, **$300/5 months**, and **$700/1 year**. These are one-time manual-crypto payments, not auto-renewing subscriptions. Access starts only after an administrator verifies the received amount and approves the payment in Admin → Prepaid app purchases. Buying another plan while access is active extends the expiry from the current expiry.
+The dedicated `/vcam-pro` page offers VCAM PRO plans for **$100/1 month**, **$300/5 months**, and **$700/1 year**, separate from the PDF417 credit packages in the Account page. These are one-time manual-crypto payments, not auto-renewing subscriptions. Buyers use the site's configured crypto wallets and networks; the payment is recorded as VCAM PRO access, not barcode credits. Access starts only after an administrator verifies the received amount and approves the payment in Admin → Prepaid app purchases. Buying another plan while access is active extends the expiry from the current expiry.
 
 Apply the `20261218000100_vcam_prepaid_licenses.sql` migration and deploy the functions:
 
@@ -112,7 +112,7 @@ supabase functions deploy check-vcam-device
 supabase functions deploy download-vcam-apk
 ```
 
-The migration creates a private `vcam-releases` Storage bucket. In the private `princegilton123-byte/VCAMPRO` repository, configure the existing release-signing secrets plus `VCAM_SUPABASE_URL` and `VCAM_SUPABASE_SERVICE_ROLE_KEY` in GitHub Actions. A pushed version tag uploads the signed APK and SHA-256 metadata to private storage. The Account page issues a five-minute signed download link only to users with an active license. After payment approval, the user creates a single-use activation code in the Account page and enters it in the Android app; the code expires after 15 minutes. The app checks its device license online at launch and automatically locks when its prepaid term expires.
+The migration creates a private `vcam-releases` Storage bucket. In the private `princegilton123-byte/VCAMPRO` repository, configure the existing release-signing secrets plus `VCAM_SUPABASE_SERVICE_ROLE_KEY` in GitHub Actions; the project URL is shared with the Android build through its Gradle configuration, so no URL secret is needed. A pushed version tag uploads the signed APK and SHA-256 metadata to private storage. The VCAM PRO page issues a five-minute signed download link only to users with an active license. After payment approval, the user creates a single-use activation code on that page and enters it in the Android app; the code expires after 15 minutes. The app checks its device license online at launch and automatically locks when its prepaid term expires.
 
 ### Verification notes
 

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="560" viewBox="0 0 720 560" fill="none">
+  <defs>
+    <linearGradient id="backdrop" x1="72" y1="30" x2="653" y2="534" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1D2D58"/>
+      <stop offset="1" stop-color="#101525"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="244" y1="92" x2="466" y2="368" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#446BD6"/>
+      <stop offset="1" stop-color="#18264B"/>
+    </linearGradient>
+    <linearGradient id="preview" x1="270" y1="180" x2="441" y2="330" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#86B8FF"/>
+      <stop offset="1" stop-color="#4659A8"/>
+    </linearGradient>
+    <filter id="shadow" x="170" y="12" width="382" height="538" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <rect x="18" y="18" width="684" height="524" rx="38" fill="url(#backdrop)"/>
+  <circle cx="596" cy="106" r="95" fill="#6688FF" fill-opacity=".12"/>
+  <circle cx="115" cy="464" r="123" fill="#35C8C0" fill-opacity=".11"/>
+  <ellipse cx="361" cy="500" rx="156" ry="25" fill="#050914" fill-opacity=".5" filter="url(#shadow)"/>
+  <rect x="239" y="39" width="242" height="466" rx="34" fill="#080C17" stroke="#7186D0" stroke-opacity=".55" stroke-width="2"/>
+  <rect x="251" y="55" width="218" height="433" rx="25" fill="url(#screen)"/>
+  <rect x="324" y="65" width="72" height="10" rx="5" fill="#0C1328"/>
+  <rect x="269" y="99" width="182" height="28" rx="14" fill="#101A36" fill-opacity=".82"/>
+  <circle cx="284" cy="113" r="5" fill="#FF526B"/>
+  <text x="297" y="117" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="10" font-weight="700" letter-spacing="1.1">LIVE PREVIEW</text>
+  <rect x="269" y="142" width="182" height="196" rx="16" fill="url(#preview)"/>
+  <circle cx="376" cy="206" r="43" fill="#E8F0FF" fill-opacity=".72"/>
+  <path d="M296 311c17-44 43-65 79-65s61 21 79 65v12H296v-12Z" fill="#D9E7FF" fill-opacity=".86"/>
+  <path d="M269 282c22-20 38-28 55-28 21 0 32 14 49 14 18 0 31-23 51-23 9 0 18 4 27 11v66H269v-40Z" fill="#233A76" fill-opacity=".58"/>
+  <rect x="269" y="351" width="182" height="72" rx="14" fill="#111A34" fill-opacity=".96"/>
+  <circle cx="290" cy="373" r="7" fill="#47D7A7"/>
+  <text x="305" y="377" fill="#EAF0FF" font-family="Arial, sans-serif" font-size="12" font-weight="700">RTMP CONNECTED</text>
+  <rect x="284" y="391" width="143" height="5" rx="2.5" fill="#66769E" fill-opacity=".72"/>
+  <rect x="284" y="391" width="104" height="5" rx="2.5" fill="#70E1C0"/>
+  <rect x="269" y="436" width="182" height="34" rx="17" fill="#FFFFFF" fill-opacity=".12"/>
+  <circle cx="304" cy="453" r="9" fill="#E9EEFF"/>
+  <circle cx="360" cy="453" r="9" fill="#E9EEFF" fill-opacity=".75"/>
+  <circle cx="416" cy="453" r="9" fill="#E9EEFF" fill-opacity=".75"/>
+  <rect x="56" y="145" width="172" height="80" rx="18" fill="#FFFFFF" fill-opacity=".96"/>
+  <rect x="72" y="162" width="43" height="43" rx="13" fill="#E9F1FF"/>
+  <path d="M84 176.5a9.5 9.5 0 1 1 0 14m16-14a9.5 9.5 0 1 1 0 14M88 183.5h8" stroke="#3565CF" stroke-linecap="round" stroke-width="2.5"/>
+  <text x="126" y="179" fill="#19233C" font-family="Arial, sans-serif" font-size="12" font-weight="700">Camera + audio</text>
+  <text x="126" y="198" fill="#6B748A" font-family="Arial, sans-serif" font-size="10">Ready to publish</text>
+  <rect x="486" y="306" width="174" height="82" rx="18" fill="#FFFFFF" fill-opacity=".96"/>
+  <rect x="502" y="324" width="43" height="43" rx="13" fill="#E6FBF5"/>
+  <path d="M515 337v16l14-8-14-8Z" fill="#148B71"/>
+  <circle cx="515" cy="345" r="13" stroke="#148B71" stroke-width="2"/>
+  <text x="557" y="341" fill="#19233C" font-family="Arial, sans-serif" font-size="12" font-weight="700">Stream playback</text>
+  <text x="557" y="360" fill="#6B748A" font-family="Arial, sans-serif" font-size="10">Reconnect controls</text>
+  <path d="M193 282h33" stroke="#91A9FF" stroke-linecap="round" stroke-width="2" stroke-dasharray="4 6"/>
+  <path d="M481 346h5" stroke="#91A9FF" stroke-linecap="round" stroke-width="2" stroke-dasharray="4 6"/>
+</svg>

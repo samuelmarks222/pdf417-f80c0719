@@ -56,6 +56,24 @@ interface PaymentRow {
   created_at: string;
 }
 
+interface VcamPaymentRow {
+  id: string;
+  user_id: string;
+  plan_id: string;
+  provider_reference: string | null;
+  provider_data: Record<string, unknown>;
+  amount_usd: number;
+  status: string;
+  verification_error: string | null;
+  created_at: string;
+}
+
+interface VcamPlanRow {
+  id: string;
+  name: string;
+  duration_months: number;
+}
+
 interface TransactionRow {
   id: string;
   user_id: string;
@@ -91,6 +109,8 @@ const Admin = () => {
   const [packages, setPackages] = useState<PackageRow[]>([]);
   const [users, setUsers] = useState<UserRow[]>([]);
   const [payments, setPayments] = useState<PaymentRow[]>([]);
+  const [vcamPayments, setVcamPayments] = useState<VcamPaymentRow[]>([]);
+  const [vcamPlans, setVcamPlans] = useState<VcamPlanRow[]>([]);
   const [transactions, setTransactions] = useState<TransactionRow[]>([]);
   const [events, setEvents] = useState<PaymentEventRow[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
@@ -105,15 +125,17 @@ const Admin = () => {
 
   const loadData = useCallback(async () => {
     if (!supabase || !profile?.is_admin) return;
-    const [packageResult, userResult, paymentResult, eventResult, statsResult] = await Promise.all([
+    const [packageResult, userResult, paymentResult, eventResult, statsResult, vcamPaymentResult, vcamPlanResult] = await Promise.all([
       supabase.from("credit_packages").select("id,name,credits,price_usd,active,recommended").order("sort_order"),
       supabase.rpc("admin_list_users"),
       supabase.from("credit_payments").select("id,user_id,package_id,provider,provider_reference,provider_data,amount_usd,amount_due,currency,status,verification_error,created_at").order("created_at", { ascending: false }).limit(1000),
       supabase.from("payment_events").select("id,payment_id,provider,event_type,message,payload,created_at").order("created_at", { ascending: false }).limit(500),
       supabase.rpc("admin_credit_dashboard_stats"),
+      supabase.from("vcam_payments").select("id,user_id,plan_id,provider_reference,provider_data,amount_usd,status,verification_error,created_at").order("created_at", { ascending: false }).limit(1000),
+      supabase.from("vcam_plans").select("id,name,duration_months").order("sort_order"),
     ]);
 
-    const results = [packageResult, userResult, paymentResult, eventResult, statsResult];
+    const results = [packageResult, userResult, paymentResult, eventResult, statsResult, vcamPaymentResult, vcamPlanResult];
     const errorResult = results.find((result) => result.error);
     if (errorResult?.error) {
       toast.error(`Could not load admin data: ${errorResult.error.message}`);
@@ -123,6 +145,8 @@ const Admin = () => {
     setPackages((packageResult.data ?? []) as PackageRow[]);
     setUsers((userResult.data ?? []) as UserRow[]);
     setPayments((paymentResult.data ?? []) as PaymentRow[]);
+    setVcamPayments((vcamPaymentResult.data ?? []) as VcamPaymentRow[]);
+    setVcamPlans((vcamPlanResult.data ?? []) as VcamPlanRow[]);
     setEvents((eventResult.data ?? []) as PaymentEventRow[]);
     const statsData = statsResult.data;
     setStats((Array.isArray(statsData) ? statsData[0] : statsData) as Stats | null);
@@ -288,6 +312,36 @@ const Admin = () => {
     }
   };
 
+  const approveVcamPayment = async (paymentId: string) => {
+    if (!supabase) return;
+    setSaving(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("admin-approve-vcam-payment", {
+        body: { paymentId },
+      });
+      if (error instanceof FunctionsHttpError) {
+        const responseBody: unknown = await error.context.json().catch(() => null);
+        if (
+          responseBody !== null
+          && typeof responseBody === "object"
+          && "error" in responseBody
+          && typeof responseBody.error === "string"
+        ) {
+          throw new Error(responseBody.error);
+        }
+      }
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      const expiry = typeof data?.expires_at === "string" ? new Date(data.expires_at).toLocaleString() : "";
+      toast.success(data?.approved === false ? "This payment was already approved." : `VCAM PRO access granted until ${expiry}.`);
+      await loadData();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not approve VCAM PRO payment.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (loading) return <PageShell><main className="container flex-1 py-10">Loading…</main></PageShell>;
 
   return (
@@ -342,6 +396,55 @@ const Admin = () => {
                   </tbody>
                 </table>
               </div>
+            </section>
+
+            <section className="surface-panel p-5 sm:p-6">
+              <div className="mb-5">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">VCAM PRO access</p>
+                <h2 className="mt-1 text-xl font-bold">Prepaid app purchases</h2>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Verify the received amount and network before approval. Approval starts the selected term after any existing active term.
+                </p>
+              </div>
+              {vcamPayments.length === 0 ? <p className="text-xs text-muted-foreground">No VCAM PRO payments have been submitted.</p> : (
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[980px] text-left text-xs">
+                    <thead className="border-b border-border text-muted-foreground">
+                      <tr>
+                        <th className="pb-2 pr-3">Created</th>
+                        <th className="pb-2 pr-3">User</th>
+                        <th className="pb-2 pr-3">Plan</th>
+                        <th className="pb-2 pr-3">Crypto / network</th>
+                        <th className="pb-2 pr-3">Transaction hash</th>
+                        <th className="pb-2 pr-3">Amount</th>
+                        <th className="pb-2 pr-3">Status</th>
+                        <th className="pb-2">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {vcamPayments.map((item) => {
+                        const plan = vcamPlans.find((candidate) => candidate.id === item.plan_id);
+                        return (
+                          <tr key={item.id} className="border-b border-border/60">
+                            <td className="py-2 pr-3">{new Date(item.created_at).toLocaleString()}</td>
+                            <td className="max-w-40 truncate py-2 pr-3">{users.find((candidate) => candidate.id === item.user_id)?.email ?? item.user_id}</td>
+                            <td className="py-2 pr-3">{plan ? `${plan.name} · ${plan.duration_months} months` : item.plan_id}</td>
+                            <td className="py-2 pr-3">{String(item.provider_data.asset_name ?? item.provider_data.crypto_asset ?? "Manual crypto")} ({String(item.provider_data.network ?? "network")})</td>
+                            <td className="max-w-48 break-all py-2 pr-3 font-mono">{item.provider_reference ?? "Not submitted"}</td>
+                            <td className="py-2 pr-3">${Number(item.amount_usd).toFixed(2)} USD</td>
+                            <td className="py-2 pr-3">{item.status}{item.verification_error ? <span className="block text-destructive">{item.verification_error}</span> : null}</td>
+                            <td className="py-2">
+                              <Button size="sm" variant="outline" disabled={saving || item.status !== "pending"} onClick={() => void approveVcamPayment(item.id)}>
+                                {item.status === "successful" ? "Approved" : "Approve & grant access"}
+                              </Button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </section>
 
             <section className="surface-panel p-5 sm:p-6">

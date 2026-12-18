@@ -1,2 +1,8 @@
 [functions.payments-webhook]
 verify_jwt = false
+
+[functions.activate-vcam-device]
+verify_jwt = false
+
+[functions.check-vcam-device]
+verify_jwt = false

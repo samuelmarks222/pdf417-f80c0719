@@ -96,8 +96,27 @@ The existing Vite application uses Supabase for Google sign-in, user credit bala
 
    The `/admin` page also includes site appearance, homepage content, and SEO settings. Apply the migrations before using this section. Administrators can update the public site name and tagline, upload a PNG/JPEG/WebP/GIF/SVG/AVIF logo and social-sharing image or a PNG/SVG/ICO favicon directly to the `site-assets` Supabase Storage bucket, and edit homepage and SEO content. Each upload is limited to 2 MB; uploaded images are publicly readable and only administrators can upload to the bucket. Other settings are stored in `public.site_settings`, read publicly, and writable only through an administrator-checked RPC. The shared header, homepage, footer, favicon, and document metadata use the saved values. Payment provider credentials remain Supabase Edge Function secrets and are never exposed in the browser or admin UI. The latest homepage copy defaults are set by `20261028204500_homepage_barcode_copy.sql`; it updates only a site-settings row that still has the original uncustomized homepage copy.
 
+### VCAM PRO prepaid access
+
+The Account page offers VCAM PRO plans for **$100/1 month**, **$300/5 months**, and **$700/1 year**. These are one-time manual-crypto payments, not auto-renewing subscriptions. Access starts only after an administrator verifies the received amount and approves the payment in Admin → Prepaid app purchases. Buying another plan while access is active extends the expiry from the current expiry.
+
+Apply the `20261218000100_vcam_prepaid_licenses.sql` migration and deploy the functions:
+
+```sh
+supabase functions deploy create-vcam-payment
+supabase functions deploy submit-vcam-payment
+supabase functions deploy admin-approve-vcam-payment
+supabase functions deploy create-vcam-activation-code
+supabase functions deploy activate-vcam-device
+supabase functions deploy check-vcam-device
+supabase functions deploy download-vcam-apk
+```
+
+The migration creates a private `vcam-releases` Storage bucket. In the private `princegilton123-byte/VCAMPRO` repository, configure the existing release-signing secrets plus `VCAM_SUPABASE_URL` and `VCAM_SUPABASE_SERVICE_ROLE_KEY` in GitHub Actions. A pushed version tag uploads the signed APK and SHA-256 metadata to private storage. The Account page issues a five-minute signed download link only to users with an active license. After payment approval, the user creates a single-use activation code in the Account page and enters it in the Android app; the code expires after 15 minutes. The app checks its device license online at launch and automatically locks when its prepaid term expires.
+
 ### Verification notes
 
 - Credit deductions are atomic database RPCs; failed barcode rendering is not charged, and successful payment credits are granted once in a locked, idempotent database transaction.
 - Payment status changes and admin credit adjustments are recorded. Provider callbacks and verification errors are available in the admin panel. Manual crypto approval is available only to admins and should be used only after independently verifying receipt; when no transaction hash is available, the admin confirms receipt directly.
+- VCAM PRO access is recorded separately from barcode credits. Activation codes are stored as hashes, device tokens are stored as hashes, and the APK bucket is private; only the license-protected Edge Functions issue customer download links.
 - The project does not include Supabase project credentials, Google OAuth credentials, or SasaPay/Plisio merchant credentials. Provider sandbox flows, Google sign-in, webhook delivery, and production conversion rates must be tested/configured in the merchant's Supabase/provider accounts before launch. No successful test payment is assumed.

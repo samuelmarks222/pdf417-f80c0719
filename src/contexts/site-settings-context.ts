@@ -22,6 +22,11 @@ export interface SiteSettings {
   crypto_eth_address: string;
   crypto_usdt_trc20_address: string;
   crypto_usdc_erc20_address: string;
+  vcam_crypto_btc_address: string;
+  vcam_crypto_ltc_address: string;
+  vcam_crypto_eth_address: string;
+  vcam_crypto_usdt_trc20_address: string;
+  vcam_crypto_usdc_erc20_address: string;
 }
 
 export const defaultSiteSettings: SiteSettings = {
@@ -46,6 +51,11 @@ export const defaultSiteSettings: SiteSettings = {
   crypto_eth_address: "",
   crypto_usdt_trc20_address: "",
   crypto_usdc_erc20_address: "",
+  vcam_crypto_btc_address: "",
+  vcam_crypto_ltc_address: "",
+  vcam_crypto_eth_address: "",
+  vcam_crypto_usdt_trc20_address: "",
+  vcam_crypto_usdc_erc20_address: "",
 };
 
 export interface SiteSettingsContextValue {

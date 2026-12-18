@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/useAuth";
 import { useSiteSettings } from "@/contexts/useSiteSettings";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { FunctionsHttpError } from "@supabase/supabase-js";
-import { Check, Copy, Download, KeyRound, ShieldCheck } from "lucide-react";
+import { Check, Copy, Download, KeyRound, MessageCircle, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import bitcoinLogo from "cryptocurrency-icons/svg/color/btc.svg";
 import litecoinLogo from "cryptocurrency-icons/svg/color/ltc.svg";
@@ -37,11 +37,11 @@ interface VcamLicense {
 }
 
 const cryptoAssets = [
-  { value: "BTC", name: "Bitcoin (BTC)", network: "Bitcoin", setting: "crypto_btc_address", logo: bitcoinLogo },
-  { value: "LTC", name: "Litecoin (LTC)", network: "Litecoin", setting: "crypto_ltc_address", logo: litecoinLogo },
-  { value: "ETH", name: "Ethereum (ETH)", network: "Ethereum (ERC-20)", setting: "crypto_eth_address", logo: ethereumLogo },
-  { value: "USDT_TRC20", name: "Tether (USDT)", network: "Tron (TRC-20)", setting: "crypto_usdt_trc20_address", logo: tetherLogo },
-  { value: "USDC_ERC20", name: "USD Coin (USDC)", network: "Ethereum (ERC-20)", setting: "crypto_usdc_erc20_address", logo: usdCoinLogo },
+  { value: "BTC", name: "Bitcoin (BTC)", network: "Bitcoin", setting: "vcam_crypto_btc_address", logo: bitcoinLogo },
+  { value: "LTC", name: "Litecoin (LTC)", network: "Litecoin", setting: "vcam_crypto_ltc_address", logo: litecoinLogo },
+  { value: "ETH", name: "Ethereum (ETH)", network: "Ethereum (ERC-20)", setting: "vcam_crypto_eth_address", logo: ethereumLogo },
+  { value: "USDT_TRC20", name: "Tether (USDT)", network: "Tron (TRC-20)", setting: "vcam_crypto_usdt_trc20_address", logo: tetherLogo },
+  { value: "USDC_ERC20", name: "USD Coin (USDC)", network: "Ethereum (ERC-20)", setting: "vcam_crypto_usdc_erc20_address", logo: usdCoinLogo },
 ] as const;
 
 const formatCurrency = (amount: number) => new Intl.NumberFormat("en-US", {
@@ -491,6 +491,21 @@ export function VcamSubscriptionPanel() {
                 <p className="mt-3 text-xs leading-5 text-slate-600">
                   Check the network carefully before sending. Access is enabled only after an administrator verifies receipt.
                 </p>
+                <div className="mt-4 rounded-xl border border-blue-200 bg-white p-4">
+                  <p className="text-sm font-semibold text-slate-900">Paid for VCAM PRO?</p>
+                  <p className="mt-1 text-sm leading-5 text-slate-600">
+                    After sending payment, submit the transaction hash above, then chat with the admin to request payment verification and software access.
+                  </p>
+                  <a
+                    href={`https://t.me/PDF417_PRO?text=${encodeURIComponent(`Hi, I have paid for VCAM PRO plan ${plans.find((plan) => plan.id === activePayment.plan_id)?.name ?? activePayment.plan_id}. Payment ID: ${activePayment.id}. Please verify my payment and release my software access.`)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 sm:w-auto"
+                  >
+                    <MessageCircle className="h-4 w-4" />
+                    Chat with admin for software access
+                  </a>
+                </div>
               </div>
             )}
             {activePayment?.status === "successful" && (

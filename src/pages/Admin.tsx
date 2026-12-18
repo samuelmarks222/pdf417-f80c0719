@@ -602,6 +602,7 @@ function SiteSettingsPanel() {
   const [draft, setDraft] = useState(settings);
   const [savingSettings, setSavingSettings] = useState(false);
   const [savingCryptoWallets, setSavingCryptoWallets] = useState(false);
+  const [savingVcamCryptoWallets, setSavingVcamCryptoWallets] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [uploadingFavicon, setUploadingFavicon] = useState(false);
   const [uploadingSocialImage, setUploadingSocialImage] = useState(false);
@@ -638,6 +639,29 @@ function SiteSettingsPanel() {
       return;
     }
     toast.success("Crypto wallet addresses saved.");
+  };
+
+  const saveVcamCryptoWallets = async () => {
+    if (!supabase) return;
+    setSavingVcamCryptoWallets(true);
+    const { error } = await supabase.rpc("admin_update_vcam_crypto_wallets", {
+      p_btc_address: draft.vcam_crypto_btc_address,
+      p_ltc_address: draft.vcam_crypto_ltc_address,
+      p_eth_address: draft.vcam_crypto_eth_address,
+      p_usdt_trc20_address: draft.vcam_crypto_usdt_trc20_address,
+      p_usdc_erc20_address: draft.vcam_crypto_usdc_erc20_address,
+    });
+    setSavingVcamCryptoWallets(false);
+    if (error) {
+      toast.error(`Could not save VCAM PRO wallet addresses: ${error.message}`);
+      return;
+    }
+    const refreshed = await refresh();
+    if (!refreshed) {
+      toast.error("VCAM PRO wallet addresses were saved, but settings could not refresh. Reload the page to retry.");
+      return;
+    }
+    toast.success("VCAM PRO wallet addresses saved.");
   };
 
   const uploadBrandImage = async (
@@ -814,7 +838,7 @@ function SiteSettingsPanel() {
 
       <div>
         <h3 className="mb-1 text-sm font-semibold">Crypto payment wallets</h3>
-        <p className="mb-3 text-xs text-muted-foreground">Set or change the receiving address for each network. These addresses are visible to users; leaving one blank disables that payment option. Changes apply to new orders; existing orders retain their original address.</p>
+        <p className="mb-3 text-xs text-muted-foreground">Barcode credit purchase wallets. These addresses are visible to users; leaving one blank disables that payment option. Changes apply to new orders; existing orders retain their original address.</p>
         <div className="grid gap-4 sm:grid-cols-2">
           <SettingsInput label="Bitcoin (BTC) address" value={draft.crypto_btc_address} onChange={(value) => update("crypto_btc_address", value)} />
           <SettingsInput label="Litecoin (LTC) address" value={draft.crypto_ltc_address} onChange={(value) => update("crypto_ltc_address", value)} />
@@ -829,6 +853,26 @@ function SiteSettingsPanel() {
           className="mt-4"
         >
           {savingCryptoWallets ? "Saving wallets…" : "Save crypto wallet addresses"}
+        </Button>
+      </div>
+
+      <div>
+        <h3 className="mb-1 text-sm font-semibold">VCAM PRO payment wallets</h3>
+        <p className="mb-3 text-xs text-muted-foreground">Separate receiving addresses for VCAM PRO software purchases. These do not change the barcode credit wallets. Leaving a network blank disables that option for new VCAM PRO orders; existing orders keep their original address.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SettingsInput label="VCAM Bitcoin (BTC) address" value={draft.vcam_crypto_btc_address} onChange={(value) => update("vcam_crypto_btc_address", value)} />
+          <SettingsInput label="VCAM Litecoin (LTC) address" value={draft.vcam_crypto_ltc_address} onChange={(value) => update("vcam_crypto_ltc_address", value)} />
+          <SettingsInput label="VCAM Ethereum (ETH · ERC-20) address" value={draft.vcam_crypto_eth_address} onChange={(value) => update("vcam_crypto_eth_address", value)} />
+          <SettingsInput label="VCAM Tether (USDT · TRC-20) address" value={draft.vcam_crypto_usdt_trc20_address} onChange={(value) => update("vcam_crypto_usdt_trc20_address", value)} />
+          <SettingsInput label="VCAM USD Coin (USDC · ERC-20) address" value={draft.vcam_crypto_usdc_erc20_address} onChange={(value) => update("vcam_crypto_usdc_erc20_address", value)} />
+        </div>
+        <Button
+          type="button"
+          onClick={() => void saveVcamCryptoWallets()}
+          disabled={savingVcamCryptoWallets || loading || Boolean(settingsError)}
+          className="mt-4"
+        >
+          {savingVcamCryptoWallets ? "Saving VCAM wallets…" : "Save VCAM PRO wallet addresses"}
         </Button>
       </div>
 

@@ -100,7 +100,7 @@ The existing Vite application uses Supabase for Google sign-in, user credit bala
 
 The dedicated `/vcam-pro` page offers VCAM PRO plans for **$100/1 month**, **$300/5 months**, and **$700/1 year**, separate from the PDF417 credit packages in the Account page. These are one-time manual-crypto payments, not auto-renewing subscriptions. VCAM PRO uses its own wallet addresses, configured separately from barcode credit wallets in Admin → Website settings. Payments are recorded as VCAM PRO access, not barcode credits. After sending payment, buyers click **PAID** to open the support confirmation panel and chat directly with the admin; the payment ID is included in the message. Access starts only after an administrator verifies and approves the payment. Buying another plan while access is active extends the expiry from the current expiry.
 
-Apply the `20261218000100_vcam_prepaid_licenses.sql` and `20261218000200_vcam_separate_crypto_wallets.sql` migrations before deploying the website update. If the first migration was already applied manually, apply only the new wallet migration; do not rerun it. Then deploy the functions:
+Apply the `20261218000100_vcam_prepaid_licenses.sql`, `20261218000200_vcam_separate_crypto_wallets.sql`, and `20261218000300_fix_vcam_payment_approval.sql` migrations before deploying the website update. If earlier migrations were already applied, apply only the new migrations that are not yet in the project's migration history; do not rerun applied migrations. The approval fix should be applied before retrying any pending VCAM PRO payment. Then deploy the functions:
 
 ```sh
 supabase functions deploy create-vcam-payment

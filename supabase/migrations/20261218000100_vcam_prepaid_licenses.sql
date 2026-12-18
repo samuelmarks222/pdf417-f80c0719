@@ -147,7 +147,7 @@ begin
   v_expires_at := v_starts_at + make_interval(months => v_payment.duration_months);
 
   insert into public.vcam_licenses (user_id, payment_id, plan_id, starts_at, expires_at)
-  values (v_payment.user_id, v_payment.id, v_plan.id, v_starts_at, v_expires_at);
+  values (v_payment.user_id, v_payment.id, v_payment.plan_id, v_starts_at, v_expires_at);
 
   update public.vcam_payments
   set status = 'successful',

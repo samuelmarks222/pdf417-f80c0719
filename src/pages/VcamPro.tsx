@@ -6,6 +6,7 @@ import {
   Camera,
   Check,
   CloudDownload,
+  MonitorPlay,
   Radio,
   ShieldCheck,
   Smartphone,
@@ -36,6 +37,11 @@ const features = [
     icon: ShieldCheck,
     title: "Prepaid, manually verified",
     description: "Choose a fixed access term, pay once with supported crypto, and activate after admin verification.",
+  },
+  {
+    icon: MonitorPlay,
+    title: "Use with OBS",
+    description: "Route VCAM PRO's RTMP output through an RTMP server configured for OBS ingest. This is a stream connection, not direct control of OBS.",
   },
 ];
 
@@ -103,6 +109,7 @@ const VcamPro = () => {
               <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3 text-xs font-semibold text-blue-100/80">
                 <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-emerald-300" /> One-time prepaid plans</span>
                 <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-emerald-300" /> Manual crypto verification</span>
+                <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-emerald-300" /> OBS workflows via RTMP</span>
                 <span className="inline-flex items-center gap-2"><Check className="h-4 w-4 text-emerald-300" /> Secure APK downloads</span>
               </div>
             </div>
@@ -128,7 +135,7 @@ const VcamPro = () => {
             </p>
           </div>
 
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {features.map(({ icon: Icon, title, description }) => (
               <article key={title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-[0_10px_30px_rgba(25,42,78,0.05)]">
                 <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-50 text-blue-700">

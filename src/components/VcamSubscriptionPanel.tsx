@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/useAuth";
 import { useSiteSettings } from "@/contexts/useSiteSettings";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
@@ -24,7 +23,6 @@ interface VcamPayment {
   id: string;
   plan_id: string;
   amount_usd: number;
-  provider_reference: string | null;
   provider_data: Record<string, unknown>;
   status: string;
   created_at: string;
@@ -68,7 +66,7 @@ export function VcamSubscriptionPanel() {
   const [selectedPlanId, setSelectedPlanId] = useState("");
   const [cryptoAsset, setCryptoAsset] = useState<(typeof cryptoAssets)[number]["value"]>("BTC");
   const [activePaymentId, setActivePaymentId] = useState<string | null>(null);
-  const [transactionHashes, setTransactionHashes] = useState<Record<string, string>>({});
+  const [paidPaymentIds, setPaidPaymentIds] = useState<Set<string>>(() => new Set());
   const [activationCode, setActivationCode] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
@@ -105,7 +103,7 @@ export function VcamSubscriptionPanel() {
     const [paymentResult, licenseResult] = await Promise.all([
       supabase
         .from("vcam_payments")
-        .select("id,plan_id,amount_usd,provider_reference,provider_data,status,created_at")
+        .select("id,plan_id,amount_usd,provider_data,status,created_at")
         .order("created_at", { ascending: false })
         .limit(20),
       supabase
@@ -195,31 +193,6 @@ export function VcamSubscriptionPanel() {
       await refresh();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not start the VCAM PRO payment.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const submitTransactionHash = async (paymentId: string) => {
-    if (!supabase) return;
-    const transactionHash = transactionHashes[paymentId]?.trim();
-    if (!transactionHash) {
-      toast.error("Enter the blockchain transaction hash.");
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      const { data, error } = await supabase.functions.invoke("submit-vcam-payment", {
-        body: { paymentId, transactionHash },
-      });
-      if (error) throw new Error(await getFunctionError(error));
-      if (data?.error) throw new Error(data.error);
-      toast.success("Transaction hash submitted. Access starts after an administrator verifies the payment.");
-      setTransactionHashes((current) => ({ ...current, [paymentId]: "" }));
-      await refresh();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not submit the transaction hash.");
     } finally {
       setSubmitting(false);
     }
@@ -470,42 +443,40 @@ export function VcamSubscriptionPanel() {
                 <code className="mt-2 block break-all rounded-xl border border-blue-100 bg-white p-4 text-sm font-bold text-slate-900 sm:text-base">
                   {activePayment.provider_data.wallet_address}
                 </code>
-                {activePayment.provider_reference ? (
-                  <p className="mt-3 break-all text-sm text-slate-600">
-                    Transaction hash submitted; awaiting administrator verification: <span className="font-mono">{activePayment.provider_reference}</span>
-                  </p>
-                ) : (
-                  <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                    <Input
-                      value={transactionHashes[activePayment.id] ?? ""}
-                      onChange={(event) => setTransactionHashes((current) => ({ ...current, [activePayment.id]: event.target.value }))}
-                      placeholder="Blockchain transaction hash"
-                      autoComplete="off"
-                      className="h-11 min-w-0 flex-1 bg-white"
-                    />
-                    <Button disabled={submitting} onClick={() => void submitTransactionHash(activePayment.id)}>
-                      {submitting ? "Submitting…" : "Submit transaction hash"}
-                    </Button>
+                {paidPaymentIds.has(activePayment.id) ? (
+                  <div role="status" className="mt-4 rounded-2xl border-2 border-blue-200 bg-white p-5 text-center shadow-sm">
+                    <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-blue-100 text-blue-700">
+                      <MessageCircle className="h-10 w-10" />
+                    </div>
+                    <h4 className="mt-3 text-lg font-bold text-slate-900">Chat with support to confirm</h4>
+                    <p className="mt-1 text-sm leading-5 text-slate-600">
+                      Share payment ID <code className="break-all font-semibold text-slate-900">{activePayment.id}</code>. VCAM PRO access is released after an admin verifies your payment.
+                    </p>
+                    <a
+                      href={`https://t.me/PDF417_PRO?text=${encodeURIComponent(`Hi, I have paid for VCAM PRO plan ${plans.find((plan) => plan.id === activePayment.plan_id)?.name ?? activePayment.plan_id}. Payment ID: ${activePayment.id}. Please verify my payment and release my software access.`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700"
+                    >
+                      <MessageCircle className="h-6 w-6" />
+                      Open support chat
+                    </a>
                   </div>
+                ) : (
+                  <Button
+                    onClick={() => {
+                      setPaidPaymentIds((current) => new Set(current).add(activePayment.id));
+                      toast.success("Contact support to confirm your payment. Access is enabled after admin verification.");
+                    }}
+                    className="mt-4 h-12 w-full rounded-xl bg-blue-600 text-base font-bold text-white hover:bg-blue-700"
+                  >
+                    <Check className="mr-2 h-5 w-5" />
+                    PAID
+                  </Button>
                 )}
                 <p className="mt-3 text-xs leading-5 text-slate-600">
-                  Check the network carefully before sending. Access is enabled only after an administrator verifies receipt.
+                  Check the network carefully before sending. After you have paid, click PAID to contact support.
                 </p>
-                <div className="mt-4 rounded-xl border border-blue-200 bg-white p-4">
-                  <p className="text-sm font-semibold text-slate-900">Paid for VCAM PRO?</p>
-                  <p className="mt-1 text-sm leading-5 text-slate-600">
-                    After sending payment, submit the transaction hash above, then chat with the admin to request payment verification and software access.
-                  </p>
-                  <a
-                    href={`https://t.me/PDF417_PRO?text=${encodeURIComponent(`Hi, I have paid for VCAM PRO plan ${plans.find((plan) => plan.id === activePayment.plan_id)?.name ?? activePayment.plan_id}. Payment ID: ${activePayment.id}. Please verify my payment and release my software access.`)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 sm:w-auto"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    Chat with admin for software access
-                  </a>
-                </div>
               </div>
             )}
             {activePayment?.status === "successful" && (

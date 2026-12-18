@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 const navItems = [
   { path: "/generator", label: "Generator" },
   { path: "/states", label: "Select State" },
+  { path: "/vcam-pro", label: "VCAM PRO" },
 ];
 
 export function Header() {

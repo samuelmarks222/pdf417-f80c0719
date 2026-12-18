@@ -110,7 +110,7 @@ const VcamPro = () => {
             <div className="relative mx-auto w-full max-w-[650px]">
               <img
                 src="/images/vcampro-stream-illustration.svg"
-                alt="Illustration of the VCAM PRO Android live-stream preview and connection status"
+                alt="Illustration of the VCAM PRO Android camera sending an RTMP stream to a desktop player"
                 className="h-auto w-full drop-shadow-[0_32px_70px_rgba(0,0,0,0.28)]"
               />
             </div>

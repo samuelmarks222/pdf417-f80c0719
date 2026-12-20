@@ -15,6 +15,7 @@ const Index = lazy(() => import("./pages/Index"));
 const States = lazy(() => import("./pages/States"));
 const Features = lazy(() => import("./pages/Features"));
 const Account = lazy(() => import("./pages/Account"));
+const VcamPro = lazy(() => import("./pages/VcamPro"));
 const Admin = lazy(() => import("./pages/Admin"));
 const SeoContentPage = lazy(() => import("./pages/SeoContentPage"));
 
@@ -35,6 +36,7 @@ const App = () => (
                 <Route path="/states" element={<States />} />
                 <Route path="/features" element={<Features />} />
                 <Route path="/account" element={<Account />} />
+                <Route path="/vcam-pro" element={<VcamPro />} />
                 <Route path="/admin" element={<Admin />} />
                 {seoPages.map((page) => (
                   <Route key={page.path} path={page.path} element={<SeoContentPage page={page} />} />

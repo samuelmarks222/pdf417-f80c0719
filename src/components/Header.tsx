@@ -9,6 +9,7 @@ const navItems = [
   { path: "/generator", label: "Generator" },
   { path: "/states", label: "Select State" },
   { path: "/blog", label: "Learn" },
+  { path: "/vcam-pro", label: "VCAM PRO" },
 ];
 
 export function Header() {

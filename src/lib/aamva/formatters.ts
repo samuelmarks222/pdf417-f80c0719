@@ -6,6 +6,8 @@ export function padZero(num: number, len: number = 2): string {
 
 export function sanitizeText(value: string, maxLen = 128): string {
   return (value || "")
+    // The record-separator control character is part of the AAMVA payload rules.
+    // eslint-disable-next-line no-control-regex
     .replace(/[\r\n\x1e]/g, " ")
     .trim()
     .substring(0, maxLen);

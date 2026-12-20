@@ -32,6 +32,11 @@
       "permanent": true
     },
     {
+      "source": "/what-is-pdf417",
+      "destination": "https://pdf417.live/learn/what-is-pdf417",
+      "permanent": true
+    },
+    {
       "source": "/generator/",
       "destination": "https://pdf417.live/generator",
       "permanent": true
@@ -57,8 +62,9 @@
       "permanent": true
     }
   ],
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "status": 404, "dest": "/404.html" }
   ],
   "headers": [
     {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { useLocation } from "react-router-dom";
 import { supabase } from "@/lib/supabase";
 import { SiteSettingsContext, defaultSiteSettings } from "@/contexts/site-settings-context";
+import { getCanonicalUrl, getSeoMetadata, getStructuredData, isIndexableRoute, SITE_ORIGIN } from "@/lib/seoMetadata";
 
 function setMeta(attribute: "name" | "property", key: string, value: string) {
   const elements = Array.from(document.head.querySelectorAll<HTMLMetaElement>(`meta[${attribute}="${key}"]`));
@@ -18,39 +19,6 @@ function setMeta(attribute: "name" | "property", key: string, value: string) {
 function removeMeta(attribute: "name" | "property", key: string) {
   document.head.querySelectorAll<HTMLMetaElement>(`meta[${attribute}="${key}"]`).forEach((element) => element.remove());
 }
-
-const routeMetadata: Record<string, { title: string; description: string; keywords: string; robots: string }> = {
-  "/generator": {
-    title: "PDF417 Barcode Generator for USA & Canada | PDF417.LIVE",
-    description: "Use the online PDF417 barcode generator for USA and Canada formats. Choose an available state or provincial format, preview the barcode, and download a PNG.",
-    keywords: "PDF417 barcode generator, USA barcode generator, Canada barcode generator, state barcode formats, provincial barcode formats",
-    robots: "index,follow",
-  },
-  "/states": {
-    title: "USA & Canada PDF417 Barcode Formats | PDF417.LIVE",
-    description: "Browse available U.S. state, District of Columbia, Canadian province, and territory formats before opening the online PDF417 barcode generator.",
-    keywords: "USA PDF417 formats, Canada PDF417 formats, state barcode formats, Canadian provincial barcode formats, PDF417 revisions",
-    robots: "index,follow",
-  },
-  "/features": {
-    title: "PDF417 Barcode Generator Features | Fields, Preview & PNG",
-    description: "Explore PDF417 barcode generator features, including USA and Canada formats, barcode previews, test-data tools, and PNG downloads.",
-    keywords: "PDF417 barcode features, AAMVA fields, barcode preview, Code 128 generator, PNG barcode export",
-    robots: "index,follow",
-  },
-  "/account": {
-    title: "Account & Credits | PDF417.LIVE",
-    description: "Manage your PDF417.LIVE account, credits, payments, and barcode generation history.",
-    keywords: "PDF417 account, barcode generator credits",
-    robots: "noindex,nofollow",
-  },
-  "/admin": {
-    title: "Admin Dashboard | PDF417.LIVE",
-    description: "Private administration dashboard for PDF417.LIVE.",
-    keywords: "",
-    robots: "noindex,nofollow",
-  },
-};
 
 export function SiteSettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState(defaultSiteSettings);
@@ -95,25 +63,13 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
-    const metadata = routeMetadata[normalizedPath] ?? {
-      title: settings.meta_title || settings.site_name,
-      description: settings.meta_description,
-      keywords: settings.meta_keywords,
-      robots: "noindex,nofollow",
-    };
-    const isKnownPublicRoute =
-      normalizedPath === "/" ||
-      normalizedPath === "/generator" ||
-      normalizedPath === "/states" ||
-      normalizedPath === "/features";
-    const pageTitle = normalizedPath === "/" ? settings.meta_title || settings.site_name : metadata.title;
-    const pageDescription = normalizedPath === "/" ? settings.meta_description : metadata.description;
-    const pageKeywords = normalizedPath === "/" ? settings.meta_keywords : metadata.keywords;
-    const pageRobots = normalizedPath === "/" ? settings.meta_robots : metadata.robots;
-    const socialTitle = normalizedPath === "/" ? "PDF417 Barcode Generator for USA & Canada | PDF417.LIVE" : pageTitle;
-    const socialDescription = normalizedPath === "/"
-      ? "Create PDF417 barcode previews for USA and Canada formats, explore state and provincial options, and download PNGs."
-      : pageDescription;
+    const metadata = getSeoMetadata(normalizedPath);
+    const pageTitle = metadata.title;
+    const pageDescription = metadata.description;
+    const pageKeywords = metadata.keywords;
+    const pageRobots = metadata.robots;
+    const socialTitle = pageTitle;
+    const socialDescription = pageDescription;
 
     document.title = pageTitle;
     setMeta("name", "description", pageDescription);
@@ -122,25 +78,17 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     setMeta("name", "robots", pageRobots);
     setMeta("property", "og:title", socialTitle);
     setMeta("property", "og:description", socialDescription);
-    setMeta("property", "og:type", "website");
-    setMeta("property", "og:site_name", settings.site_name);
-    const canonicalPath = isKnownPublicRoute
-      ? (normalizedPath === "/" ? "/" : normalizedPath)
-      : null;
-    setMeta("property", "og:url", canonicalPath
-      ? new URL(canonicalPath, `${settings.canonical_url.replace(/\/+$/, "")}/`).href
-      : `${settings.canonical_url.replace(/\/+$/, "")}/`);
-    if (settings.og_image_url) setMeta("property", "og:image", settings.og_image_url);
-    else removeMeta("property", "og:image");
-    setMeta("name", "twitter:card", settings.og_image_url ? "summary_large_image" : "summary");
-    setMeta("name", "twitter:title", location.pathname === "/" ? "PDF417 Barcode Generator for USA & Canada | PDF417.LIVE" : pageTitle);
-    setMeta("name", "twitter:description", location.pathname === "/"
-      ? "Create PDF417 barcode previews for USA and Canada formats, then download PNGs."
-      : pageDescription);
+    setMeta("property", "og:type", metadata.type === "article" ? "article" : "website");
+    setMeta("property", "og:site_name", "PDF417.LIVE");
+    const canonicalPath = isIndexableRoute(normalizedPath) ? normalizedPath : null;
+    setMeta("property", "og:url", canonicalPath ? getCanonicalUrl(canonicalPath) : `${SITE_ORIGIN}/`);
+    setMeta("property", "og:image", settings.og_image_url || `${SITE_ORIGIN}/og-image.svg`);
+    setMeta("name", "twitter:card", "summary_large_image");
+    setMeta("name", "twitter:title", pageTitle);
+    setMeta("name", "twitter:description", pageDescription);
     if (settings.twitter_handle) setMeta("name", "twitter:site", settings.twitter_handle);
     else removeMeta("name", "twitter:site");
-    if (settings.og_image_url) setMeta("name", "twitter:image", settings.og_image_url);
-    else removeMeta("name", "twitter:image");
+    setMeta("name", "twitter:image", settings.og_image_url || `${SITE_ORIGIN}/og-image.svg`);
 
     const canonicalLinks = Array.from(document.head.querySelectorAll<HTMLLinkElement>('link[rel="canonical"]'));
     let canonical = canonicalLinks[0];
@@ -151,7 +99,7 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     }
     canonicalLinks.slice(1).forEach((link) => link.remove());
     if (canonicalPath) {
-      canonical.href = new URL(canonicalPath, `${settings.canonical_url.replace(/\/+$/, "")}/`).href;
+      canonical.href = getCanonicalUrl(canonicalPath);
     } else {
       canonical.remove();
     }
@@ -165,6 +113,15 @@ export function SiteSettingsProvider({ children }: { children: ReactNode }) {
     icon.rel = "icon";
     icon.href = faviconUrl;
     iconLinks.slice(1).forEach((link) => link.remove());
+
+    let structuredData = document.getElementById("pdf417-seo-jsonld");
+    if (!structuredData) {
+      structuredData = document.createElement("script");
+      structuredData.id = "pdf417-seo-jsonld";
+      structuredData.type = "application/ld+json";
+      document.head.appendChild(structuredData);
+    }
+    structuredData.textContent = JSON.stringify(getStructuredData(normalizedPath));
   }, [location.pathname, settings]);
 
   const value = useMemo(

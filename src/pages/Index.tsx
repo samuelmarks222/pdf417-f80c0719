@@ -79,34 +79,6 @@ const Index = () => {
   }, [initialFormState.restoreError]);
 
   useEffect(() => {
-    document.title = "PDF417 Barcode Generator for USA & Canada | PDF417.LIVE";
-
-    let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    if (!robotsMeta) {
-      robotsMeta = document.createElement("meta");
-      robotsMeta.name = "robots";
-      document.head.appendChild(robotsMeta);
-    }
-    robotsMeta.content = "index,follow";
-
-    let descriptionMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (!descriptionMeta) {
-      descriptionMeta = document.createElement("meta");
-      descriptionMeta.name = "description";
-      document.head.appendChild(descriptionMeta);
-    }
-    descriptionMeta.content = "Use the PDF417.LIVE barcode generator for USA and Canada formats. Select a state or province, enter test data, preview the barcode, and download a PNG.";
-
-    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.rel = "canonical";
-      document.head.appendChild(canonical);
-    }
-    canonical.href = "https://pdf417.live/generator";
-  }, []);
-
-  useEffect(() => {
     try {
       saveGeneratorFormData(formData);
       saveErrorShown.current = false;
@@ -194,10 +166,10 @@ const Index = () => {
       
       <main className="flex-1 bg-white py-3 sm:py-4">
         <div className="container max-w-screen-2xl max-sm:!px-0">
-          <div className="hidden">
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">Barcode workspace</p>
-              <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Create a barcode</h1>
+              <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">US Driver's License PDF417 Generator</h1>
               <p className="mt-2 text-sm text-muted-foreground">Select a format, enter your test data, and preview before downloading.</p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -271,7 +243,7 @@ const Index = () => {
               <h3 className="text-lg font-bold">Need a hand?</h3>
               <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">
                 Fill in the fields and click the "Create" button and your barcode will appear.
-                All barcodes are generated in accordance with official AAMVA documentation.
+                The generator uses the configured format rules for supported workflows. Confirm any external specification with the system owner.
               </p>
             </div>
 

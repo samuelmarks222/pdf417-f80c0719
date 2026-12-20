@@ -516,11 +516,12 @@ export function generateICN(
       return `${randomLetters(2)}${randomDigits(16)}`;
 
     // Michigan: document number + birth date (YYYYMMDD) + issue date (YYYYMMDD)
-    case "MI":
+    case "MI": {
       if (!cleanDL) return "";
       const birthDate = normalizeDateToYYYYMMDD(dateOfBirth, dateFormat);
       const issueDateYYYYMMDD = normalizeDateToYYYYMMDD(issueDate, dateFormat);
       return birthDate && issueDateYYYYMMDD ? `${cleanDL}${birthDate}${issueDateYYYYMMDD}` : "";
+    }
 
     // Minnesota: 18 digits
     case "MN":

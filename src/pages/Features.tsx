@@ -3,18 +3,17 @@ import { Footer } from "@/components/Footer";
 import { Card } from "@/components/ui/card";
 import { CheckCircle, Shield, Zap, Database, Shuffle, Code, Download, Smartphone } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useEffect } from "react";
 
 const featuresList = [
   {
     icon: Shield,
-    title: "100% AAMVA Compliant",
-    description: "Our barcodes follow the official AAMVA Card Design Standard specification. Every field is encoded correctly following the CDS format.",
+    title: "Structured AAMVA-style fields",
+    description: "Use the application's structured field workflows for supported formats. Always confirm requirements with the system owner; PDF417.LIVE is not an issuing authority or certification body.",
   },
   {
     icon: Smartphone,
-    title: "Scannable Barcodes",
-    description: "All generated barcodes can be scanned with any PDF417 barcode scanner app. Works with FiDScan, PDF417 Scanner, and other popular apps.",
+    title: "Preview before download",
+    description: "Review the rendered PDF417 preview before downloading it. Scanner results depend on the data, image quality, reader, and receiving system.",
   },
   {
     icon: Zap,
@@ -28,8 +27,8 @@ const featuresList = [
   },
   {
     icon: Database,
-    title: "All 50 States + DC",
-    description: "Support for all US states and the District of Columbia. Each state uses the correct IIN (Issuer Identification Number).",
+    title: "Available state formats",
+    description: "Browse the U.S. states, District of Columbia, and Canadian formats currently configured in the application, including available revisions.",
   },
   {
     icon: Code,
@@ -38,45 +37,17 @@ const featuresList = [
   },
   {
     icon: CheckCircle,
-    title: "REAL ID Compliant",
-    description: "Generate barcodes with Full Compliance (REAL ID) or Non-Compliant status. The DDA field is properly set in the barcode data.",
+    title: "Revision-aware fields",
+    description: "Select a configured revision and review the fields used by that workflow. A generated test barcode is not an official REAL ID credential.",
   },
   {
     icon: Download,
     title: "Download as PNG",
-    description: "Download your generated barcode as a high-resolution PNG image. Perfect for printing or digital use.",
+    description: "Download the generated preview as PNG or JPEG for authorized testing, documentation, or development workflows.",
   },
 ];
 
 const Features = () => {
-  useEffect(() => {
-    document.title = "PDF417 Barcode Generator Features | Fields, Preview & PNG";
-
-    let descriptionMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (!descriptionMeta) {
-      descriptionMeta = document.createElement("meta");
-      descriptionMeta.name = "description";
-      document.head.appendChild(descriptionMeta);
-    }
-    descriptionMeta.content = "Explore PDF417 barcode generator features, including USA and Canada formats, barcode previews, test-data tools, and PNG downloads.";
-
-    let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    if (!robotsMeta) {
-      robotsMeta = document.createElement("meta");
-      robotsMeta.name = "robots";
-      document.head.appendChild(robotsMeta);
-    }
-    robotsMeta.content = "index,follow";
-
-    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.rel = "canonical";
-      document.head.appendChild(canonical);
-    }
-    canonical.href = "https://pdf417.live/features";
-  }, []);
-
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Header />

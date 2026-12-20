@@ -57,16 +57,11 @@ const Home = () => {
           <div className="container grid max-w-7xl items-center gap-8 pb-14 pt-10 sm:gap-12 sm:pb-20 min-[1000px]:min-h-[650px] min-[1000px]:grid-cols-[0.95fr_1.05fr] min-[1000px]:gap-4 min-[1000px]:pb-24 min-[1000px]:pt-14">
             <div className="relative z-10 max-w-2xl lg:pl-8">
               <h1 className="mt-7 max-w-[650px] text-[2.8rem] font-extrabold leading-[1.02] tracking-[-0.055em] text-[#171b1b] sm:text-6xl min-[1000px]:text-[4.3rem]">
-                {settings.hero_title}
-                {settings.hero_highlight && (
-                  <span className="mt-1 block text-[#07584e]">
-                    {settings.hero_highlight}
-                  </span>
-                )}
+                US Driver's License Barcode Generator
               </h1>
 
               <p className="mt-6 max-w-xl text-base leading-7 text-[#465451] sm:text-[17px] sm:leading-8">
-                {settings.hero_description}
+                Create and customize PDF417 AAMVA barcode data for US Driver's License formats with PDF417.LIVE, an easy-to-use online barcode generation platform.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">

@@ -1,0 +1,281 @@
+[
+  {
+    "path": "/pdf417-barcode-generator",
+    "kind": "landing",
+    "title": "PDF417 Barcode Generator Online | PDF417.LIVE",
+    "description": "Use PDF417.LIVE as an online PDF417 barcode generator. Enter structured test data, preview a barcode in your browser, and download a PNG or JPEG.",
+    "h1": "PDF417 Barcode Generator Online",
+    "intro": "PDF417.LIVE is a browser-based PDF417 barcode generator for legitimate educational, testing, and development workflows.",
+    "sections": [
+      { "heading": "A practical PDF417 barcode tool", "paragraphs": ["The generator presents state and provincial format fields, encodes the values in the application, and shows a preview before you download it. It is designed for people who need to inspect or test PDF417 data without installing a desktop barcode package.", "The service does not issue government identification and generated output must not be used to misrepresent identity or create fraudulent documents."] },
+      { "heading": "How the generator works", "paragraphs": ["Choose an available format, complete the required fields with authorized test data, select Create, and review the resulting barcode. The current generator uses PNG and JPEG downloads for the rendered barcode preview."] },
+      { "heading": "Start with the generator", "paragraphs": ["Open the live workspace to create a PDF417 preview, or browse the available formats first to compare the fields and revisions supported by the application."] }
+    ],
+    "cta": { "label": "Open the PDF417 generator", "path": "/generator" }
+  },
+  {
+    "path": "/free-pdf417-generator",
+    "kind": "landing",
+    "title": "Free PDF417 Generator Online | PDF417.LIVE",
+    "description": "Try a PDF417 generator online with PDF417.LIVE. Open the tool for free, use Code 128 at no charge, and review transparent PDF417 credit requirements.",
+    "h1": "Free PDF417 Generator Online",
+    "intro": "PDF417.LIVE makes the barcode workspace available in a browser, with a free Code 128 tool and clear credit-based PDF417 generation.",
+    "sections": [
+      { "heading": "What free means here", "paragraphs": ["You can open the generator, inspect the available fields, and prepare a barcode without installing software. PDF417 generations use the account credit system shown in the application. Code 128 generation is available without PDF417 credits."] },
+      { "heading": "A transparent workflow", "paragraphs": ["The preview is created in your browser after the form is complete. You can review the output before downloading it, and signed-in users can see their private generation history in their account."] },
+      { "heading": "Use the tool responsibly", "paragraphs": ["Use only data and formats you are authorized to test. PDF417.LIVE is not an issuer of driver's licenses or other identity documents, and it does not certify a generated barcode as an official credential."] }
+    ],
+    "cta": { "label": "Try the online generator", "path": "/generator" }
+  },
+  {
+    "path": "/pdf417-barcode-png",
+    "kind": "landing",
+    "title": "PDF417 Barcode PNG Generator | PDF417.LIVE",
+    "description": "Create a PDF417 barcode PNG online with PDF417.LIVE. Preview the rendered barcode, download a PNG, or save a JPEG for testing and documentation.",
+    "h1": "PDF417 Barcode PNG Generator",
+    "intro": "Generate a PDF417 barcode image in the browser and download the PNG when the preview is ready.",
+    "sections": [
+      { "heading": "PNG output for practical testing", "paragraphs": ["PNG is useful when you need a lossless barcode image for a test fixture, a technical document, or a scanability check. PDF417.LIVE renders the preview on a canvas and offers a PNG download from the generator."] },
+      { "heading": "PNG and JPEG are supported", "paragraphs": ["The current application supports PNG and JPEG downloads. SVG export is not advertised because the current barcode preview is rendered to canvas rather than exported as an SVG file."] },
+      { "heading": "Prepare a clean test image", "paragraphs": ["Keep the downloaded image at its generated dimensions when possible, avoid unnecessary resampling, and validate the result with a scanner appropriate for your testing workflow."] }
+    ],
+    "cta": { "label": "Create a PNG barcode", "path": "/generator" }
+  },
+  {
+    "path": "/how-to-generate-pdf417",
+    "kind": "landing",
+    "title": "How to Generate a PDF417 Barcode Online | PDF417.LIVE",
+    "description": "Follow a practical guide to generate a PDF417 barcode online: choose a format, enter authorized test data, preview the symbol, and download it.",
+    "h1": "How to Generate a PDF417 Barcode Online",
+    "intro": "Creating a PDF417 barcode is a short workflow when you know the data format and the output requirements for your test or business process.",
+    "sections": [
+      { "heading": "1. Choose the format", "paragraphs": ["Start with the available formats page and choose the state, province, or revision that matches your authorized test scenario. Format selection matters because field names and validation rules can vary."] },
+      { "heading": "2. Enter structured data", "paragraphs": ["Complete the required fields using synthetic or otherwise authorized data. Check dates, identifiers, and other values before creating the barcode."] },
+      { "heading": "3. Preview and download", "paragraphs": ["Select Create, inspect the rendered preview, and download the PNG or JPEG if it meets your testing needs. Keep the output at a suitable resolution for the scanner or document workflow."] }
+    ],
+    "cta": { "label": "Open the step-by-step generator", "path": "/generator" }
+  },
+  {
+    "path": "/pdf417-barcode-uses",
+    "kind": "landing",
+    "title": "PDF417 Barcode Uses and Applications | PDF417.LIVE",
+    "description": "Explore common PDF417 barcode applications in transport, logistics, forms, and software testing, with practical guidance for responsible use.",
+    "h1": "PDF417 Barcode Uses and Applications",
+    "intro": "PDF417 is useful when a workflow needs a machine-readable symbol containing more structured data than a typical linear barcode can hold.",
+    "sections": [
+      { "heading": "Transport and document workflows", "paragraphs": ["PDF417 can appear on tickets, permits, forms, and transport-related documents where a reader needs to capture a block of structured values."] },
+      { "heading": "Logistics and inventory", "paragraphs": ["Warehouse and logistics teams can use two-dimensional barcodes to associate packages or records with multiple fields, provided the receiving system defines the data format and validation rules."] },
+      { "heading": "Development and testing", "paragraphs": ["Developers can create controlled test symbols to check barcode readers, import pipelines, and document-processing software. Use synthetic data and keep test output separate from real identity documents."] }
+    ],
+    "cta": { "label": "Create a controlled test barcode", "path": "/generator" }
+  },
+  {
+    "path": "/pdf417-barcode-faq",
+    "kind": "landing",
+    "title": "PDF417 Barcode Generator FAQ | PDF417.LIVE",
+    "description": "Answers to common PDF417 barcode generator questions about formats, output files, data, privacy, and responsible testing.",
+    "h1": "PDF417 Barcode Generator FAQ",
+    "intro": "These answers explain the current PDF417.LIVE workflow and the limits of what the application promises.",
+    "faqs": [
+      { "question": "What can PDF417.LIVE generate?", "answer": "The application generates PDF417 previews from its supported structured formats and also provides a Code 128 generator. Download options currently include PNG and JPEG." },
+      { "question": "Does PDF417.LIVE issue official identification?", "answer": "No. It is a tool for authorized educational, testing, and development workflows. It does not issue, authenticate, or certify government identification documents." },
+      { "question": "Is PDF417 generation free?", "answer": "The generator can be opened in a browser, but PDF417 generation uses the account credit system. Code 128 generation is available without PDF417 credits." },
+      { "question": "Can I download an SVG?", "answer": "No. The current application advertises PNG and JPEG output. SVG export is not currently supported." }
+    ],
+    "cta": { "label": "Open the FAQ and generator", "path": "/faq" }
+  },
+  {
+    "path": "/about",
+    "kind": "page",
+    "title": "About PDF417.LIVE | Online Barcode Tools",
+    "description": "Learn about PDF417.LIVE, an online barcode workspace for authorized PDF417 and Code 128 education, testing, and development workflows.",
+    "h1": "About PDF417.LIVE",
+    "intro": "PDF417.LIVE is an online barcode workspace focused on practical PDF417 previews and straightforward browser-based testing.",
+    "sections": [
+      { "heading": "Our purpose", "paragraphs": ["The platform helps developers, educators, and authorized testers prepare structured barcode data, inspect a rendered preview, and download an image without installing a desktop barcode generator."] },
+      { "heading": "What the platform provides", "paragraphs": ["PDF417.LIVE includes supported state and provincial format workflows, a PDF417 preview, PNG and JPEG downloads, and a separate Code 128 generator. Signed-in users can also access their private account history and credit tools."] },
+      { "heading": "Responsible use", "paragraphs": ["The service is not a government agency, identity issuer, or certification authority. Use only data and workflows you are authorized to test, and never use generated output to misrepresent identity or create fraudulent documents."] }
+    ],
+    "cta": { "label": "Visit the PDF417 generator", "path": "/generator" }
+  },
+  {
+    "path": "/contact",
+    "kind": "page",
+    "title": "Contact PDF417.LIVE Support",
+    "description": "Contact PDF417.LIVE support about the online barcode generator, account access, credits, or technical questions.",
+    "h1": "Contact PDF417.LIVE",
+    "intro": "For product support and questions about the barcode workspace, use the official support channel linked below.",
+    "sections": [
+      { "heading": "Support channel", "paragraphs": ["PDF417.LIVE currently provides support through Telegram. Please include a concise description of the issue and avoid sending passwords, secret keys, or unnecessary personal information."] },
+      { "heading": "Before contacting support", "paragraphs": ["For barcode questions, note the format or revision you selected and the browser behavior you observed. For account or payment questions, never post wallet secrets or authentication credentials in a public chat."] }
+    ],
+    "externalCta": { "label": "Open PDF417.LIVE support on Telegram", "href": "https://t.me/PDF417_PRO" }
+  },
+  {
+    "path": "/privacy-policy",
+    "kind": "page",
+    "title": "Privacy Policy | PDF417.LIVE",
+    "description": "Read the PDF417.LIVE privacy policy covering browser storage, Supabase authentication, account data, barcode history, and payment records.",
+    "h1": "Privacy Policy",
+    "intro": "This policy describes the data flows implemented by PDF417.LIVE. It is an informational website policy and should be reviewed by qualified counsel before production use.",
+    "sections": [
+      { "heading": "Information processed by the service", "paragraphs": ["The site uses Supabase for Google sign-in, user profiles, credit balances, barcode generation history, payment records, and site settings. Payment and authentication operations may process the information required by those services and providers."] },
+      { "heading": "Barcode data and browser storage", "paragraphs": ["Generator form details are saved in the browser to restore the form on that device. When a signed-in user generates a barcode, the application records generation history and a digest of the barcode data for account and credit operations. Do not enter personal information unless you are authorized to process it."] },
+      { "heading": "Cookies, security, and requests", "paragraphs": ["Supabase authentication uses browser session storage mechanisms needed to maintain a signed-in session. The site does not promise that internet transmission is risk-free. Contact support if you need to ask about a privacy request or a specific account record."] }
+    ],
+    "cta": { "label": "Return to PDF417.LIVE", "path": "/" }
+  },
+  {
+    "path": "/terms-of-service",
+    "kind": "page",
+    "title": "Terms of Service | PDF417.LIVE",
+    "description": "Review the PDF417.LIVE terms for responsible barcode generation, account credits, prohibited uses, and service limitations.",
+    "h1": "Terms of Service",
+    "intro": "These terms describe the intended use of PDF417.LIVE. They are a practical starting point and should be reviewed by qualified counsel for your jurisdiction.",
+    "sections": [
+      { "heading": "Acceptable use", "paragraphs": ["Use PDF417.LIVE only for lawful, authorized education, software testing, development, and business workflows. You are responsible for the data you enter and for ensuring that your use complies with applicable law and third-party requirements."] },
+      { "heading": "Prohibited use", "paragraphs": ["Do not use the service to create, alter, or present fraudulent identity documents, evade security controls, impersonate another person, or facilitate unlawful activity. PDF417.LIVE does not issue official identification and does not guarantee acceptance by any external system."] },
+      { "heading": "Accounts, credits, and availability", "paragraphs": ["Account features require authentication. PDF417 generation may consume credits as shown in the application, while Code 128 generation is offered as a separate tool. Features, supported formats, and availability may change as the service is maintained."] }
+    ],
+    "cta": { "label": "Use the generator responsibly", "path": "/generator" }
+  },
+  {
+    "path": "/faq",
+    "kind": "faq",
+    "title": "PDF417.LIVE FAQ | Barcode Generator Questions",
+    "description": "Find answers about PDF417.LIVE, supported barcode formats, downloads, credits, privacy, and responsible use.",
+    "h1": "Frequently Asked Questions",
+    "intro": "Clear answers about the online PDF417 barcode generator and its current capabilities.",
+    "faqs": [
+      { "question": "What is PDF417.LIVE?", "answer": "PDF417.LIVE is a browser-based PDF417 and Code 128 barcode workspace for authorized educational, testing, and development workflows." },
+      { "question": "What file formats can I download?", "answer": "The current generator downloads barcode previews as PNG or JPEG images. SVG export is not currently supported." },
+      { "question": "Is my form saved?", "answer": "The generator saves form details in the current browser so the form can be restored. Signed-in generation history is stored in the user's private account area." },
+      { "question": "Are generated barcodes official driver's license credentials?", "answer": "No. PDF417.LIVE does not issue or certify government identification. Use generated output only for authorized testing and legitimate workflows." },
+      { "question": "How do I get help?", "answer": "Use the PDF417.LIVE Telegram support link on the Contact page. Do not send passwords, secret keys, or unnecessary personal information." }
+    ],
+    "cta": { "label": "Open the barcode generator", "path": "/generator" }
+  },
+  {
+    "path": "/blog",
+    "kind": "blog",
+    "title": "PDF417 Barcode Resources and Guides | PDF417.LIVE",
+    "description": "Browse practical PDF417 barcode guides covering symbology, encoding, error correction, comparisons, applications, and downloads.",
+    "h1": "PDF417 Barcode Resources",
+    "intro": "A growing reference library for developers, educators, and testers who need to understand PDF417 barcodes and use them responsibly.",
+    "sections": [
+      { "heading": "Start with the fundamentals", "paragraphs": ["The guides below explain PDF417 in plain language, then connect the concepts to practical barcode-generation and testing workflows."] }
+    ]
+  },
+  {
+    "path": "/learn/what-is-pdf417",
+    "kind": "article",
+    "title": "What Is a PDF417 Barcode? A Beginner's Guide | PDF417.LIVE",
+    "description": "A beginner-friendly guide to PDF417 barcodes, including their stacked structure, data capacity, error correction, and common applications.",
+    "h1": "What Is a PDF417 Barcode? A Beginner's Guide",
+    "intro": "PDF417 is a two-dimensional, stacked barcode designed to represent structured data in a rectangular symbol that can be read by compatible scanners.",
+    "sections": [
+      { "heading": "The basic idea", "paragraphs": ["The name PDF417 refers to a Portable Data File symbol with multiple codewords per row. Rather than placing all information on one line, the symbol distributes it across rows and includes patterns that help a scanner locate and decode it."] },
+      { "heading": "Why organizations use it", "paragraphs": ["PDF417 is useful when a workflow needs a compact, machine-readable record containing several fields. The symbology is only one part of a real implementation: the application must also define the data format, validation, and security controls."] },
+      { "heading": "Try a controlled example", "paragraphs": ["For a hands-on example, use synthetic data in the PDF417.LIVE generator and review the image before downloading it. Do not use generated output as an official identity document."] }
+    ],
+    "cta": { "label": "Open the PDF417 generator", "path": "/generator" }
+  },
+  {
+    "path": "/learn/how-pdf417-works",
+    "kind": "article",
+    "title": "How PDF417 Encoding Works | PDF417.LIVE",
+    "description": "Understand how PDF417 uses rows, codewords, symbol dimensions, and error-correction codewords to encode data.",
+    "h1": "How PDF417 Encoding Works",
+    "intro": "A PDF417 symbol combines a row-based layout with codewords and error correction so compatible readers can locate and recover the encoded data.",
+    "sections": [
+      { "heading": "Rows and codewords", "paragraphs": ["Each row contains structural patterns and codewords. The data is converted into the symbol's codeword representation, while row indicators help the reader understand the symbol layout."] },
+      { "heading": "Dimensions and capacity", "paragraphs": ["The number of columns, rows, and the error-correction level influence the symbol's dimensions and how much data it can contain. More data or stronger recovery settings can require a larger symbol."] },
+      { "heading": "Encoding is not the same as validation", "paragraphs": ["A scanner successfully decoding a symbol does not prove that the data is correct for a particular business process. Applications must validate field meanings and authorization separately."] }
+    ],
+    "cta": { "label": "Generate a PDF417 preview", "path": "/generator" }
+  },
+  {
+    "path": "/learn/pdf417-barcode-specifications",
+    "kind": "article",
+    "title": "PDF417 Barcode Specifications Explained | PDF417.LIVE",
+    "description": "Learn the practical PDF417 specifications that affect symbol size, rows, columns, error correction, quiet zones, and scanability.",
+    "h1": "PDF417 Barcode Specifications Explained",
+    "intro": "PDF417 output is shaped by both the symbology specification and the requirements of the system that will print and scan it.",
+    "sections": [
+      { "heading": "Symbol dimensions", "paragraphs": ["Rows and columns determine the overall shape of a PDF417 symbol. A narrow symbol may be easier to place in a layout, while a taller or wider symbol may be needed for larger data or selected error correction."] },
+      { "heading": "Quiet zones and print quality", "paragraphs": ["Leave the scanner enough clear space around the symbol and preserve contrast when exporting or printing. Resampling, blur, low contrast, or cropping can make an otherwise valid symbol difficult to read."] },
+      { "heading": "Application-specific requirements", "paragraphs": ["A transport, logistics, or identity workflow may define its own data fields, dimensions, and validation rules. Confirm those requirements with the system owner instead of assuming that any readable PDF417 symbol is acceptable."] }
+    ],
+    "cta": { "label": "Review available generator formats", "path": "/states" }
+  },
+  {
+    "path": "/learn/pdf417-error-correction",
+    "kind": "article",
+    "title": "PDF417 Error Correction: What It Does | PDF417.LIVE",
+    "description": "Understand PDF417 error correction, why it helps recover damaged symbols, and why stronger correction can affect barcode size.",
+    "h1": "PDF417 Error Correction: What It Does",
+    "intro": "PDF417 includes error-correction codewords that help a compatible reader recover data when a symbol is partially damaged or obscured.",
+    "sections": [
+      { "heading": "Why error correction matters", "paragraphs": ["Printed labels can suffer from scratches, dirt, folds, or uneven ink. Error correction gives the decoder additional information that can help reconstruct missing or corrupted codewords."] },
+      { "heading": "The size trade-off", "paragraphs": ["Higher correction settings add more recovery codewords. That can improve resilience, but it also increases the symbol's data footprint and may require more space or a smaller data payload."] },
+      { "heading": "Test the whole workflow", "paragraphs": ["A setting that works on a screen may not work after printing or photographing. Test the final print process, scanner, and lighting conditions used by the real workflow."] }
+    ],
+    "cta": { "label": "Create a test symbol", "path": "/generator" }
+  },
+  {
+    "path": "/learn/pdf417-vs-qr-code",
+    "kind": "article",
+    "title": "PDF417 vs QR Code: Key Differences | PDF417.LIVE",
+    "description": "Compare PDF417 and QR Code by structure, data layout, scanner support, error correction, and common use cases.",
+    "h1": "PDF417 vs QR Code: Key Differences",
+    "intro": "PDF417 and QR Code are both two-dimensional barcodes, but they have different layouts, ecosystem expectations, and typical applications.",
+    "sections": [
+      { "heading": "Shape and layout", "paragraphs": ["PDF417 is a stacked, generally rectangular symbol made from rows. QR Code is a matrix symbol with square modules and finder patterns at its corners. The shape can influence how each fits into a document or label."] },
+      { "heading": "Choose based on the receiving system", "paragraphs": ["The best format is the one the scanner and downstream application expect. If a workflow specifies PDF417, a QR Code is not a drop-in replacement simply because both are two-dimensional."] },
+      { "heading": "Use the right test data", "paragraphs": ["For PDF417 testing, use the supported generator formats and synthetic data, then verify the result with the same scanner and parser used by the receiving system."] }
+    ],
+    "cta": { "label": "Generate a PDF417 test barcode", "path": "/generator" }
+  },
+  {
+    "path": "/learn/pdf417-vs-data-matrix",
+    "kind": "article",
+    "title": "PDF417 vs Data Matrix: Which Barcode Fits? | PDF417.LIVE",
+    "description": "Compare PDF417 and Data Matrix barcodes by shape, data structure, size, and the application requirements that should guide a choice.",
+    "h1": "PDF417 vs Data Matrix",
+    "intro": "PDF417 and Data Matrix solve different identification and data-carrier problems. The receiving system should determine which symbology you use.",
+    "sections": [
+      { "heading": "Different visual structures", "paragraphs": ["PDF417 uses stacked rows and is often wider or taller depending on its configuration. Data Matrix uses a compact square or rectangular matrix with a distinctive finder pattern along its edges."] },
+      { "heading": "Different ecosystem expectations", "paragraphs": ["Industrial marking, logistics, transport, and document systems may standardize on different symbologies. Compatibility, print method, label size, and scanner support are more important than choosing a format by name alone."] },
+      { "heading": "Validate the complete workflow", "paragraphs": ["Confirm encoding, dimensions, print quality, and decoder behavior with the system owner. PDF417.LIVE is focused on PDF417 and does not claim to replace a Data Matrix production tool."] }
+    ],
+    "cta": { "label": "Explore PDF417 formats", "path": "/states" }
+  },
+  {
+    "path": "/learn/aamva-barcode-format",
+    "kind": "article",
+    "title": "AAMVA PDF417 Barcode Format Explained | PDF417.LIVE",
+    "description": "Learn how AAMVA-related data formats use PDF417, why field rules vary, and why a readable barcode is not automatically an official credential.",
+    "h1": "AAMVA PDF417 Barcode Format Explained",
+    "intro": "AAMVA-related driver's license data is commonly represented in a PDF417 symbol, but the barcode symbology and the issuing authority's data rules are separate concerns.",
+    "sections": [
+      { "heading": "Symbology versus data standard", "paragraphs": ["PDF417 describes how codewords are arranged and decoded. AAMVA-related specifications describe how structured fields, headers, jurisdictions, and revisions can be represented for a particular workflow. One does not replace the other."] },
+      { "heading": "Why formats and revisions matter", "paragraphs": ["Jurisdictions can use different field requirements and revisions. A generator must select the correct configuration for the authorized test scenario rather than treating every PDF417 payload as interchangeable."] },
+      { "heading": "Important limitation", "paragraphs": ["PDF417.LIVE provides software testing and educational tools. It does not issue driver's licenses, verify a person's identity, or certify that generated data will be accepted by a government or commercial system."] }
+    ],
+    "cta": { "label": "Browse supported formats", "path": "/states" }
+  },
+  {
+    "path": "/learn/pdf417-barcode-data-structure",
+    "kind": "article",
+    "title": "PDF417 Barcode Data Structure Guide | PDF417.LIVE",
+    "description": "Understand the layers of PDF417 barcode data, from application fields to encoded codewords and error-correction information.",
+    "h1": "PDF417 Barcode Data Structure Guide",
+    "intro": "A useful way to understand PDF417 is to separate the business fields from the barcode encoding that carries them.",
+    "sections": [
+      { "heading": "Application fields", "paragraphs": ["At the application layer, a workflow defines fields such as identifiers, dates, names, or transaction values. Those fields need validation rules and a defined order or format before they are encoded."] },
+      { "heading": "Encoded payload and codewords", "paragraphs": ["The payload is transformed into PDF417 codewords and arranged into rows. Structural patterns tell a compatible reader where the symbol begins, ends, and how to interpret its rows."] },
+      { "heading": "Recovery and validation", "paragraphs": ["Error-correction codewords help recover a damaged symbol, but they do not verify that the recovered fields are truthful or authorized. Downstream software still needs application-level validation."] }
+    ],
+    "cta": { "label": "Inspect generated raw data", "path": "/generator" }
+  }
+]

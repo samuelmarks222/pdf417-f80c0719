@@ -3,38 +3,10 @@ import { Footer } from "@/components/Footer";
 import { STATE_CONFIGS } from "@/lib/stateConfigs";
 import { Link } from "react-router-dom";
 import { ChevronDown, Check } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const States = () => {
   const [expandedStates, setExpandedStates] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    document.title = "USA & Canada PDF417 Barcode Formats | PDF417.LIVE";
-
-    const description = "Browse available U.S. state, District of Columbia, Canadian province, and territory PDF417 barcode formats.";
-    let descriptionMeta = document.querySelector<HTMLMetaElement>('meta[name="description"]');
-    if (!descriptionMeta) {
-      descriptionMeta = document.createElement("meta");
-      descriptionMeta.name = "description";
-      document.head.appendChild(descriptionMeta);
-    }
-    descriptionMeta.content = description;
-    let robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    if (!robotsMeta) {
-      robotsMeta = document.createElement("meta");
-      robotsMeta.name = "robots";
-      document.head.appendChild(robotsMeta);
-    }
-    robotsMeta.content = "index,follow";
-
-    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.rel = "canonical";
-      document.head.appendChild(canonical);
-    }
-    canonical.href = "https://pdf417.live/states";
-  }, []);
 
   const toggleState = (code: string) => {
     const newExpanded = new Set(expandedStates);

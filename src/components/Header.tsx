@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 const navItems = [
   { path: "/generator", label: "Generator" },
   { path: "/states", label: "Select State" },
+  { path: "/blog", label: "Learn" },
 ];
 
 export function Header() {
@@ -39,7 +40,7 @@ export function Header() {
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-3 px-3 sm:gap-5 sm:px-6">
         <Link to="/" aria-label={`${settings.site_name} home`} className="flex min-w-0 shrink items-center gap-2.5">
           {settings.logo_url ? (
-            <img src={settings.logo_url} alt="" className="h-9 max-w-36 object-contain" />
+            <img src={settings.logo_url} alt="PDF417.LIVE logo" className="h-9 max-w-36 object-contain" />
           ) : (
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#07584e] text-sm font-bold text-white shadow-sm shadow-[#07584e]/20">
               {settings.site_name.charAt(0).toUpperCase()}

@@ -108,6 +108,22 @@ function renderTemplate(template, route, page, body) {
 
 const template = await readFile(path.join(dist, "index.html"), "utf8");
 const routes = [...Object.keys(corePages), ...pages.map((page) => page.path)];
+const indexableRoutes = routes.filter((route) => {
+  const page = corePages[route] || pages.find((item) => item.path === route);
+  return page?.robots !== "noindex,nofollow";
+});
+
+const sitemapEntries = indexableRoutes.map((route) => {
+  const loc = route === "/" ? `${origin}/` : `${origin}${route}`;
+  return `  <url><loc>${loc}</loc></url>`;
+}).join("\n");
+
+await writeFile(
+  path.join(dist, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapEntries}\n</urlset>\n`,
+  "utf8",
+);
+
 for (const route of routes) {
   const page = corePages[route] || pages.find((item) => item.path === route);
   const output = renderTemplate(template, route, page, corePages[route] ? coreBody(page, route) : bodyFor(page, route));
@@ -125,4 +141,4 @@ const notFound = renderTemplate(template, "/404", {
 }, `<main><p>PDF417.LIVE</p><h1>Page not found</h1><p>The page you requested does not exist.</p><p><a href="/">Return to PDF417.LIVE</a></p></main>`);
 await writeFile(path.join(dist, "404.html"), notFound, "utf8");
 
-console.log(`Generated ${routes.length} crawlable route snapshots plus 404.html.`);
+console.log(`Generated ${routes.length} route snapshots plus 404.html and ${indexableRoutes.length} sitemap entries.`);

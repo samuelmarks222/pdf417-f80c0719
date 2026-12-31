@@ -8,7 +8,9 @@ import { useAuth } from "@/contexts/useAuth";
 import { useSiteSettings } from "@/contexts/useSiteSettings";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { toast } from "sonner";
-import { ArrowRight, Barcode, Check, Copy, CreditCard, Mail, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowRight, Barcode, Check, Copy, CreditCard, Eye, EyeOff, Mail, MessageCircle, ShieldCheck } from "lucide-react";
+import * as bwipjs from "bwip-js";
+import { renderPdf417 } from "@/lib/pdf417Renderer";
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import bitcoinLogo from "cryptocurrency-icons/svg/color/btc.svg";
 import litecoinLogo from "cryptocurrency-icons/svg/color/ltc.svg";
@@ -756,6 +758,7 @@ function BarcodeHistory({ userId }: { userId: string }) {
   const [entries, setEntries] = useState<BarcodeHistoryRow[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(0);
+  const [previewEntryId, setPreviewEntryId] = useState<string | null>(null);
   const [retryToken, setRetryToken] = useState(0);
   const [loadingHistory, setLoadingHistory] = useState(true);
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -865,6 +868,7 @@ function BarcodeHistory({ userId }: { userId: string }) {
           <div className="space-y-3">
             {entries.map((entry) => {
               const barcodeData = entry.barcode_data;
+              const isPreviewOpen = previewEntryId === entry.generation_id;
               return (
                 <article key={entry.generation_id} className="group rounded-xl border border-border/70 bg-card p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-md sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -893,6 +897,20 @@ function BarcodeHistory({ userId }: { userId: string }) {
                   </div>
 
                   {barcodeData ? (
+                    <>
+                      <div className="mt-4 border-t border-border/60 pt-3.5">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setPreviewEntryId((current) => current === entry.generation_id ? null : entry.generation_id)}
+                          aria-expanded={isPreviewOpen}
+                          className="gap-2"
+                        >
+                          {isPreviewOpen ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                          {isPreviewOpen ? "Hide barcode" : "View barcode"}
+                        </Button>
+                        {isPreviewOpen && <SavedBarcodePreview format={entry.format} barcodeData={barcodeData} />}
+                      </div>
                     <details className="mt-4 border-t border-border/60 pt-3.5">
                       <summary className="inline-flex cursor-pointer list-none items-center gap-2 text-xs font-semibold text-primary transition hover:text-primary/75">
                         <span className="grid h-6 w-6 place-items-center rounded-lg border border-primary/10 bg-primary/[0.05]">
@@ -908,6 +926,7 @@ function BarcodeHistory({ userId }: { userId: string }) {
                         </Button>
                       </div>
                     </details>
+                    </>
                   ) : (
                     <p className="mt-4 flex items-start gap-2 border-t border-border/60 pt-3 text-xs leading-5 text-muted-foreground">
                       <span className="mt-0.5 shrink-0 text-primary"><ShieldCheck className="h-3.5 w-3.5" /></span>
@@ -928,6 +947,60 @@ function BarcodeHistory({ userId }: { userId: string }) {
         )}
       </div>
     </section>
+  );
+}
+
+function SavedBarcodePreview({
+  format,
+  barcodeData,
+}: {
+  format: BarcodeHistoryRow["format"];
+  barcodeData: string;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    const renderPreview = async () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+
+      try {
+        if (format === "pdf417") {
+          renderPdf417(canvas, barcodeData);
+        } else {
+          await bwipjs.toCanvas(canvas, {
+            bcid: "code128",
+            text: barcodeData,
+          });
+        }
+        if (!cancelled) setError(null);
+      } catch (previewError) {
+        console.error("Could not render saved barcode preview:", previewError);
+        if (!cancelled) setError("This saved barcode could not be rendered again.");
+      }
+    };
+
+    void renderPreview();
+    return () => {
+      cancelled = true;
+    };
+  }, [barcodeData, format]);
+
+  return (
+    <div className="mt-3 rounded-xl border border-border/70 bg-white p-3 shadow-inner">
+      {error ? (
+        <p role="alert" className="text-xs text-destructive">{error}</p>
+      ) : (
+        <canvas
+          ref={canvasRef}
+          aria-label={`${format === "pdf417" ? "PDF417" : "Code 128"} barcode preview`}
+          className="block h-auto w-full"
+          style={{ imageRendering: "pixelated" }}
+        />
+      )}
+    </div>
   );
 }
 
